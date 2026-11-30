@@ -55,6 +55,10 @@ button,input,select,textarea{font:inherit;color:inherit;}
 .marca-logo.escuro{height:52px;padding:8px 14px;border-radius:12px;background:var(--marca-escura);}
 .marca-nome{font-size:1.05rem;font-weight:700;letter-spacing:-.01em;}
 .topo-dir{display:flex;align-items:center;gap:14px;}
+/* Roteiro e entrega do mesmo vídeo: mesmo link, duas abas */
+.abas-video{display:inline-flex;padding:3px;border-radius:99px;background:var(--cinza);border:1px solid var(--linha);}
+.abas-video a,.abas-video span{padding:6px 14px;border-radius:99px;font-size:.78rem;font-weight:600;color:var(--tinta-suave);text-decoration:none;}
+.abas-video .atual{background:var(--tinta);color:#fff;}
 /* Chave de idioma (só aparece quando o roteiro tem tradução) */
 .idioma{display:inline-flex;padding:3px;border-radius:99px;background:var(--cinza);border:1px solid var(--linha);}
 .idioma button{border:0;background:none;padding:6px 12px;border-radius:99px;font-size:.78rem;font-weight:600;letter-spacing:.04em;color:var(--tinta-suave);cursor:pointer;}
@@ -736,7 +740,11 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
       (temLogo
         ? '<span class="marca-logo' + (logo.fundo === "escuro" ? " escuro" : "") + '"><img src="' + esc(logo.src) + '" alt="' + esc(r.marca) + '"></span>'
         : '<span class="marca-nome">' + esc(r.marca) + "</span>") +
-      '<div class="topo-dir">' + chave + '<span class="assina"><b>' + (idioma === "en" ? "UGC Script " : "Roteiro UGC ") + esc(r.numero) + (dados.versao > 1 ? " · " + t("versao") + " " + dados.versao : "") + "</b>" + t("por") + "</span></div>";
+      '<div class="topo-dir">' + chave +
+      (dados.entrega_token
+        ? '<nav class="abas-video" aria-label="Este vídeo"><span class="atual" aria-current="page">' + (idioma === "en" ? "Script" : "Roteiro") + '</span><a href="../entrega/?e=' + encodeURIComponent(dados.entrega_token) + '">' + (idioma === "en" ? "Delivery" : "Entrega") + "</a></nav>"
+        : "") +
+      '<span class="assina"><b>' + (idioma === "en" ? "UGC Script " : "Roteiro UGC ") + esc(r.numero) + (dados.versao > 1 ? " · " + t("versao") + " " + dados.versao : "") + "</b>" + t("por") + "</span></div>";
   }
 
   function desenhar() {

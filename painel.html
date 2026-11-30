@@ -618,6 +618,26 @@
   }
   .btn-add-fase:hover{ border-color: var(--coral); color: var(--coral); }
 
+  /* Fases (Produção) e etapas (Oportunidades): linhas em cartão, mesmo padrão
+     de "Personalizar cartões" */
+  .modal-largo-limpo.modal-fases{ max-width:620px; }
+  .lista-fases-limpa{ display:flex; flex-direction:column; gap:8px; }
+  .modal-quadro .linha-fase{ gap:12px; padding:8px 10px 8px 12px; border:1.5px solid var(--borda); border-radius:12px; background: var(--branco); }
+  .modal-quadro .linha-fase + .linha-fase{ margin-top:8px; }
+  .lista-fases-limpa .linha-fase + .linha-fase{ margin-top:0; }
+  .modal-quadro .linha-fase:hover{ background: var(--creme); }
+  .modal-quadro .linha-fase .alca-fase{ font-size:1rem; color: var(--cinza-claro); }
+  .modal-quadro .linha-fase input[type="color"]{ -webkit-appearance:none; appearance:none; width:22px; height:22px; padding:0; border:0; border-radius:50%; background:none; overflow:hidden; }
+  .modal-quadro .linha-fase input[type="color"]::-webkit-color-swatch-wrapper{ padding:0; }
+  .modal-quadro .linha-fase input[type="color"]::-webkit-color-swatch{ border:0; border-radius:50%; }
+  .modal-quadro .linha-fase input[type="color"]::-moz-color-swatch{ border:0; border-radius:50%; }
+  .modal-quadro .linha-fase input[type="text"]{ background:none; border:1.5px solid transparent; border-radius:8px; padding:6px 8px; font-size:.92rem; font-weight:600; }
+  .modal-quadro .linha-fase input[type="text"]:hover{ background: var(--creme); }
+  .modal-quadro .linha-fase input[type="text"]:focus{ background: var(--branco); border-color: var(--borda); }
+  .modal-quadro .linha-fase .btn-remover-fase{ width:30px; height:30px; border-radius:50%; font-size:.9rem; }
+  .modal-quadro .linha-fase .btn-remover-fase:hover{ background:#FDEDEC; }
+  .modal-fases .btn-add-fase{ margin-top:12px; }
+
   .lista-propriedades-cartao{ display:flex; flex-direction:column; gap:12px; }
   /* precisa ganhar de ".modal-quadro label" (display:block + margin) em
      especificidade — daí o seletor mais específico aqui */
@@ -1921,6 +1941,27 @@
   .comentario-roteiro{ background: var(--branco); border-left:3px solid var(--coral); border-radius:0 8px 8px 0; padding:8px 10px; font-size:13px; white-space:pre-wrap; }
   .comentario-roteiro b{ display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:2px; }
   .comentario-roteiro .fala-roteiro{ display:block; color: var(--texto-suave, #6b645b); font-style:italic; margin-bottom:4px; }
+
+  /* Blocos da janela do vídeo/campanha (roteiro, entrega, contrato, briefing):
+     cartão branco com borda, no mesmo padrão de "Personalizar cartões" */
+  .bloco-autentique{ margin:16px 0 6px; padding:16px 18px 18px; background: var(--branco); border:1.5px solid var(--borda); border-radius:14px; }
+  .bloco-autentique > .rotulo-limpo:first-child{ display:block; font-size:.95rem; font-weight:700; letter-spacing:-.01em; color: var(--grafite); margin:0 0 3px; }
+  .bloco-autentique .texto-pequeno{ color: var(--texto-suave); line-height:1.45; }
+  .bloco-autentique .linha-link-autentique{ margin-top:12px; }
+  .bloco-autentique .linha-link-autentique input{ background: var(--creme); border-radius:999px; padding:9px 16px; font-size:.8rem; color: var(--texto-suave); }
+  .bloco-autentique .btn-copiar-link{ border-radius:999px; padding:9px 18px; font-size:.8rem; }
+  .bloco-autentique .btn-abrir-roteiro{ padding:8px 18px; }
+  .bloco-autentique .btn-verificar-assinatura{ margin-top:14px; border-radius:999px; padding:9px 18px; font-size:.8rem; background: var(--grafite); border-color: var(--grafite); color: var(--branco); }
+  .bloco-autentique .btn-verificar-assinatura:hover{ opacity:.88; border-color: var(--grafite); }
+  .bloco-autentique .comentario-roteiro{ background: var(--creme); border-left:0; border-radius:10px; padding:10px 12px; }
+  .bloco-autentique .comentario-roteiro b{ color: var(--texto-suave); font-size:10.5px; }
+  .campos-entrega{ margin:14px 0 0; padding-top:14px; border-top:1px solid var(--borda); }
+  .bloco-autentique .campos-entrega input.input-limpo,
+  .bloco-autentique .campos-entrega select.input-limpo,
+  .bloco-autentique .campos-entrega textarea.textarea-limpa{ background: var(--creme); border-radius:10px; padding:9px 12px; }
+  .bloco-autentique .campos-entrega .rotulo-limpo{ margin:12px 0 4px; }
+  .bloco-autentique .campos-entrega .rotulo-limpo:first-child{ margin-top:0; }
+  .bloco-autentique .linha-opcoes-entrega{ margin-top:10px; }
   .btn-responsavel-etapa{
     display:inline-flex;
     align-items:center;
@@ -5960,11 +6001,12 @@
           </div>
           <div id="respostaEntregaCard" class="comentarios-roteiro" hidden></div>
           <div class="campos-entrega">
-            <label class="rotulo-limpo" for="campoDriveEntrega">Link do vídeo no Drive</label>
-            <input type="url" id="campoDriveEntrega" class="input-limpo" placeholder="https://drive.google.com/file/d/..." autocomplete="off">
-            <p class="texto-pequeno dica-entrega">No Drive, deixe o arquivo como "Qualquer pessoa com o link". Link de arquivo mostra a prévia; link de pasta vira um botão "Abrir no Drive".</p>
-            <label class="rotulo-limpo" for="campoLegendaEntrega">Legenda para a postagem</label>
-            <textarea id="campoLegendaEntrega" class="textarea-limpa" rows="4" placeholder="Texto que vai na legenda do post (opcional)"></textarea>
+            <label class="rotulo-limpo" for="campoDriveEntrega">Link da pasta (ou do vídeo) no Drive</label>
+            <input type="url" id="campoDriveEntrega" class="input-limpo" placeholder="https://drive.google.com/drive/folders/..." autocomplete="off">
+            <p class="texto-pequeno dica-entrega">Compartilhe como "Qualquer pessoa com o link". A pasta aparece pra marca com todos os arquivos (vídeo com e sem legenda, capa).</p>
+            <label class="rotulo-limpo" for="campoLegendaEntrega">Legenda</label>
+            <p class="texto-pequeno dica-entrega" id="notaLegendaEntrega"></p>
+            <textarea id="campoLegendaEntrega" class="textarea-limpa" rows="3" placeholder="Só se quiser trocar a legenda do roteiro"></textarea>
             <div class="linha-opcoes-entrega">
               <label class="rotulo-limpo" for="campoPerfilLegendaEntrega">A legenda vai no perfil</label>
               <select id="campoPerfilLegendaEntrega" class="input-limpo">
@@ -6294,15 +6336,21 @@
 </div>
 
 <div class="overlay-modal" id="overlayModalFases" hidden>
-  <div class="modal-quadro">
-    <h3>⚙ Configurar Fases e Etapas</h3>
-    <p class="texto-pequeno" style="margin:-8px 0 14px;">Renomeie, recolora, reordene (arraste pela ⠿) ou remova as colunas do quadro.</p>
-    <div id="listaFases"></div>
-    <button type="button" class="btn-add-fase" id="btnAddFase">+ Adicionar Nova Fase</button>
-    <div class="acoes-modal-quadro">
+  <div class="modal-quadro modal-largo-limpo modal-fases">
+    <div class="cabecalho-largo-limpo">
+      <div>
+        <span class="eyebrow-largo-limpo">Produção</span>
+        <h3>Fases do quadro</h3>
+      </div>
+      <button type="button" class="btn-fechar-largo" id="btnXFases" aria-label="Fechar">×</button>
+    </div>
+    <p class="texto-pequeno" style="margin:0 0 12px;">Renomeie, troque a cor, arraste pela alça para mudar a ordem ou remova as colunas do quadro.</p>
+    <div id="listaFases" class="lista-fases-limpa"></div>
+    <button type="button" class="btn-add-fase" id="btnAddFase">+ Adicionar fase</button>
+    <div class="acoes-modal-quadro rodape-largo-limpo">
       <span style="flex-grow:1"></span>
       <button type="button" class="btn-cancelar-quadro" id="btnCancelarFases">Cancelar</button>
-      <button type="button" class="btn-salvar-quadro" id="btnSalvarFases">Salvar Alterações</button>
+      <button type="button" class="btn-salvar-quadro" id="btnSalvarFases">Salvar</button>
     </div>
   </div>
 </div>
@@ -10690,6 +10738,7 @@
 
   btnFases.addEventListener("click", abrirModalFases);
   btnCancelarFases.addEventListener("click", fecharModalFases);
+  document.getElementById("btnXFases").addEventListener("click", fecharModalFases);
   overlayModalFases.addEventListener("click", (evento) => {
     if (evento.target === overlayModalFases) fecharModalFases();
   });
@@ -22452,6 +22501,19 @@ ${botao}
 
   document.querySelector('.item-nav[data-tab="comercial-modelos"]').addEventListener("click", recarregarModelos);
   document.querySelector('.item-nav[data-tab="comercial-oportunidades"]').addEventListener("click", () => setTimeout(ajustarAlturaQuadroOportunidades, 0));
+  // Voltando pra Produção com a Timeline aberta: desenha o que ficou pendente e
+  // mostra a semana de hoje
+  document.querySelector('.item-nav[data-tab="gp-quadro"]').addEventListener("click", () =>
+    setTimeout(() => {
+      const wrap = document.getElementById("linhaTempoWrap");
+      if (vistaProducaoAtual !== "linha-tempo" || !wrap || !wrap.clientWidth) return;
+      if (wrap.dataset.pendente || !wrap.querySelector(".tl-conteudo")) {
+        renderizarLinhaTempo();
+        rolarTimelineParaHoje(true);
+        timelineJaRolou = true;
+      }
+    }, 0)
+  );
 
 
   // ---------------------------------------------------------------
@@ -22784,8 +22846,15 @@ ${botao}
       return;
     }
 
-    // largura de cada dia; se a vista está escondida (largura 0) reaproveita a última conhecida
-    const larguraTela = container.clientWidth || Number(container.dataset.larguraTela) || 1200;
+    // Escondida (outra aba ou outra vista): não redesenha agora. Redesenhar escondida
+    // perdia o dia em que ela estava, e ela reabria num dia antigo. Fica marcada e
+    // redesenha quando aparecer de novo (aba Produção ou botão Timeline).
+    if (!container.clientWidth) {
+      container.dataset.pendente = "1";
+      return;
+    }
+    delete container.dataset.pendente;
+    const larguraTela = container.clientWidth;
     container.dataset.larguraTela = String(larguraTela);
     DIA_PX = larguraTela / diasVisiveisTl;
 
@@ -25532,6 +25601,12 @@ ${botao}
     document.getElementById("linhaLinkEntregaCard").hidden = !e;
     document.getElementById("campoDriveEntrega").value = e ? e.drive_link : "";
     document.getElementById("campoLegendaEntrega").value = e ? e.legenda || "" : "";
+    // Legenda: vem das seções "Legenda…" do roteiro; o campo só substitui
+    const rot = typeof roteiroDoCard === "function" ? roteiroDoCard(card.id) : null;
+    const secoesLegenda = ((rot && rot.conteudo && rot.conteudo.secoes) || []).filter((s) => /^legenda/i.test(String(s.titulo || "")));
+    document.getElementById("notaLegendaEntrega").textContent = secoesLegenda.length
+      ? "Já vem do roteiro: " + secoesLegenda.map((s) => s.titulo).join(", ") + ". Escreva aqui só se quiser trocar."
+      : rot ? "O roteiro não tem seção de legenda. Escreva aqui se quiser mandar uma." : "Sem roteiro no painel: escreva a legenda aqui, se tiver.";
     document.getElementById("campoPerfilLegendaEntrega").value = e ? e.legenda_perfil : ehPubli ? "criadora" : "marca";
     document.getElementById("campoPedeDataEntrega").checked = e ? !!e.pede_data : ehPubli || !!card.collab;
     const btn = document.getElementById("btnEnviarEntrega");
@@ -25565,7 +25640,7 @@ ${botao}
     if (!card || !card.id) return;
     const drive = document.getElementById("campoDriveEntrega").value.trim();
     if (!/^https:\/\/(drive|docs)\.google\.com\//i.test(drive)) {
-      alert("Cole o link do vídeo no Google Drive (começa com https://drive.google.com/).");
+      alert("Cole o link da pasta ou do vídeo no Google Drive (começa com https://drive.google.com/).");
       return;
     }
     const dados = {
@@ -25591,7 +25666,9 @@ ${botao}
           .eq("id", atual.id);
         if (error) throw error;
       } else {
-        const { error } = await Auth.sb.from("entregas").insert({ ...dados, card_id: card.id, token: gerarTokenBriefing(), enviado_em: agora });
+        // Mesmo token do roteiro: a marca guarda um link só pro vídeo inteiro
+        const roteiroDoVideo = typeof roteiroDoCard === "function" ? roteiroDoCard(card.id) : null;
+        const { error } = await Auth.sb.from("entregas").insert({ ...dados, card_id: card.id, token: (roteiroDoVideo && roteiroDoVideo.token) || gerarTokenBriefing(), enviado_em: agora });
         if (error) throw error;
       }
 

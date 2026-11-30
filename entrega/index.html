@@ -61,18 +61,28 @@ button,input,select,textarea{font:inherit;color:inherit;}
 .aviso.aprovado b{color:var(--verde);}
 .aviso.revisao b{color:var(--marca-texto);}
 
-.grade{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:40px;align-items:start;}
-@media (max-width:820px){.grade{grid-template-columns:1fr;gap:28px;}}
+.grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start;margin-top:36px;}
+@media (max-width:820px){.grade{grid-template-columns:1fr;gap:10px;}}
 
-/* Prévia do vídeo (Drive), em pé como um Reels */
-.video{position:sticky;top:18px;}
-.moldura{position:relative;width:100%;aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:#111;box-shadow:0 30px 60px -34px rgba(0,0,0,.55);}
+/* Navegação entre o roteiro e a entrega do mesmo vídeo */
+.abas-video{display:inline-flex;padding:3px;border-radius:99px;background:var(--cinza);border:1px solid var(--linha);}
+.abas-video a,.abas-video span{padding:6px 14px;border-radius:99px;font-size:.8rem;font-weight:600;color:var(--tinta-suave);text-decoration:none;}
+.abas-video .atual{background:var(--tinta);color:#fff;}
+.topo-dir{display:flex;align-items:center;gap:14px;}
+@media (max-width:560px){.topo-dir{flex-direction:column-reverse;align-items:flex-end;gap:8px;}}
+
+/* Arquivos da entrega: a pasta do Drive inteira (vídeo com e sem legenda, capa) */
+.arquivos{border:1px solid var(--linha);border-radius:24px;overflow:hidden;background:#fff;}
+.arquivos-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--linha);}
+.arquivos-topo b{font-size:1rem;}
+.arquivos-topo span{display:block;font-size:.82rem;color:var(--tinta-suave);}
+.pasta{display:block;width:100%;height:clamp(320px,52vh,560px);border:0;background:var(--cinza);}
+.moldura{position:relative;width:100%;max-width:360px;margin:20px auto;aspect-ratio:9/16;border-radius:24px;overflow:hidden;background:#111;}
 .moldura iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
-.sem-previa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;color:#fff;background:linear-gradient(160deg,var(--marca-escura),#000);}
-.sem-previa p{margin:0;font-size:.95rem;opacity:.8;}
-.abrir-drive{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:.88rem;font-weight:600;color:var(--tinta);text-decoration:none;border-bottom:1px solid var(--linha);}
-.sem-previa .abrir-drive{color:#fff;border-color:rgba(255,255,255,.4);margin:0;}
-@media (max-width:820px){.video{position:static;max-width:360px;margin:0 auto;}}
+.abrir-drive{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;background:var(--tinta);color:#fff;font-size:.85rem;font-weight:600;text-decoration:none;white-space:nowrap;}
+.abrir-drive:hover{background:#000;}
+.legenda-bloco{margin-bottom:16px;}
+.legenda-bloco h3{margin:0 0 6px;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-suave);}
 
 .secao{margin:0 0 30px;}
 .secao h2{margin:0 0 4px;font-size:1.25rem;font-weight:700;letter-spacing:-.02em;}
@@ -184,26 +194,46 @@ textarea.comentario:focus{outline:none;border-color:var(--tinta-suave);}
   function desenharTopo() {
     var logo = dados.logo;
     var temLogo = logo && /^(data:image\/(jpeg|png|webp|svg\+xml);base64,|https:\/\/)/.test(logo.src || "");
+    var abas = dados.roteiro_token
+      ? '<nav class="abas-video" aria-label="Este vídeo"><a href="../roteiro/?r=' + encodeURIComponent(dados.roteiro_token) + '">Roteiro</a><span class="atual" aria-current="page">Entrega</span></nav>'
+      : "";
     document.getElementById("topo").innerHTML =
       (temLogo
         ? '<span class="marca-logo' + (logo.fundo === "escuro" ? " escuro" : "") + '"><img src="' + esc(logo.src) + '" alt="' + esc(dados.marca) + '"></span>'
         : '<span class="marca-nome">' + esc(dados.marca || "Entrega do vídeo") + "</span>") +
-      '<span class="assina"><b>Entrega UGC' + (dados.versao > 1 ? " · versão " + dados.versao : "") + "</b>por " + esc(CRIADORA) + "</span>";
+      '<div class="topo-dir">' + abas + '<span class="assina"><b>Entrega UGC' + (dados.versao > 1 ? " · versão " + dados.versao : "") + "</b>por " + esc(CRIADORA) + "</span></div>";
   }
 
-  // ---------- prévia do Drive ----------
-  function idDoDrive(link) {
-    var m = String(link || "").match(/\/file\/d\/([\w-]{10,})/) || String(link || "").match(/[?&]id=([\w-]{10,})/);
-    return m ? m[1] : "";
+  // ---------- arquivos no Drive ----------
+  // Pasta: mostra a pasta inteira embutida (cada arquivo abre no Drive).
+  // Arquivo único: mostra o player do vídeo.
+  function lerDrive(link) {
+    var s = String(link || "");
+    var pasta = s.match(/\/folders\/([\w-]{10,})/);
+    if (pasta) return { tipo: "pasta", id: pasta[1] };
+    var arq = s.match(/\/file\/d\/([\w-]{10,})/) || s.match(/[?&]id=([\w-]{10,})/);
+    return arq ? { tipo: "arquivo", id: arq[1] } : { tipo: "outro", id: "" };
   }
-  function htmlVideo() {
-    var id = idDoDrive(dados.drive_link);
-    var abrir = '<a class="abrir-drive" href="' + esc(dados.drive_link) + '" target="_blank" rel="noopener">Abrir no Google Drive ↗</a>';
-    if (!id) {
-      return '<div class="moldura"><div class="sem-previa"><p>O vídeo está numa pasta do Drive.</p>' + abrir + "</div></div>";
-    }
-    return '<div class="moldura"><iframe src="https://drive.google.com/file/d/' + esc(id) + '/preview" allow="autoplay; fullscreen" allowfullscreen title="Prévia do vídeo"></iframe></div>' +
-      '<div style="text-align:center">' + abrir + "</div>";
+  function htmlArquivos() {
+    var d = lerDrive(dados.drive_link);
+    var abrir = '<a class="abrir-drive" href="' + esc(dados.drive_link) + '" target="_blank" rel="noopener">Abrir no Drive ↗</a>';
+    var topo = '<div class="arquivos-topo"><div><b>Arquivos da entrega</b><span>' +
+      (d.tipo === "pasta" ? "Clique em um arquivo para assistir ou baixar." : d.tipo === "arquivo" ? "Dê o play para assistir." : "Os arquivos estão no Drive.") +
+      "</span></div>" + abrir + "</div>";
+    var corpo = d.tipo === "pasta"
+      ? '<iframe class="pasta" src="https://drive.google.com/embeddedfolderview?id=' + esc(d.id) + '#grid" title="Arquivos da entrega"></iframe>'
+      : d.tipo === "arquivo"
+      ? '<div class="moldura"><iframe src="https://drive.google.com/file/d/' + esc(d.id) + '/preview" allow="autoplay; fullscreen" allowfullscreen title="Vídeo"></iframe></div>'
+      : "";
+    return '<section class="arquivos">' + topo + corpo + "</section>";
+  }
+  // Legendas: as seções "Legenda…" do roteiro; o texto da entrega, se houver, substitui
+  function limparHtml(t) { var el = document.createElement("div"); el.innerHTML = String(t || ""); return el.textContent; }
+  function legendas() {
+    if (dados.legenda) return [{ titulo: "Legenda", texto: dados.legenda }];
+    return (dados.legendas_roteiro || []).map(function (s) {
+      return { titulo: s.titulo, texto: (s.itens || []).map(limparHtml).join("\n\n") };
+    }).filter(function (l) { return l.texto.trim(); });
   }
 
   // ---------- calendário ----------
@@ -285,14 +315,19 @@ textarea.comentario:focus{outline:none;border-color:var(--tinta-suave);}
       '<section class="cabeca"><span class="eyebrow">Entrega do vídeo' + (dados.versao > 1 ? " · versão " + dados.versao : "") + "</span>" +
       "<h1>" + esc(dados.titulo || "Vídeo") + "</h1>" +
       '<p class="sub">' + esc([dados.marca, dados.campanha].filter(Boolean).join(" · ")) + "</p></section>" +
-      aviso +
-      '<div class="grade"><div class="video">' + htmlVideo() + "</div><div>";
+      aviso + htmlArquivos() +
+      '<div class="grade"><div>';
 
-    if (dados.legenda) {
-      html += '<section class="secao"><h2>Legenda</h2><p class="dica">Para postar ' + esc(perfil) + ".</p>" +
-        '<div class="legenda" id="textoLegenda">' + esc(dados.legenda) + "</div>" +
-        '<button type="button" class="btn-sec" id="btnCopiarLegenda">Copiar legenda</button></section>';
+    var lista = legendas();
+    if (lista.length) {
+      html += '<section class="secao"><h2>' + (lista.length > 1 ? "Legendas" : "Legenda") + '</h2><p class="dica">Para postar ' + esc(perfil) + ".</p>" +
+        lista.map(function (l, i) {
+          return '<div class="legenda-bloco">' + (lista.length > 1 || l.titulo !== "Legenda" ? "<h3>" + esc(l.titulo) + "</h3>" : "") +
+            '<div class="legenda">' + esc(l.texto) + "</div>" +
+            '<button type="button" class="btn-sec" data-copiar-legenda="' + i + '">Copiar</button></div>';
+        }).join("") + "</section>";
     }
+    html += "</div><div>";
 
     if (aguardando) {
       if (dados.pede_data) {
@@ -317,14 +352,16 @@ textarea.comentario:focus{outline:none;border-color:var(--tinta-suave);}
   }
 
   function ligarEventos() {
-    var copiar = document.getElementById("btnCopiarLegenda");
-    if (copiar) copiar.addEventListener("click", function () {
-      var texto = dados.legenda || "";
-      (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(function () {
-        copiar.textContent = "Copiado ✓";
-        copiar.classList.add("ok");
-        setTimeout(function () { copiar.textContent = "Copiar legenda"; copiar.classList.remove("ok"); }, 1800);
-      }).catch(function () { window.prompt("Copie a legenda:", texto); });
+    var lista = legendas();
+    document.querySelectorAll("[data-copiar-legenda]").forEach(function (copiar) {
+      copiar.addEventListener("click", function () {
+        var texto = (lista[Number(copiar.dataset.copiarLegenda)] || {}).texto || "";
+        (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(function () {
+          copiar.textContent = "Copiado ✓";
+          copiar.classList.add("ok");
+          setTimeout(function () { copiar.textContent = "Copiar"; copiar.classList.remove("ok"); }, 1800);
+        }).catch(function () { window.prompt("Copie a legenda:", texto); });
+      });
     });
 
     var area = document.getElementById("areaCalendario");
