@@ -25192,6 +25192,18 @@ ${botao}
       const g = comentarios.gancho;
       itens.unshift(`<div class="comentario-roteiro"><b>Gancho trocado pela marca${g.tipo ? " · " + esc(g.tipo) : ""}</b><span class="fala-roteiro">"${esc(g.fala)}"</span>${g.visual ? "Visual: " + esc(g.visual) : ""}${g.tela ? (g.visual ? "\n" : "") + "Texto na tela: " + esc(g.tela) : ""}</div>`);
     }
+    if (comentarios.cta && comentarios.cta.fala) {
+      const g = comentarios.cta;
+      itens.unshift(`<div class="comentario-roteiro"><b>CTA trocado pela marca${g.tipo ? " · " + esc(g.tipo) : ""}</b><span class="fala-roteiro">"${esc(g.fala)}"</span>${g.visual ? "Visual: " + esc(g.visual) : ""}${g.tela ? (g.visual ? "\n" : "") + "Texto na tela: " + esc(g.tela) : ""}</div>`);
+    }
+    // Adicionais pagos (R$ 30 cada, ou o preço do .json): o que a marca comprou e o total
+    const adic = comentarios.adicionais;
+    if (adic && (adic.itens || []).length) {
+      const real = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      const linhas = adic.itens.map((x) => `• ${x.tipo === "cta" ? "CTA" : "Gancho"} adicional${x.rotulo ? " · " + esc(x.rotulo) : ""}: "${esc(x.fala)}"`).join("\n");
+      const situacao = adic.confirmado ? (r.status === "aprovado" ? "Compra confirmada pela marca" : "Marcado como confirmado, junto com o pedido de ajuste") : "Pedido, ainda sem confirmação de compra";
+      itens.unshift(`<div class="comentario-roteiro"><b>Adicionais · ${adic.itens.length} × ${real(adic.preco)} = ${real(adic.total)}</b><span class="fala-roteiro">${esc(situacao)}</span>${linhas}</div>`);
+    }
     (comentarios.escolhas || []).forEach((s) => {
       if (s && s.nome) itens.unshift(`<div class="comentario-roteiro"><b>Escolha da marca${s.titulo ? " · " + esc(s.titulo) : ""}</b><span class="fala-roteiro">${esc(s.nome)}</span></div>`);
     });
