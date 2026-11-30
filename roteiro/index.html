@@ -110,6 +110,17 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
 .nomes{display:flex;margin-top:10px;}
 .nomes span{flex:1;min-width:0;padding-right:6px;font-size:.74rem;line-height:1.3;color:var(--tinta-suave);}
 .nomes b{display:block;color:var(--tinta);font-weight:500;font-size:.8rem;}
+/* Abaixo da paleta: tipografia e legenda do post */
+.bloco-mood{margin-top:30px;}
+.fontes{display:flex;flex-direction:column;gap:12px;}
+.fonte{display:flex;align-items:center;gap:14px;}
+.fonte .amostra{flex:none;width:52px;height:52px;border-radius:14px;background:var(--cinza);display:grid;place-items:center;font-size:1.5rem;line-height:1;color:var(--tinta);}
+.fonte b{display:block;font-size:.9rem;font-weight:600;color:var(--tinta);}
+.fonte span:last-child{font-size:.8rem;color:var(--tinta-suave);line-height:1.35;}
+.perfil-leg{margin:-4px 0 10px;font-size:.85rem;color:var(--tinta-suave);}
+.caixa-legenda{padding:16px 18px;border-radius:16px;background:var(--cinza);white-space:pre-wrap;font-size:.93rem;line-height:1.6;}
+.btn-copiar-leg{margin-top:10px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;font-size:.82rem;font-weight:600;cursor:pointer;}
+.btn-copiar-leg:hover{border-color:var(--tinta-suave);}
 .imagens{display:grid;grid-template-columns:repeat(var(--colunas,3),1fr);gap:14px;margin-top:40px;}
 @media (max-width:720px){.imagens{grid-template-columns:repeat(2,1fr);}}
 .imagens figure{margin:0;}
@@ -280,6 +291,7 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
       instrEscolha1: ". Antes de aprovar, escolha ", instrEscolha2: " logo abaixo do mood board",
       instrFim: ". No final, é só aprovar ou pedir os ajustes.",
       oGancho: "O gancho", moodEy: "Mood board", moodH: "O clima do vídeo", clima: "Clima", paleta: "Paleta", referencia: "referência",
+      tipografia: "Tipografia", legendaPost: "Legenda", legendaMarca: "Para postar no perfil da marca", legendaCriadora: "Para postar no meu perfil (publipost)", copiarLeg: "Copiar legenda", copiadoLeg: "Copiado ✓",
       roteiroEy: "Roteiro", roteiroH: "Cena a cena", visual: "Visual", tela: "Texto na tela",
       comentarCena: "Comentar esta cena", phCena: "O que você gostaria de mudar nesta cena?", ariaCena: "Comentário da cena ",
       seuComentario: "Seu comentário",
@@ -339,6 +351,7 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
       instrEscolha1: ". Before approving, choose ", instrEscolha2: " right below the mood board",
       instrFim: ". At the end, just approve or request changes.",
       oGancho: "The hook", moodEy: "Mood board", moodH: "The video's vibe", clima: "Vibe", paleta: "Palette", referencia: "reference",
+      tipografia: "Typography", legendaPost: "Caption", legendaMarca: "To post on the brand's profile", legendaCriadora: "To post on my profile (paid post)", copiarLeg: "Copy caption", copiadoLeg: "Copied ✓",
       roteiroEy: "Script", roteiroH: "Scene by scene", visual: "Visual", tela: "On-screen text",
       comentarCena: "Comment on this scene", phCena: "What would you like to change in this scene?", ariaCena: "Comment on scene ",
       seuComentario: "Your comment",
@@ -853,15 +866,39 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
       return '<figure' + (im.largo ? ' class="largo"' : "") + '><div class="moldura"><img src="' + esc(im.src) + '" alt="' + esc(im.legenda || t("referencia")) + '" loading="lazy"></div>' +
         (im.legenda ? "<figcaption>" + esc(im.legenda) + "</figcaption>" : "") + "</figure>";
     }).join("");
-    if (cores.length || m.clima || figs) {
+    // Abaixo da paleta: tipografia (fontes do moodboard) e a legenda do post
+    var fontes = (m.fontes || []).filter(function (f) { return f && f.nome; });
+    fontes.forEach(function (f) {
+      if (!f.google || !/^[\w ]{2,40}$/.test(f.google) || document.querySelector('link[data-fonte="' + f.google + '"]')) return;
+      var l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.dataset.fonte = f.google;
+      l.href = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(f.google).replace(/%20/g, "+") + ":ital,wght@0,400;0,700;1,400&display=swap";
+      document.head.appendChild(l);
+    });
+    var tipografia = fontes.length
+      ? '<div class="bloco-mood"><span class="sub">' + t("tipografia") + '</span><div class="fontes">' + fontes.map(function (f) {
+          var italico = /it[aá]lic/i.test(f.nome) ? "font-style:italic;" : "";
+          var peso = /bold|black|extra|negrit/i.test(f.nome) ? "font-weight:700;" : "";
+          return '<div class="fonte"><span class="amostra" style="font-family:\'' + esc(f.google || f.nome) + "',var(--sans);" + italico + peso + '">Aa</span><span><b>' + esc(f.nome) + "</b>" + esc(f.uso || "") + "</span></div>";
+        }).join("") + "</div></div>"
+      : "";
+    var leg = r.legenda;
+    var textoLeg = leg ? (typeof leg === "string" ? leg : leg.texto || "") : "";
+    var legenda = String(textoLeg).trim()
+      ? '<div class="bloco-mood"><span class="sub">' + t("legendaPost") + '</span><p class="perfil-leg">' + t(leg.perfil === "criadora" ? "legendaCriadora" : "legendaMarca") + "</p>" +
+        '<div class="caixa-legenda" id="textoLegendaRoteiro">' + esc(textoLeg) + "</div>" +
+        '<button type="button" class="btn-copiar-leg" id="btnCopiarLegendaRoteiro">' + t("copiarLeg") + "</button></div>"
+      : "";
+    if (cores.length || m.clima || figs || tipografia || legenda) {
       var clima = (m.clima || (m.tags || []).length)
         ? '<div><span class="sub">' + t("clima") + "</span>" + (m.clima ? '<p class="clima">' + esc(m.clima) + "</p>" : "") +
           ((m.tags || []).length ? '<p class="tags">' + m.tags.map(esc).join(" · ") + "</p>" : "") + "</div>"
         : "";
       var paleta = cores.length
         ? '<div><span class="sub">' + t("paleta") + '</span><div class="faixa">' + cores.map(function (p) { return '<i style="background:' + p.cor + '"></i>'; }).join("") + "</div>" +
-          '<div class="nomes">' + cores.map(function (p) { return "<span><b>" + esc(p.nome || "") + "</b>" + esc(p.cor.toUpperCase()) + "</span>"; }).join("") + "</div></div>"
-        : "";
+          '<div class="nomes">' + cores.map(function (p) { return "<span><b>" + esc(p.nome || "") + "</b>" + esc(p.cor.toUpperCase()) + "</span>"; }).join("") + "</div>" + tipografia + legenda + "</div>"
+        : tipografia || legenda ? "<div>" + tipografia + legenda + "</div>" : "";
       mood = '<section class="secao"><span class="eyebrow">' + t("moodEy") + "</span><h2>" + t("moodH") + "</h2>" +
         '<div class="mood">' + clima + paleta + "</div>" +
         (figs ? '<div class="imagens" style="--colunas:' + Math.min(outras.length, 3) + '">' + figs + "</div>" : "") +
@@ -1160,6 +1197,17 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
     return;
   }
   chaveRascunho = "roteiro_rascunho_" + token.slice(0, 12);
+  // Copiar a legenda do post (bloco abaixo da paleta)
+  document.addEventListener("click", function (ev) {
+    var botao = ev.target.closest("#btnCopiarLegendaRoteiro");
+    if (!botao) return;
+    var texto = (document.getElementById("textoLegendaRoteiro") || {}).textContent || "";
+    (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(function () {
+      botao.textContent = t("copiadoLeg");
+      setTimeout(function () { botao.textContent = t("copiarLeg"); }, 1800);
+    }).catch(function () { window.prompt("", texto); });
+  });
+
   rpc("roteiro_abrir", { p_token: token })
     .then(function (resposta) {
       if (!resposta || !resposta.conteudo) throw new Error("sem roteiro");

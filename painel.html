@@ -1948,20 +1948,32 @@
   .bloco-autentique > .rotulo-limpo:first-child{ display:block; font-size:.95rem; font-weight:700; letter-spacing:-.01em; color: var(--grafite); margin:0 0 3px; }
   .bloco-autentique .texto-pequeno{ color: var(--texto-suave); line-height:1.45; }
   .bloco-autentique .linha-link-autentique{ margin-top:12px; }
-  .bloco-autentique .linha-link-autentique input{ background: var(--creme); border-radius:999px; padding:9px 16px; font-size:.8rem; color: var(--texto-suave); }
+  .bloco-autentique .linha-link-autentique input{ background:none !important; border:0; border-radius:0; padding:6px 0; font-size:.8rem; color: var(--texto-suave); text-overflow:ellipsis; }
   .bloco-autentique .btn-copiar-link{ border-radius:999px; padding:9px 18px; font-size:.8rem; }
   .bloco-autentique .btn-abrir-roteiro{ padding:8px 18px; }
   .bloco-autentique .btn-verificar-assinatura{ margin-top:14px; border-radius:999px; padding:9px 18px; font-size:.8rem; background: var(--grafite); border-color: var(--grafite); color: var(--branco); }
   .bloco-autentique .btn-verificar-assinatura:hover{ opacity:.88; border-color: var(--grafite); }
-  .bloco-autentique .comentario-roteiro{ background: var(--creme); border-left:0; border-radius:10px; padding:10px 12px; }
+  .bloco-autentique .comentario-roteiro{ background: var(--branco); border:1px solid var(--borda); border-radius:10px; padding:10px 12px; }
   .bloco-autentique .comentario-roteiro b{ color: var(--texto-suave); font-size:10.5px; }
   .campos-entrega{ margin:14px 0 0; padding-top:14px; border-top:1px solid var(--borda); }
   .bloco-autentique .campos-entrega input.input-limpo,
   .bloco-autentique .campos-entrega select.input-limpo,
-  .bloco-autentique .campos-entrega textarea.textarea-limpa{ background: var(--creme); border-radius:10px; padding:9px 12px; }
-  .bloco-autentique .campos-entrega .rotulo-limpo{ margin:12px 0 4px; }
-  .bloco-autentique .campos-entrega .rotulo-limpo:first-child{ margin-top:0; }
-  .bloco-autentique .linha-opcoes-entrega{ margin-top:10px; }
+  .bloco-autentique .campos-entrega textarea.textarea-limpa{ background: var(--branco); border:1.5px solid var(--borda); border-radius:10px; padding:10px 12px; }
+  .bloco-autentique .campos-entrega input.input-limpo:hover,
+  .bloco-autentique .campos-entrega textarea.textarea-limpa:hover{ background: var(--branco); border-color:#cfcac2; }
+  .bloco-autentique .campos-entrega input.input-limpo:focus,
+  .bloco-autentique .campos-entrega textarea.textarea-limpa:focus{ background: var(--branco); border-color: var(--grafite); }
+  .bloco-autentique .campos-entrega .rotulo-limpo{ margin:0 0 6px; }
+  .bloco-autentique .campos-entrega textarea.textarea-limpa{ margin-top:8px; }
+  .bloco-autentique .dica-entrega{ margin:8px 0 0; }
+  .btn-texto-entrega{ display:inline-block; margin:2px 0 0; padding:0; border:0; background:none; font:inherit; font-size:.8rem; font-weight:600; color: var(--grafite); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .bloco-autentique .acoes-entrega{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-top:16px; }
+  .bloco-autentique .acoes-entrega .btn-verificar-assinatura{ margin-top:0; }
+  .links-entrega{ display:inline-flex; align-items:center; gap:14px; }
+  .btn-link-entrega{ padding:0; border:0; background:none; font:inherit; font-size:.82rem; font-weight:600; color: var(--grafite); text-decoration:none; cursor:pointer; }
+  .btn-link-entrega:hover{ text-decoration:underline; text-underline-offset:3px; }
+  .nota-entrega{ color:#E0A100; letter-spacing:2px; font-size:1rem; }
+  .nota-entrega i{ font-style:normal; color: var(--borda); }
   .btn-responsavel-etapa{
     display:inline-flex;
     align-items:center;
@@ -5994,29 +6006,22 @@
         <div id="blocoEntregaCard" class="bloco-autentique" hidden>
           <span class="rotulo-limpo">Entrega do vídeo para a marca</span>
           <p class="texto-pequeno" id="statusEntregaCard"></p>
-          <div class="linha-link-autentique" id="linhaLinkEntregaCard" hidden>
-            <input type="text" id="linkEntregaCard" class="input-limpo" readonly>
-            <button type="button" class="btn-copiar-link" id="btnCopiarLinkEntrega">Copiar link</button>
-            <a class="btn-copiar-link btn-abrir-roteiro" id="btnAbrirEntrega" href="#" target="_blank" rel="noopener">Abrir entrega</a>
-          </div>
           <div id="respostaEntregaCard" class="comentarios-roteiro" hidden></div>
           <div class="campos-entrega">
-            <label class="rotulo-limpo" for="campoDriveEntrega">Link da pasta (ou do vídeo) no Drive</label>
-            <input type="url" id="campoDriveEntrega" class="input-limpo" placeholder="https://drive.google.com/drive/folders/..." autocomplete="off">
-            <p class="texto-pequeno dica-entrega">Compartilhe como "Qualquer pessoa com o link". A pasta aparece pra marca com todos os arquivos (vídeo com e sem legenda, capa).</p>
-            <label class="rotulo-limpo" for="campoLegendaEntrega">Legenda</label>
+            <label class="rotulo-limpo" for="campoDriveEntrega">Pasta do Drive</label>
+            <input type="url" id="campoDriveEntrega" class="input-limpo" placeholder="Cole o link da pasta (compartilhada com qualquer pessoa com o link)" autocomplete="off">
             <p class="texto-pequeno dica-entrega" id="notaLegendaEntrega"></p>
-            <textarea id="campoLegendaEntrega" class="textarea-limpa" rows="3" placeholder="Só se quiser trocar a legenda do roteiro"></textarea>
-            <div class="linha-opcoes-entrega">
-              <label class="rotulo-limpo" for="campoPerfilLegendaEntrega">A legenda vai no perfil</label>
-              <select id="campoPerfilLegendaEntrega" class="input-limpo">
-                <option value="marca">da marca</option>
-                <option value="criadora">da criadora (publipost)</option>
-              </select>
-              <label class="opcao-data-entrega"><input type="checkbox" id="campoPedeDataEntrega"> Pedir para a marca escolher a data de postagem</label>
-            </div>
+            <button type="button" class="btn-texto-entrega" id="btnTrocarLegenda">Trocar legenda</button>
+            <textarea id="campoLegendaEntrega" class="textarea-limpa" rows="3" placeholder="Legenda que a marca vai ver" hidden></textarea>
+            <label class="opcao-data-entrega"><input type="checkbox" id="campoPedeDataEntrega"> Pedir para a marca escolher a data de postagem</label>
           </div>
-          <button type="button" class="btn-verificar-assinatura" id="btnEnviarEntrega">Gerar link de entrega</button>
+          <div class="acoes-entrega">
+            <button type="button" class="btn-verificar-assinatura" id="btnEnviarEntrega">Gerar link de entrega</button>
+            <span id="linhaLinkEntregaCard" class="links-entrega" hidden>
+              <button type="button" class="btn-link-entrega" id="btnCopiarLinkEntrega">Copiar link pra marca</button>
+              <a class="btn-link-entrega" id="btnAbrirEntrega" href="#" target="_blank" rel="noopener">Ver página ↗</a>
+            </span>
+          </div>
         </div>
        </div>
        <div id="painelListaVideosDetalhes" hidden></div>
@@ -25600,14 +25605,18 @@ ${botao}
     const ehPubli = formato === "publipost";
     document.getElementById("linhaLinkEntregaCard").hidden = !e;
     document.getElementById("campoDriveEntrega").value = e ? e.drive_link : "";
-    document.getElementById("campoLegendaEntrega").value = e ? e.legenda || "" : "";
-    // Legenda: vem das seções "Legenda…" do roteiro; o campo só substitui
+    const campoLegenda = document.getElementById("campoLegendaEntrega");
+    campoLegenda.value = e ? e.legenda || "" : "";
+    // Legenda: vem do roteiro (campo "legenda" ou seções "Legenda…"); o campo só substitui
     const rot = typeof roteiroDoCard === "function" ? roteiroDoCard(card.id) : null;
-    const secoesLegenda = ((rot && rot.conteudo && rot.conteudo.secoes) || []).filter((s) => /^legenda/i.test(String(s.titulo || "")));
-    document.getElementById("notaLegendaEntrega").textContent = secoesLegenda.length
-      ? "Já vem do roteiro: " + secoesLegenda.map((s) => s.titulo).join(", ") + ". Escreva aqui só se quiser trocar."
-      : rot ? "O roteiro não tem seção de legenda. Escreva aqui se quiser mandar uma." : "Sem roteiro no painel: escreva a legenda aqui, se tiver.";
-    document.getElementById("campoPerfilLegendaEntrega").value = e ? e.legenda_perfil : ehPubli ? "criadora" : "marca";
+    const conteudoRot = (rot && rot.conteudo) || {};
+    const temLegendaRoteiro = !!conteudoRot.legenda || (conteudoRot.secoes || []).some((s) => /^legenda/i.test(String(s.titulo || "")));
+    const perfil = ehPubli ? "no seu perfil (publipost)" : "no perfil da marca";
+    document.getElementById("notaLegendaEntrega").textContent = campoLegenda.value
+      ? "Legenda trocada aqui · vai " + perfil + "."
+      : temLegendaRoteiro ? "A legenda vem do roteiro e vai " + perfil + "." : "O roteiro não tem legenda: escreva uma pra marca ver (vai " + perfil + ").";
+    campoLegenda.hidden = !campoLegenda.value && temLegendaRoteiro;
+    document.getElementById("btnTrocarLegenda").hidden = !campoLegenda.hidden;
     document.getElementById("campoPedeDataEntrega").checked = e ? !!e.pede_data : ehPubli || !!card.collab;
     const btn = document.getElementById("btnEnviarEntrega");
     if (!e) {
@@ -25617,7 +25626,7 @@ ${botao}
       return;
     }
     const link = URL_ENTREGA + "?e=" + e.token;
-    document.getElementById("linkEntregaCard").value = link;
+    document.getElementById("btnCopiarLinkEntrega").dataset.link = link;
     document.getElementById("btnAbrirEntrega").href = link;
     const versao = e.versao > 1 ? ` (versão ${e.versao})` : "";
     status.textContent =
@@ -25626,7 +25635,8 @@ ${botao}
       : `Enviado em ${dataHoraBr(e.enviado_em)}${versao}. Aguardando a marca.`;
     btn.textContent = e.status === "aguardando" ? "Salvar alterações" : "Enviar nova versão";
     const itens = [];
-    if (e.comentario) itens.push(`<div class="comentario-roteiro"><b>${e.status === "revisao" ? "Revisão pedida pela marca" : "Comentário da marca"}</b>${esc(e.comentario)}</div>`);
+    if (e.nota) itens.push(`<div class="comentario-roteiro"><b>Nota da marca</b><span class="nota-entrega">${"★".repeat(e.nota)}<i>${"★".repeat(5 - e.nota)}</i></span></div>`);
+    if (e.comentario) itens.push(`<div class="comentario-roteiro"><b>${e.status === "revisao" ? "Revisão pedida pela marca" : "Feedback da marca"}</b>${esc(e.comentario)}</div>`);
     if (e.data_postagem) itens.push(`<div class="comentario-roteiro"><b>Data de postagem escolhida</b>${esc(formatarDataBr(e.data_postagem))}</div>`);
     (e.historico || []).slice().reverse().forEach((h) => {
       if (h.comentario) itens.push(`<div class="comentario-roteiro"><b>Versão ${h.versao} · revisão</b>${esc(h.comentario)}</div>`);
@@ -25646,7 +25656,7 @@ ${botao}
     const dados = {
       drive_link: drive,
       legenda: document.getElementById("campoLegendaEntrega").value.trim() || null,
-      legenda_perfil: document.getElementById("campoPerfilLegendaEntrega").value,
+      legenda_perfil: formatoAtualDoCard(card) === "publipost" ? "criadora" : "marca",
       pede_data: document.getElementById("campoPedeDataEntrega").checked,
     };
     const atual = entregaDoCard(card.id);
@@ -25690,7 +25700,7 @@ ${botao}
         renderizarDashboardProducao();
       }
       await carregarEntregas();
-      copiarCampoTexto(document.getElementById("linkEntregaCard"), document.getElementById("btnCopiarLinkEntrega"));
+      copiarLinkEntrega();
     } catch (erro) {
       alert("Não foi possível gerar a entrega. Confira se o js/entregas-setup.sql já rodou no Supabase.");
       console.error(erro);
@@ -25698,9 +25708,25 @@ ${botao}
       btn.disabled = false;
     }
   });
-  document.getElementById("btnCopiarLinkEntrega").addEventListener("click", () =>
-    copiarCampoTexto(document.getElementById("linkEntregaCard"), document.getElementById("btnCopiarLinkEntrega"))
-  );
+  async function copiarLinkEntrega() {
+    const botao = document.getElementById("btnCopiarLinkEntrega");
+    const link = botao.dataset.link || "";
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link);
+      botao.textContent = "Link copiado ✓";
+      setTimeout(() => (botao.textContent = "Copiar link pra marca"), 1600);
+    } catch (erro) {
+      window.prompt("Copie o link:", link);
+    }
+  }
+  document.getElementById("btnCopiarLinkEntrega").addEventListener("click", copiarLinkEntrega);
+  document.getElementById("btnTrocarLegenda").addEventListener("click", () => {
+    const campo = document.getElementById("campoLegendaEntrega");
+    campo.hidden = false;
+    document.getElementById("btnTrocarLegenda").hidden = true;
+    campo.focus();
+  });
   campoFormatoCard.addEventListener("change", () => {
     if (cardEmEdicaoObjeto) atualizarBlocoEntrega(cardEmEdicaoObjeto);
   });

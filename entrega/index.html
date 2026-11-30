@@ -27,6 +27,7 @@
   --linha:#e5e5ea;
   --verde:#1e7a3e;
   --verde-claro:#e6f4ea;
+  --estrela:#f5b301;
   --marca:#991a0e;
   --marca-escura:#1d1d1f;
   --marca-clara:#f6e4e2;
@@ -40,60 +41,65 @@ button,input,select,textarea{font:inherit;color:inherit;}
 :focus-visible{outline:3px solid var(--marca);outline-offset:3px;border-radius:6px;}
 [hidden]{display:none !important;}
 
-.pagina{max-width:980px;margin:0 auto;padding:0 20px 88px;}
+.pagina{max-width:1040px;margin:0 auto;padding:0 20px 88px;}
 
 .topo{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;border-bottom:1px solid var(--linha);}
 .topo .assina{font-size:.8rem;color:var(--tinta-suave);text-align:right;line-height:1.35;}
 .topo .assina b{display:block;color:var(--tinta);font-weight:600;}
+.topo-dir{display:flex;align-items:center;gap:14px;}
+@media (max-width:560px){.topo-dir{flex-direction:column-reverse;align-items:flex-end;gap:8px;}}
 .marca-logo{display:inline-flex;align-items:center;height:44px;}
 .marca-logo img{display:block;height:100%;width:auto;max-width:180px;object-fit:contain;}
 .marca-logo.escuro{height:52px;padding:8px 14px;border-radius:12px;background:var(--marca-escura);}
 .marca-nome{font-size:1.05rem;font-weight:700;letter-spacing:-.01em;}
+.abas-video{display:inline-flex;padding:3px;border-radius:99px;background:var(--cinza);border:1px solid var(--linha);}
+.abas-video a,.abas-video span{padding:6px 14px;border-radius:99px;font-size:.8rem;font-weight:600;color:var(--tinta-suave);text-decoration:none;}
+.abas-video .atual{background:var(--tinta);color:#fff;}
 
 .cabeca{padding:40px 0 26px;}
 .eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--marca-texto);}
 .cabeca h1{font-size:clamp(2rem,5.6vw,3rem);font-weight:700;line-height:1.05;letter-spacing:-.03em;margin:10px 0 8px;}
 .cabeca .sub{margin:0;font-size:1.05rem;color:var(--tinta-suave);}
 
-.aviso{margin:0 0 22px;padding:16px 20px;border-radius:18px;background:var(--cinza);font-size:.95rem;}
+.aviso{margin:0 0 24px;padding:16px 20px;border-radius:18px;background:var(--cinza);font-size:.95rem;}
 .aviso b{display:block;font-size:1rem;font-weight:600;margin-bottom:2px;}
 .aviso.aprovado{background:var(--verde-claro);}
 .aviso.aprovado b{color:var(--verde);}
 .aviso.revisao b{color:var(--marca-texto);}
+.aviso .estrelas-fixas{color:var(--estrela);letter-spacing:2px;}
 
-.grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start;margin-top:36px;}
-@media (max-width:820px){.grade{grid-template-columns:1fr;gap:10px;}}
-
-/* Navegação entre o roteiro e a entrega do mesmo vídeo */
-.abas-video{display:inline-flex;padding:3px;border-radius:99px;background:var(--cinza);border:1px solid var(--linha);}
-.abas-video a,.abas-video span{padding:6px 14px;border-radius:99px;font-size:.8rem;font-weight:600;color:var(--tinta-suave);text-decoration:none;}
-.abas-video .atual{background:var(--tinta);color:#fff;}
-.topo-dir{display:flex;align-items:center;gap:14px;}
-@media (max-width:560px){.topo-dir{flex-direction:column-reverse;align-items:flex-end;gap:8px;}}
-
-/* Arquivos da entrega: a pasta do Drive inteira (vídeo com e sem legenda, capa) */
-.arquivos{border:1px solid var(--linha);border-radius:24px;overflow:hidden;background:#fff;}
-.arquivos-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--linha);}
-.arquivos-topo b{font-size:1rem;}
-.arquivos-topo span{display:block;font-size:.82rem;color:var(--tinta-suave);}
-.pasta{display:block;width:100%;height:clamp(320px,52vh,560px);border:0;background:var(--cinza);}
-.moldura{position:relative;width:100%;max-width:360px;margin:20px auto;aspect-ratio:9/16;border-radius:24px;overflow:hidden;background:#111;}
-.moldura iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
-.abrir-drive{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;background:var(--tinta);color:#fff;font-size:.85rem;font-weight:600;text-decoration:none;white-space:nowrap;}
-.abrir-drive:hover{background:#000;}
-.legenda-bloco{margin-bottom:16px;}
-.legenda-bloco h3{margin:0 0 6px;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-suave);}
-
-.secao{margin:0 0 30px;}
 .secao h2{margin:0 0 4px;font-size:1.25rem;font-weight:700;letter-spacing:-.02em;}
-.secao .dica{margin:0 0 12px;font-size:.9rem;color:var(--tinta-suave);}
+.secao .dica{margin:0 0 14px;font-size:.9rem;color:var(--tinta-suave);}
 
-.legenda{position:relative;padding:18px 20px;border-radius:18px;background:var(--cinza);white-space:pre-wrap;font-size:.95rem;line-height:1.6;}
-.btn-sec{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;font-size:.85rem;font-weight:600;cursor:pointer;}
+/* ---------- Arquivos (galeria da pasta do Drive) ---------- */
+.arquivos-topo{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:14px;}
+.btn-escuro{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:999px;border:0;background:var(--tinta);color:#fff;font-size:.86rem;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;}
+.btn-escuro:hover{background:#000;}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px;}
+.arquivo{min-width:0;}
+.arquivo .capa{position:relative;display:block;width:100%;aspect-ratio:9/16;border:0;padding:0;border-radius:16px;overflow:hidden;background:var(--cinza);cursor:pointer;}
+.arquivo .capa img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s;}
+.arquivo .capa:hover img{transform:scale(1.03);}
+.arquivo .play{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;}
+.arquivo .play::after{content:"";margin-left:4px;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;}
+.arquivo .sem-capa{position:absolute;inset:0;display:grid;place-items:center;color:var(--tinta-suave);font-size:.85rem;}
+.arquivo .nome{margin:8px 2px 4px;font-size:.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.arquivo .acoes-arq{display:flex;gap:6px;}
+.btn-mini{flex:1;display:inline-flex;justify-content:center;align-items:center;padding:7px 10px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;font-size:.78rem;font-weight:600;color:var(--tinta);text-decoration:none;cursor:pointer;}
+.btn-mini:hover{border-color:var(--tinta-suave);}
+.pasta-fallback{display:block;width:100%;height:340px;border:1px solid var(--linha);border-radius:20px;}
+
+/* ---------- Legenda + calendário ---------- */
+.meio{display:grid;grid-template-columns:minmax(0,1fr);gap:44px;margin-top:44px;}
+.meio.com-data{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+@media (max-width:820px){.meio.com-data{grid-template-columns:1fr;gap:34px;}}
+.legenda{padding:18px 20px;border-radius:18px;background:var(--cinza);white-space:pre-wrap;font-size:.95rem;line-height:1.6;}
+.legenda-bloco + .legenda-bloco{margin-top:16px;}
+.legenda-bloco h3{margin:0 0 6px;font-size:.74rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-suave);}
+.btn-sec{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;font-size:.84rem;font-weight:600;cursor:pointer;}
 .btn-sec:hover{border-color:var(--tinta-suave);}
 .btn-sec.ok{border-color:var(--verde);color:var(--verde);}
 
-/* Calendário de disponibilidade */
 .calendario{border:1px solid var(--linha);border-radius:20px;padding:16px 16px 12px;}
 .cal-topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
 .cal-topo b{font-size:1rem;font-weight:700;}
@@ -102,28 +108,45 @@ button,input,select,textarea{font:inherit;color:inherit;}
 .cal-nav button:disabled{opacity:.3;cursor:default;}
 .cal-grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
 .cal-sem{font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-suave);text-align:center;padding:4px 0;}
-.cal-dia{height:46px;border-radius:12px;border:0;background:none;font-size:.9rem;font-weight:500;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;}
+.cal-dia{height:44px;border-radius:12px;border:0;background:none;font-size:.9rem;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;}
+button.cal-dia{cursor:pointer;}
 .cal-dia.livre{background:var(--verde-claro);color:var(--verde);font-weight:600;}
 .cal-dia.livre:hover{outline:2px solid var(--verde);}
 .cal-dia.escolhido{background:var(--marca);color:#fff;}
-.cal-dia.indisp{color:#c7c7cc;cursor:default;}
-.cal-dia.ocupado{color:#c7c7cc;cursor:default;text-decoration:line-through;}
-.cal-dia small{font-size:.56rem;font-weight:600;letter-spacing:.02em;}
+.cal-dia.indisp,.cal-dia.ocupado{color:#c7c7cc;}
+.cal-dia.ocupado{text-decoration:line-through;}
+.cal-dia small{font-size:.56rem;font-weight:600;}
 .cal-legenda{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:.78rem;color:var(--tinta-suave);}
 .cal-legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
 .escolha-data{margin:12px 0 0;font-size:.95rem;font-weight:600;}
 
-textarea.comentario{width:100%;min-height:110px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--linha);background:#fff;resize:vertical;font-size:.95rem;line-height:1.5;}
-textarea.comentario:focus{outline:none;border-color:var(--tinta-suave);}
-
-.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
-.btn{padding:14px 26px;border-radius:999px;border:0;font-size:1rem;font-weight:600;cursor:pointer;}
+/* ---------- Botões finais ---------- */
+.decisao{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:44px;padding-top:28px;border-top:1px solid var(--linha);}
+.btn{padding:14px 28px;border-radius:999px;border:0;font-size:1rem;font-weight:600;cursor:pointer;}
 .btn-aprovar{background:var(--tinta);color:#fff;}
 .btn-aprovar:hover{background:#000;}
 .btn-revisao{background:#fff;color:var(--tinta);border:1.5px solid var(--linha);}
 .btn-revisao:hover{border-color:var(--tinta-suave);}
 .btn:disabled{opacity:.5;cursor:default;}
-.erro{margin:10px 0 0;color:#b3261e;font-size:.9rem;}
+.erro{margin:0;color:#b3261e;font-size:.9rem;flex-basis:100%;}
+
+/* ---------- Janelas (aprovar / revisão / assistir) ---------- */
+.fundo-janela{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;}
+.janela{width:100%;max-width:480px;background:#fff;border-radius:24px;padding:26px 26px 22px;box-shadow:0 30px 80px -30px rgba(0,0,0,.45);}
+.janela h3{margin:0 0 4px;font-size:1.3rem;font-weight:700;letter-spacing:-.02em;}
+.janela p{margin:0 0 16px;color:var(--tinta-suave);font-size:.92rem;}
+.janela textarea{width:100%;min-height:120px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--linha);resize:vertical;font-size:.95rem;line-height:1.5;}
+.janela textarea:focus{outline:none;border-color:var(--tinta-suave);}
+.janela .acoes-janela{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;}
+.janela .btn{padding:12px 22px;font-size:.95rem;}
+.estrelas{display:flex;gap:6px;margin:0 0 16px;}
+.estrelas button{border:0;background:none;padding:2px;font-size:2rem;line-height:1;color:#d9d9de;cursor:pointer;transition:transform .1s;}
+.estrelas button:hover{transform:scale(1.1);}
+.estrelas button.ligada{color:var(--estrela);}
+.janela-video{max-width:min(440px,92vw);padding:0;background:#000;overflow:hidden;position:relative;}
+.janela-video iframe{display:block;width:100%;aspect-ratio:9/16;border:0;}
+.janela-video img{display:block;width:100%;max-height:86vh;object-fit:contain;}
+.fechar-video{position:absolute;top:10px;right:10px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:1.3rem;cursor:pointer;}
 
 .estado{padding:90px 0;text-align:center;color:var(--tinta-suave);}
 .estado b{display:block;color:var(--tinta);font-size:1.3rem;margin-bottom:6px;}
@@ -136,26 +159,32 @@ textarea.comentario:focus{outline:none;border-color:var(--tinta-suave);}
   <div id="conteudo"><div class="estado"><b>Carregando…</b></div></div>
   <p class="rodape">Entrega feita por Letícia Calisto · UGC Creator</p>
 </main>
+<div class="fundo-janela" id="janela" hidden></div>
 
 <script>
   // =====================================================================
   // ENTREGA DO VÍDEO. Sem biblioteca, igual ao /roteiro: o link
-  // /entrega/?e=TOKEN (gerado no card do painel) abre pela função
-  // entrega_abrir e responde pela entrega_responder (js/entregas-setup.sql).
+  // /entrega/?e=TOKEN (gerado no card do painel; é o mesmo token do roteiro)
+  // abre pela função entrega_abrir e responde pela entrega_responder
+  // (js/entregas-setup.sql). Os arquivos vêm da pasta do Drive pela função
+  // drive-pasta (supabase/functions).
   // =====================================================================
   var SUPABASE_URL = "https://yqshjfzcoyiqikjnukyb.supabase.co";
   var SUPABASE_ANON_KEY =
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlxc2hqZnpjb3lpcWlram51a3liIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5NzIzNDgsImV4cCI6MjEwNDU0ODM0OH0.QBseFaGdtG_6g2c_7EUeGnbhb9_JIa0hBsA2AzGnkp4";
   var CABECALHOS = { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY };
   var CRIADORA = "Letícia Calisto";
+  var PRIMEIRO_NOME = CRIADORA.split(" ")[0];
 
   var token = "";
   try { token = (new URLSearchParams(location.search).get("e") || "").trim(); } catch (erro) {}
 
   var dados = null;
+  var arquivos = null; // lista da pasta (ou null enquanto carrega / sem pasta)
   var dataEscolhida = "";
-  var mesVisto = null; // { ano, mes }
+  var mesVisto = null;
   var conteudoEl = document.getElementById("conteudo");
+  var janelaEl = document.getElementById("janela");
 
   function rpc(nome, corpo) {
     return fetch(SUPABASE_URL + "/rest/v1/rpc/" + nome, {
@@ -204,9 +233,7 @@ textarea.comentario:focus{outline:none;border-color:var(--tinta-suave);}
       '<div class="topo-dir">' + abas + '<span class="assina"><b>Entrega UGC' + (dados.versao > 1 ? " · versão " + dados.versao : "") + "</b>por " + esc(CRIADORA) + "</span></div>";
   }
 
-  // ---------- arquivos no Drive ----------
-  // Pasta: mostra a pasta inteira embutida (cada arquivo abre no Drive).
-  // Arquivo único: mostra o player do vídeo.
+  // ---------- Drive ----------
   function lerDrive(link) {
     var s = String(link || "");
     var pasta = s.match(/\/folders\/([\w-]{10,})/);
@@ -214,36 +241,95 @@ textarea.comentario:focus{outline:none;border-color:var(--tinta-suave);}
     var arq = s.match(/\/file\/d\/([\w-]{10,})/) || s.match(/[?&]id=([\w-]{10,})/);
     return arq ? { tipo: "arquivo", id: arq[1] } : { tipo: "outro", id: "" };
   }
+  function ehVideo(a) { return /^video\//.test(a.tipo || "") || /\.(mp4|mov|m4v|webm)$/i.test(a.nome || ""); }
+  function ehImagem(a) { return /^image\//.test(a.tipo || "") || /\.(jpe?g|png|webp|heic)$/i.test(a.nome || ""); }
+  function linkBaixar(a) { return "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(a.id); }
+  // Miniatura do próprio Drive (estável); a do lh3 fica de reserva se a primeira falhar
+  function capaDe(a) { return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(a.id) + "&sz=w800"; }
+
+  function carregarArquivos() {
+    var d = lerDrive(dados.drive_link);
+    if (d.tipo === "arquivo") {
+      arquivos = [{ id: d.id, nome: dados.titulo || "Vídeo", tipo: "video/mp4", thumb: null }];
+      return Promise.resolve();
+    }
+    if (d.tipo !== "pasta") { arquivos = []; return Promise.resolve(); }
+    return fetch(SUPABASE_URL + "/functions/v1/drive-pasta?id=" + encodeURIComponent(d.id), { headers: CABECALHOS })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        arquivos = (r && r.arquivos) || [];
+        // vídeos primeiro, depois capas e o resto
+        arquivos.sort(function (a, b) { return (ehVideo(b) - ehVideo(a)) || String(a.nome).localeCompare(String(b.nome), "pt-BR"); });
+      })
+      .catch(function () { arquivos = []; });
+  }
   function htmlArquivos() {
     var d = lerDrive(dados.drive_link);
-    var abrir = '<a class="abrir-drive" href="' + esc(dados.drive_link) + '" target="_blank" rel="noopener">Abrir no Drive ↗</a>';
-    var topo = '<div class="arquivos-topo"><div><b>Arquivos da entrega</b><span>' +
-      (d.tipo === "pasta" ? "Clique em um arquivo para assistir ou baixar." : d.tipo === "arquivo" ? "Dê o play para assistir." : "Os arquivos estão no Drive.") +
-      "</span></div>" + abrir + "</div>";
-    var corpo = d.tipo === "pasta"
-      ? '<iframe class="pasta" src="https://drive.google.com/embeddedfolderview?id=' + esc(d.id) + '#grid" title="Arquivos da entrega"></iframe>'
-      : d.tipo === "arquivo"
-      ? '<div class="moldura"><iframe src="https://drive.google.com/file/d/' + esc(d.id) + '/preview" allow="autoplay; fullscreen" allowfullscreen title="Vídeo"></iframe></div>'
-      : "";
-    return '<section class="arquivos">' + topo + corpo + "</section>";
+    var topo = '<div class="arquivos-topo"><div class="secao"><h2>Arquivos da entrega</h2><p class="dica" style="margin:0">' +
+      (arquivos && arquivos.length ? "Assista aqui ou baixe cada arquivo." : "Os arquivos estão no Drive.") + "</p></div>" +
+      '<a class="btn-escuro" href="' + esc(dados.drive_link) + '" target="_blank" rel="noopener">Abrir no Drive ↗</a></div>';
+    if (arquivos === null) return topo + '<p class="dica">Carregando os arquivos…</p>';
+    if (!arquivos.length) {
+      return topo + (d.tipo === "pasta"
+        ? '<iframe class="pasta-fallback" src="https://drive.google.com/embeddedfolderview?id=' + esc(d.id) + '#grid" title="Arquivos da entrega"></iframe>'
+        : "");
+    }
+    return topo + '<div class="galeria">' + arquivos.map(function (a, i) {
+      var video = ehVideo(a);
+      return '<div class="arquivo">' +
+        '<button type="button" class="capa" data-ver="' + i + '" aria-label="' + (video ? "Assistir " : "Ver ") + esc(a.nome) + '">' +
+        '<img src="' + esc(capaDe(a)) + '" alt="" loading="lazy" referrerpolicy="no-referrer"' +
+        (a.thumb ? ' data-reserva="' + esc(a.thumb) + '" onerror="if(this.dataset.reserva){this.src=this.dataset.reserva;this.dataset.reserva=\'\'}else{this.remove()}"' : ' onerror="this.remove()"') + ">" +
+        (video ? '<span class="play"></span>' : "") + "</button>" +
+        '<p class="nome" title="' + esc(a.nome) + '">' + esc(a.nome) + "</p>" +
+        '<div class="acoes-arq"><button type="button" class="btn-mini" data-ver="' + i + '">' + (video ? "Assistir" : "Ver") + "</button>" +
+        '<a class="btn-mini" href="' + esc(linkBaixar(a)) + '" target="_blank" rel="noopener">Baixar</a></div></div>';
+    }).join("") + "</div>";
   }
-  // Legendas: as seções "Legenda…" do roteiro; o texto da entrega, se houver, substitui
+  function verArquivo(i) {
+    var a = arquivos[i];
+    if (!a) return;
+    var corpo = ehImagem(a) && !ehVideo(a)
+      ? '<img src="' + esc(capaDe(a).replace("sz=w800", "sz=w1600")) + '" alt="' + esc(a.nome) + '" referrerpolicy="no-referrer">'
+      : '<iframe src="https://drive.google.com/file/d/' + esc(a.id) + '/preview" allow="autoplay; fullscreen" allowfullscreen title="' + esc(a.nome) + '"></iframe>';
+    abrirJanela('<div class="janela janela-video"><button type="button" class="fechar-video" data-fechar aria-label="Fechar">×</button>' + corpo + "</div>");
+  }
+
+  // ---------- Legenda ----------
   function limparHtml(t) { var el = document.createElement("div"); el.innerHTML = String(t || ""); return el.textContent; }
   function legendas() {
-    if (dados.legenda) return [{ titulo: "Legenda", texto: dados.legenda }];
+    if (dados.legenda) return [{ titulo: "", texto: dados.legenda }];
+    var nova = dados.legenda_roteiro;
+    if (nova) {
+      var texto = typeof nova === "string" ? nova : nova.texto || (nova.itens || []).join("\n\n");
+      if (String(texto || "").trim()) return [{ titulo: "", texto: limparHtml(texto) }];
+    }
     return (dados.legendas_roteiro || []).map(function (s) {
       return { titulo: s.titulo, texto: (s.itens || []).map(limparHtml).join("\n\n") };
     }).filter(function (l) { return l.texto.trim(); });
   }
+  function perfilLegenda() {
+    var nova = dados.legenda_roteiro;
+    var perfil = nova && nova.perfil ? nova.perfil : dados.formato === "publipost" ? "criadora" : "marca";
+    return perfil === "criadora" ? "Vai no perfil da " + PRIMEIRO_NOME + " (publipost)." : "Vai no perfil da marca.";
+  }
+  function htmlLegenda() {
+    var lista = legendas();
+    if (!lista.length) return "";
+    return '<section class="secao"><h2>' + (lista.length > 1 ? "Legendas" : "Legenda") + '</h2><p class="dica">' + esc(perfilLegenda()) + "</p>" +
+      lista.map(function (l, i) {
+        return '<div class="legenda-bloco">' + (l.titulo ? "<h3>" + esc(l.titulo) + "</h3>" : "") +
+          '<div class="legenda">' + esc(l.texto) + "</div>" +
+          '<button type="button" class="btn-sec" data-copiar-legenda="' + i + '">Copiar legenda</button></div>';
+      }).join("") + "</section>";
+  }
 
-  // ---------- calendário ----------
+  // ---------- Calendário ----------
   var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function hojeLocal() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
-  function dataBr(s) { var p = String(s).split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
   function dataExtenso(s) {
-    var d = new Date(s + "T12:00:00");
-    var t = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+    var t = new Date(s + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
     return t.charAt(0).toUpperCase() + t.slice(1);
   }
   function regras() {
@@ -260,21 +346,19 @@ textarea.comentario:focus{outline:none;border-color:var(--tinta-suave);}
     var hoje = hojeLocal();
     var min = new Date(hoje); min.setDate(min.getDate() + r.antecedencia);
     var max = new Date(hoje); max.setDate(max.getDate() + 90);
-    if (d < min || d > max) return "indisp";
-    if (r.dias.indexOf(d.getDay()) === -1) return "indisp";
+    if (d < min || d > max || r.dias.indexOf(d.getDay()) === -1) return "indisp";
     if (r.ocupados.indexOf(iso(d)) !== -1) return "ocupado";
     return "livre";
   }
   function htmlCalendario() {
     if (!mesVisto) {
-      var r = regras();
-      var primeiro = hojeLocal(); primeiro.setDate(primeiro.getDate() + r.antecedencia);
+      var primeiro = hojeLocal(); primeiro.setDate(primeiro.getDate() + regras().antecedencia);
       mesVisto = { ano: primeiro.getFullYear(), mes: primeiro.getMonth() };
     }
     var ini = new Date(mesVisto.ano, mesVisto.mes, 1);
     var fimMes = new Date(mesVisto.ano, mesVisto.mes + 1, 0).getDate();
     var hoje = hojeLocal();
-    var podeVoltar = new Date(mesVisto.ano, mesVisto.mes, 1) > new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+    var podeVoltar = ini > new Date(hoje.getFullYear(), hoje.getMonth(), 1);
     var limite = new Date(hoje); limite.setDate(limite.getDate() + 90);
     var podeAvancar = new Date(mesVisto.ano, mesVisto.mes + 1, 1) <= limite;
     var cel = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"].map(function (s) { return '<span class="cal-sem">' + s + "</span>"; }).join("");
@@ -288,131 +372,162 @@ textarea.comentario:focus{outline:none;border-color:var(--tinta-suave);}
         ? '<button type="button" class="' + classe + '" data-dia="' + chave + '" aria-label="' + esc(dataExtenso(chave)) + ', livre">' + dia + "</button>"
         : '<span class="' + classe + '" title="' + (s === "ocupado" ? "Já tem postagem marcada" : "Indisponível") + '">' + dia + (s === "ocupado" ? "<small>ocupado</small>" : "") + "</span>";
     }
-    return '<div class="calendario">' +
-      '<div class="cal-topo"><b>' + MESES[mesVisto.mes].charAt(0).toUpperCase() + MESES[mesVisto.mes].slice(1) + " de " + mesVisto.ano + "</b>" +
+    var nomeMes = MESES[mesVisto.mes].charAt(0).toUpperCase() + MESES[mesVisto.mes].slice(1);
+    return '<div class="calendario"><div class="cal-topo"><b>' + nomeMes + " de " + mesVisto.ano + "</b>" +
       '<div class="cal-nav"><button type="button" data-mes="-1" aria-label="Mês anterior"' + (podeVoltar ? "" : " disabled") + '>‹</button><button type="button" data-mes="1" aria-label="Próximo mês"' + (podeAvancar ? "" : " disabled") + ">›</button></div></div>" +
       '<div class="cal-grade">' + cel + "</div>" +
-      '<div class="cal-legenda"><span><i style="background:var(--verde-claro);outline:1px solid var(--verde)"></i>Livre</span><span><i style="background:var(--marca)"></i>Escolhido</span><span><i style="background:#eee"></i>Indisponível</span></div>' +
-      "</div>" +
-      '<p class="escolha-data" id="escolhaData">' + (dataEscolhida ? "Postagem em " + esc(dataExtenso(dataEscolhida)) : "Escolha um dia livre no calendário.") + "</p>";
+      '<div class="cal-legenda"><span><i style="background:var(--verde-claro);outline:1px solid var(--verde)"></i>Livre</span><span><i style="background:var(--marca)"></i>Escolhido</span><span><i style="background:#eee"></i>Indisponível</span></div></div>' +
+      '<p class="escolha-data">' + (dataEscolhida ? "Postagem em " + esc(dataExtenso(dataEscolhida)) : "Escolha um dia livre no calendário.") + "</p>";
   }
 
-  // ---------- página ----------
+  // ---------- Página ----------
+  function estrelasTexto(n) { return n ? '<span class="estrelas-fixas">' + "★★★★★".slice(0, n) + '<span style="color:#d9d9de">' + "★★★★★".slice(n) + "</span></span> " : ""; }
   function desenhar() {
     aplicarTema(dados.tema);
     desenharTopo();
     var aguardando = dados.status === "aguardando";
-    var perfil = dados.legenda_perfil === "criadora" ? "no perfil da " + CRIADORA.split(" ")[0] + " (publipost)" : "no perfil da marca";
     var aviso = "";
     if (dados.status === "aprovado") {
-      aviso = '<div class="aviso aprovado"><b>Vídeo aprovado ✓</b>' +
+      aviso = '<div class="aviso aprovado"><b>Vídeo aprovado ✓</b>' + estrelasTexto(dados.nota) +
         (dados.data_postagem ? "Postagem marcada para " + esc(dataExtenso(dados.data_postagem)) + ". " : "") +
-        "Obrigada! O arquivo final fica no mesmo link do Drive.</div>";
+        "Obrigada! Os arquivos continuam aqui e no Drive.</div>";
     } else if (dados.status === "revisao") {
       aviso = '<div class="aviso revisao"><b>Revisão pedida</b>Recebi seu pedido' + (dados.comentario ? ": “" + esc(dados.comentario) + "”" : "") + ". A nova versão chega neste mesmo link.</div>";
     }
+    var comData = aguardando && dados.pede_data;
     var html =
       '<section class="cabeca"><span class="eyebrow">Entrega do vídeo' + (dados.versao > 1 ? " · versão " + dados.versao : "") + "</span>" +
       "<h1>" + esc(dados.titulo || "Vídeo") + "</h1>" +
       '<p class="sub">' + esc([dados.marca, dados.campanha].filter(Boolean).join(" · ")) + "</p></section>" +
-      aviso + htmlArquivos() +
-      '<div class="grade"><div>';
-
-    var lista = legendas();
-    if (lista.length) {
-      html += '<section class="secao"><h2>' + (lista.length > 1 ? "Legendas" : "Legenda") + '</h2><p class="dica">Para postar ' + esc(perfil) + ".</p>" +
-        lista.map(function (l, i) {
-          return '<div class="legenda-bloco">' + (lista.length > 1 || l.titulo !== "Legenda" ? "<h3>" + esc(l.titulo) + "</h3>" : "") +
-            '<div class="legenda">' + esc(l.texto) + "</div>" +
-            '<button type="button" class="btn-sec" data-copiar-legenda="' + i + '">Copiar</button></div>';
-        }).join("") + "</section>";
-    }
-    html += "</div><div>";
-
+      aviso +
+      '<div id="areaArquivos">' + htmlArquivos() + "</div>" +
+      '<div class="meio' + (comData ? " com-data" : "") + '">' +
+      (comData ? '<section class="secao"><h2>Data da postagem</h2><p class="dica">Os dias em verde estão livres na agenda da ' + esc(PRIMEIRO_NOME) + '.</p><div id="areaCalendario">' + htmlCalendario() + "</div></section>" : "") +
+      "<div>" + htmlLegenda() + "</div></div>";
     if (aguardando) {
-      if (dados.pede_data) {
-        html += '<section class="secao"><h2>Data da postagem</h2><p class="dica">Os dias em verde estão livres na agenda da ' + esc(CRIADORA.split(" ")[0]) + ".</p>" +
-          '<div id="areaCalendario">' + htmlCalendario() + "</div></section>";
-      }
-      html += '<section class="secao"><h2>O que achou?</h2><p class="dica">Se quiser algum ajuste, escreva aqui o que mudar (minuto e o que mudar ajudam muito).</p>' +
-        '<textarea class="comentario" id="campoComentario" placeholder="Comentário ou pedido de revisão"></textarea>' +
-        '<div class="acoes"><button type="button" class="btn btn-aprovar" id="btnAprovar">Aprovar vídeo</button>' +
-        '<button type="button" class="btn btn-revisao" id="btnRevisao">Pedir revisão</button></div>' +
-        '<p class="erro" id="erroResposta" hidden></p></section>';
+      html += '<div class="decisao"><button type="button" class="btn btn-aprovar" id="btnAprovar">Aprovar vídeo</button>' +
+        '<button type="button" class="btn btn-revisao" id="btnRevisao">Solicitar revisão</button>' +
+        '<p class="erro" id="erroResposta" hidden></p></div>';
     }
-    html += "</div></div>";
     conteudoEl.innerHTML = html;
-    ligarEventos();
   }
-
   function mostrarErro(texto) {
     var el = document.getElementById("erroResposta");
+    if (!el) return;
     el.textContent = texto;
     el.hidden = !texto;
   }
 
-  function ligarEventos() {
-    var lista = legendas();
-    document.querySelectorAll("[data-copiar-legenda]").forEach(function (copiar) {
-      copiar.addEventListener("click", function () {
-        var texto = (lista[Number(copiar.dataset.copiarLegenda)] || {}).texto || "";
-        (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(function () {
-          copiar.textContent = "Copiado ✓";
-          copiar.classList.add("ok");
-          setTimeout(function () { copiar.textContent = "Copiar"; copiar.classList.remove("ok"); }, 1800);
-        }).catch(function () { window.prompt("Copie a legenda:", texto); });
-      });
-    });
+  // ---------- Janelas ----------
+  function abrirJanela(html) {
+    janelaEl.innerHTML = html;
+    janelaEl.hidden = false;
+    var foco = janelaEl.querySelector("textarea, button");
+    if (foco) foco.focus();
+  }
+  function fecharJanela() { janelaEl.hidden = true; janelaEl.innerHTML = ""; }
+  janelaEl.addEventListener("click", function (ev) {
+    if (ev.target === janelaEl || ev.target.closest("[data-fechar]")) fecharJanela();
+    var estrela = ev.target.closest("[data-nota]");
+    if (estrela) {
+      var n = Number(estrela.dataset.nota);
+      janelaEl.querySelectorAll("[data-nota]").forEach(function (b) { b.classList.toggle("ligada", Number(b.dataset.nota) <= n); });
+      janelaEl.querySelector(".estrelas").dataset.valor = String(n);
+    }
+    var enviar = ev.target.closest("[data-enviar]");
+    if (enviar) enviarResposta(enviar.dataset.enviar, enviar);
+  });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !janelaEl.hidden) fecharJanela(); });
 
-    var area = document.getElementById("areaCalendario");
-    if (area) area.addEventListener("click", function (ev) {
-      var dia = ev.target.closest("[data-dia]");
-      var nav = ev.target.closest("[data-mes]");
-      if (dia) dataEscolhida = dia.dataset.dia;
-      else if (nav && !nav.disabled) {
-        var d = new Date(mesVisto.ano, mesVisto.mes + Number(nav.dataset.mes), 1);
-        mesVisto = { ano: d.getFullYear(), mes: d.getMonth() };
-      } else return;
-      area.innerHTML = htmlCalendario();
-      mostrarErro("");
-    });
-
-    var aprovar = document.getElementById("btnAprovar");
-    var revisao = document.getElementById("btnRevisao");
-    if (aprovar) aprovar.addEventListener("click", function () { responder("aprovar"); });
-    if (revisao) revisao.addEventListener("click", function () { responder("revisao"); });
+  function abrirAprovar() {
+    if (dados.pede_data && !dataEscolhida) {
+      mostrarErro("Escolha o dia da postagem no calendário antes de aprovar.");
+      var cal = document.getElementById("areaCalendario");
+      if (cal) cal.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    mostrarErro("");
+    abrirJanela('<div class="janela" role="dialog" aria-modal="true" aria-labelledby="tituloJanela">' +
+      '<h3 id="tituloJanela">Aprovar o vídeo</h3><p>Que bom que gostou! Conta pra mim como foi trabalhar juntas.' +
+      (dataEscolhida ? " Postagem em " + esc(dataExtenso(dataEscolhida)) + "." : "") + "</p>" +
+      '<div class="estrelas" role="group" aria-label="Sua nota">' + [1, 2, 3, 4, 5].map(function (n) {
+        return '<button type="button" data-nota="' + n + '" aria-label="' + n + (n === 1 ? " estrela" : " estrelas") + '">★</button>';
+      }).join("") + "</div>" +
+      '<textarea id="campoFeedback" placeholder="Deixe seu feedback (opcional)"></textarea>' +
+      '<div class="acoes-janela"><button type="button" class="btn btn-revisao" data-fechar>Voltar</button>' +
+      '<button type="button" class="btn btn-aprovar" data-enviar="aprovar">Aprovar</button></div></div>');
+  }
+  function abrirRevisao() {
+    mostrarErro("");
+    abrirJanela('<div class="janela" role="dialog" aria-modal="true" aria-labelledby="tituloJanela">' +
+      '<h3 id="tituloJanela">Solicitar revisão</h3><p>Escreva o que você quer que eu ajuste. Minuto e o que mudar ajudam muito.</p>' +
+      '<textarea id="campoRevisao" placeholder="Ex.: aos 0:12, trocar a música por uma mais calma"></textarea>' +
+      '<p class="erro" id="erroJanela" hidden></p>' +
+      '<div class="acoes-janela"><button type="button" class="btn btn-revisao" data-fechar>Voltar</button>' +
+      '<button type="button" class="btn btn-aprovar" data-enviar="revisao">Enviar pedido</button></div></div>');
   }
 
-  function responder(acao) {
-    var comentario = (document.getElementById("campoComentario").value || "").trim();
-    if (acao === "revisao" && !comentario) {
-      mostrarErro("Escreva o que você quer que mude antes de pedir a revisão.");
-      document.getElementById("campoComentario").focus();
-      return;
+  function enviarResposta(acao, botao) {
+    var comentario, nota = null;
+    if (acao === "revisao") {
+      comentario = (document.getElementById("campoRevisao").value || "").trim();
+      if (!comentario) {
+        var e = document.getElementById("erroJanela");
+        e.textContent = "Escreva o que você quer que mude.";
+        e.hidden = false;
+        return;
+      }
+    } else {
+      comentario = (document.getElementById("campoFeedback").value || "").trim();
+      nota = Number(janelaEl.querySelector(".estrelas").dataset.valor) || null;
     }
-    if (acao === "aprovar" && dados.pede_data && !dataEscolhida) {
-      mostrarErro("Escolha o dia da postagem no calendário antes de aprovar.");
-      return;
-    }
-    var botoes = [document.getElementById("btnAprovar"), document.getElementById("btnRevisao")];
-    botoes.forEach(function (b) { b.disabled = true; });
-    mostrarErro("");
-    rpc("entrega_responder", { p_token: token, p_acao: acao, p_comentario: comentario || null, p_data: acao === "aprovar" && dados.pede_data ? dataEscolhida : null })
+    botao.disabled = true;
+    rpc("entrega_responder", { p_token: token, p_acao: acao, p_comentario: comentario || null, p_data: acao === "aprovar" && dados.pede_data ? dataEscolhida : null, p_nota: nota })
       .then(function (resultado) {
-        if (resultado === "ok") return carregar();
-        botoes.forEach(function (b) { b.disabled = false; });
+        if (resultado === "ok" || resultado === "respondida") { fecharJanela(); return carregar(); }
+        botao.disabled = false;
         if (resultado === "ocupado") {
+          fecharJanela();
           dataEscolhida = "";
           return carregar().then(function () { mostrarErro("Esse dia acabou de ser ocupado. Escolha outro dia livre."); });
         }
-        if (resultado === "respondida") return carregar();
-        mostrarErro("Não deu para enviar agora. Tente de novo em instantes.");
+        alert("Não deu para enviar agora. Tente de novo em instantes.");
       })
       .catch(function () {
-        botoes.forEach(function (b) { b.disabled = false; });
-        mostrarErro("Não deu para enviar agora. Confira a internet e tente de novo.");
+        botao.disabled = false;
+        alert("Não deu para enviar agora. Confira a internet e tente de novo.");
       });
   }
+
+  // ---------- Cliques da página ----------
+  conteudoEl.addEventListener("click", function (ev) {
+    var ver = ev.target.closest("[data-ver]");
+    if (ver) return verArquivo(Number(ver.dataset.ver));
+    var copiar = ev.target.closest("[data-copiar-legenda]");
+    if (copiar) {
+      var texto = (legendas()[Number(copiar.dataset.copiarLegenda)] || {}).texto || "";
+      (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(function () {
+        copiar.textContent = "Copiado ✓";
+        copiar.classList.add("ok");
+        setTimeout(function () { copiar.textContent = "Copiar legenda"; copiar.classList.remove("ok"); }, 1800);
+      }).catch(function () { window.prompt("Copie a legenda:", texto); });
+      return;
+    }
+    var dia = ev.target.closest("[data-dia]");
+    var nav = ev.target.closest("[data-mes]");
+    if (dia || (nav && !nav.disabled)) {
+      if (dia) dataEscolhida = dia.dataset.dia;
+      else {
+        var d = new Date(mesVisto.ano, mesVisto.mes + Number(nav.dataset.mes), 1);
+        mesVisto = { ano: d.getFullYear(), mes: d.getMonth() };
+      }
+      document.getElementById("areaCalendario").innerHTML = htmlCalendario();
+      mostrarErro("");
+      return;
+    }
+    if (ev.target.closest("#btnAprovar")) return abrirAprovar();
+    if (ev.target.closest("#btnRevisao")) return abrirRevisao();
+  });
 
   function carregar() {
     if (token.length < 20) {
@@ -425,9 +540,14 @@ textarea.comentario:focus{outline:none;border-color:var(--tinta-suave);}
           conteudoEl.innerHTML = '<div class="estado"><b>Entrega não encontrada</b>Esse link não existe mais ou foi digitado errado.</div>';
           return;
         }
+        var linkAntes = dados && dados.drive_link;
         dados = r;
         document.title = (r.titulo || "Entrega do vídeo") + " | " + CRIADORA;
+        if (linkAntes !== r.drive_link) arquivos = null;
         desenhar();
+        if (arquivos === null) {
+          return carregarArquivos().then(function () { document.getElementById("areaArquivos").innerHTML = htmlArquivos(); });
+        }
       })
       .catch(function () {
         conteudoEl.innerHTML = '<div class="estado"><b>Não carregou</b>Confira a internet e atualize a página.</div>';
