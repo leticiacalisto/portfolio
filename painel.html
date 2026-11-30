@@ -632,6 +632,15 @@
   }
   .linha-propriedade-cartao input{ width:auto; margin:0; accent-color: var(--coral); flex-shrink:0; }
   .linha-propriedade-cartao span{ flex:1; min-width:0; }
+  /* Personalizar cartões: retângulo largo, duas colunas de chaves */
+  .modal-largo-limpo.modal-cartao-config{ max-width:640px; }
+  .grade-props-cartao{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 14px; padding-bottom:6px; }
+  @media (max-width:560px){ .grade-props-cartao{ grid-template-columns:1fr; } }
+  .modal-quadro label.item-prop-cartao{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0; padding:12px 14px; border:1.5px solid var(--borda); border-radius:12px; font-size:.88rem; font-weight:600; cursor:pointer; }
+  .modal-quadro label.item-prop-cartao:hover{ background: var(--creme); }
+  .item-prop-cartao small{ display:block; font-size:.74rem; font-weight:400; color: var(--texto-suave); margin-top:1px; }
+  .chip-card-quadro.chip-formato-card{ background:#EFE3C6; color:#4A3226; }
+  .chip-card-quadro.chip-plataforma-card{ background:#E8E4F5; color:#4B3F86; }
 
   .linha-arquivado{
     display:flex;
@@ -1121,6 +1130,7 @@
   .texto-passo small{ font-size:.72rem; color:var(--texto-suave); }
   .texto-passo small.hoje{ color:#B7791F; font-weight:600; }
   .texto-passo small.atrasado{ color:#C4453C; font-weight:600; }
+  .tag-atrasado-op{ display:inline-block; margin-right:6px; padding:2px 8px; border-radius:999px; background:#FDEDEC; color:#C4453C; font-size:.7rem; font-weight:700; white-space:nowrap; }
 
   /* Modal do card do quadro */
   .overlay-modal{
@@ -1900,6 +1910,14 @@
   .link-baixar-assinado:hover{ text-decoration:underline; }
   .rotulo-link-autentique{ display:block; margin-top:10px; }
   .comentarios-roteiro{ margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+  .campos-entrega{ margin:10px 0 4px; }
+  .campos-entrega .rotulo-limpo{ margin:10px 0 2px; }
+  .campos-entrega input.input-limpo, .campos-entrega select.input-limpo, .campos-entrega textarea.textarea-limpa{ background: var(--branco); }
+  .dica-entrega{ margin:4px 0 0; }
+  .linha-opcoes-entrega{ display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:6px 10px; margin-top:6px; }
+  .linha-opcoes-entrega .rotulo-limpo{ margin:0; }
+  .modal-quadro label.opcao-data-entrega{ grid-column:1/-1; font-weight:500; display:flex; align-items:center; gap:8px; font-size:.84rem; cursor:pointer; margin:6px 0 2px; }
+  .modal-quadro .opcao-data-entrega input{ width:16px; height:16px; margin:0; padding:0; flex:none; accent-color: var(--coral); }
   .comentario-roteiro{ background: var(--branco); border-left:3px solid var(--coral); border-radius:0 8px 8px 0; padding:8px 10px; font-size:13px; white-space:pre-wrap; }
   .comentario-roteiro b{ display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:2px; }
   .comentario-roteiro .fala-roteiro{ display:block; color: var(--texto-suave, #6b645b); font-style:italic; margin-bottom:4px; }
@@ -2442,6 +2460,10 @@
   body.ocultar-sensivel #campoMetaReceita,
   body.ocultar-sensivel #campoMetaFaturamentoResultados,
   body.ocultar-sensivel #emailUsuario{ filter: blur(7px); user-select:none; }
+  /* Conquistas e timeline contam quanto já faturou: somem inteiras */
+  body.ocultar-sensivel #jornadaConquistas,
+  body.ocultar-sensivel #jornadaTimeline,
+  body.ocultar-sensivel #resumoConquistas{ filter: blur(8px); user-select:none; pointer-events:none; }
 
   /* análise inteligente abaixo do cumprimento */
   .insight-topo{ margin:6px 0 0; max-width:760px; font-size:.88rem; line-height:1.45; color: var(--texto-suave); }
@@ -2923,6 +2945,9 @@
   .item-linha-tempo .descricao-item{ margin:3px 0 0; font-size:.82rem; color: var(--texto-suave); }
 
   .subtitulo-modal-salvos{ margin:22px 0 4px; font-family: var(--fonte-impacto); font-size:1rem; }
+  .modal-largo-limpo.modal-salvos{ max-width:880px; }
+  .grade-salvos{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 40px; align-items:start; }
+  @media (max-width:720px){ .grade-salvos{ grid-template-columns:1fr; } }
   .modal-quadro label.rotulo-check-modal{ display:flex; align-items:center; gap:8px; margin-top:32px; }
   .modal-quadro label.rotulo-check-modal input{ width:auto; }
   .aviso-copiado{
@@ -3024,6 +3049,58 @@
   .afi-copiar.ok{ border-color: var(--verde-sucesso); color: var(--verde-sucesso); }
   .afi-vazio{ color: var(--cinza-claro); }
   .afi-obs{ white-space:normal; min-width:180px; color: var(--texto-suave); font-size:.82rem; }
+  .tabela-afiliados tr.afi-inativo td:not(:last-child){ opacity:.5; }
+
+  /* Link da bio (leticiacalisto.com/links): editor à esquerda, celular com a prévia à direita */
+  .lb-grade{ display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:28px; align-items:start; }
+  @media (max-width:1100px){ .lb-grade{ grid-template-columns:1fr; } .lb-previa{ display:none; } }
+  .lb-resumo{ margin:0; font-size:.84rem; color: var(--texto-suave); }
+  .lb-btn-sec{ border:1.5px solid var(--borda); background: var(--branco); color: var(--grafite); border-radius:999px; padding:7px 14px; font-family:inherit; font-size:.8rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; transition: border-color .15s; }
+  .lb-btn-sec:hover{ border-color: var(--texto-suave); }
+  .lb-cartao{ border:1.5px solid var(--borda); border-radius:14px; padding:16px 18px 18px; background: var(--branco); margin-bottom:18px; }
+  .lb-cartao-topo{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+  .lb-cartao h4{ margin:0; font-size:.74rem; letter-spacing:.08em; text-transform:uppercase; color: var(--texto-suave); }
+  .lb-perfil-campos{ display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; }
+  .lb-perfil-campos .lb-larga{ grid-column:1/-1; }
+  .lb-campo label{ display:block; font-size:.74rem; font-weight:600; color: var(--texto-suave); margin-bottom:5px; }
+  .lb-campo input, .lb-campo textarea, .lb-campo select{ width:100%; border:1.5px solid var(--borda); border-radius:9px; padding:9px 11px; font-family:inherit; font-size:.88rem; background: var(--branco); color: var(--grafite); resize:vertical; }
+  .lb-campo input:focus, .lb-campo textarea:focus, .lb-campo select:focus{ outline:none; border-color: var(--texto-suave); }
+  .lb-dica{ font-size:.74rem; color: var(--texto-suave); margin:6px 0 0; line-height:1.4; }
+  .lb-dica code{ background: var(--creme); padding:1px 5px; border-radius:4px; font-size:.95em; }
+  .lb-lista{ display:flex; flex-direction:column; gap:8px; }
+  .lb-secao-rot{ font-size:.7rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color: var(--cinza-claro); margin:12px 0 0; }
+  .lb-secao-rot:first-child{ margin-top:0; }
+  .lb-item{ display:flex; align-items:center; gap:12px; border:1.5px solid var(--borda); border-radius:12px; padding:10px 12px; background: var(--branco); cursor:pointer; transition: border-color .15s, opacity .15s, transform .15s; }
+  .lb-item:hover{ border-color: var(--texto-suave); }
+  .lb-item.inativo .lb-ic, .lb-item.inativo .lb-txt{ opacity:.45; }
+  .lb-item.arrastando{ opacity:.35; }
+  .lb-item.alvo{ border-color:#4A3226; transform: translateY(2px); }
+  .lb-alca{ cursor:grab; color: var(--cinza-claro); display:grid; place-items:center; width:16px; flex:none; }
+  .lb-alca:active{ cursor:grabbing; }
+  .lb-ic{ width:36px; height:36px; border-radius:10px; background:#EFE3C6; color:#4A3226; display:grid; place-items:center; flex:none; }
+  .lb-item.destaque .lb-ic{ background:#4A3226; color:#FAF5EC; }
+  .lb-ic svg{ width:18px; height:18px; }
+  .lb-txt{ flex:1; min-width:0; }
+  .lb-tit{ font-weight:700; font-size:.9rem; color: var(--grafite); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lb-url{ font-size:.75rem; color: var(--texto-suave); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+  .lb-tag{ font-size:.66rem; font-weight:700; padding:3px 8px; border-radius:999px; background: var(--creme); color: var(--texto-suave); white-space:nowrap; }
+  .lb-tag.destaque{ background:#4A3226; color:#FAF5EC; }
+  .lb-tag.icone{ background:#F6DDE0; color:#4A3226; }
+  .lb-cliques{ font-size:.76rem; color: var(--texto-suave); white-space:nowrap; min-width:64px; text-align:right; }
+  .lb-chave{ position:relative; width:36px; height:21px; flex:none; border-radius:999px; background: var(--cinza-claro); border:0; cursor:pointer; transition: background .2s; padding:0; }
+  .lb-chave::after{ content:""; position:absolute; top:3px; left:3px; width:15px; height:15px; border-radius:50%; background:#fff; transition: transform .2s; box-shadow:0 1px 2px rgba(0,0,0,.2); }
+  .lb-chave.ligada{ background: var(--verde-sucesso); }
+  .lb-chave.ligada::after{ transform: translateX(15px); }
+  .lb-vazio{ padding:22px; text-align:center; color: var(--texto-suave); font-size:.86rem; border:1.5px dashed var(--borda); border-radius:12px; }
+  .lb-previa{ position:sticky; top:12px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .lb-celular{ width:340px; height:min(700px, calc(100vh - 150px)); border:9px solid #14110D; border-radius:44px; overflow:hidden; background:#FAF5EC; box-shadow:0 24px 50px -28px rgba(20,17,13,.6); }
+  .lb-celular iframe{ width:100%; height:100%; border:0; display:block; }
+  .lb-previa-rot{ font-size:.74rem; color: var(--texto-suave); }
+  .lb-modal-grade{ display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; margin-top:6px; }
+  .lb-modal-grade .lb-larga{ grid-column:1/-1; }
+  .lb-check{ display:flex; align-items:center; gap:8px; font-size:.86rem; color: var(--grafite); cursor:pointer; }
+  .modal-quadro .lb-check{ flex-direction:row; margin:4px 0 0; }
+  .modal-quadro .lb-check input{ width:16px !important; height:16px; margin:0 !important; padding:0; flex:none; accent-color:#4A3226; }
 
   .popover-ferramenta-marcas{ width:300px; }
   .linha-filtro-marca{ display:flex; align-items:center; gap:6px; margin-bottom:6px; }
@@ -4253,6 +4330,12 @@
         </svg>
         <span class="rotulo-item">Afiliados</span>
       </button>
+      <button class="item-nav item-pagina" data-tab="cc-linkbio">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="2.5" width="12" height="19" rx="3"/><line x1="9.5" y1="8" x2="14.5" y2="8"/><line x1="9.5" y1="12" x2="14.5" y2="12"/><line x1="9.5" y1="16" x2="14.5" y2="16"/>
+        </svg>
+        <span class="rotulo-item">Link da bio</span>
+      </button>
     </nav>
 
     <div class="rodape-sidebar">
@@ -4286,6 +4369,9 @@
           </button>
           <button type="button" class="btn-ferramenta-tabela" data-salvo="dados" title="Solicitar dados (copia a mensagem)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M8.5 12h7"/><path d="M8.5 16h5"/></svg>
+          </button>
+          <button type="button" class="btn-ferramenta-tabela" data-salvo="pagamento" title="Copiar dados de pagamento">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3 10h18"/><path d="M7 15h3"/></svg>
           </button>
           <button type="button" class="btn-ferramenta-tabela" id="btnCustomizarSalvos" title="Customizar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7"/><circle cx="14" cy="6" r="2"/><path d="M18 6h2"/><path d="M4 12h2"/><circle cx="9" cy="12" r="2"/><path d="M13 12h7"/><path d="M4 18h10"/><circle cx="17" cy="18" r="2"/></svg>
@@ -4349,6 +4435,14 @@
     <section id="painel-principal" class="painel-aba">
       <div class="principal-grade">
         <div class="principal-esquerda">
+          <div class="cartao">
+            <div class="topo-jornada">
+              <h2>Vídeos em andamento</h2>
+              <span class="total-andamento">Total <b id="totalVideosAndamento">0</b></span>
+            </div>
+            <div id="listaCampanhasAndamento"></div>
+          </div>
+
           <div class="cartao cartao-jornada">
             <div class="topo-jornada">
               <h2>Metas</h2>
@@ -4373,14 +4467,6 @@
               <div id="jornadaConquistas"></div>
               <div id="jornadaTimeline" hidden></div>
             </div>
-          </div>
-
-          <div class="cartao">
-            <div class="topo-jornada">
-              <h2>Vídeos em andamento</h2>
-              <span class="total-andamento">Total <b id="totalVideosAndamento">0</b></span>
-            </div>
-            <div id="listaCampanhasAndamento"></div>
           </div>
         </div>
 
@@ -5079,7 +5165,7 @@
             <div class="alternador-visualizacao alternador-mini" id="alternadorOportunidades">
               <button type="button" class="btn-alternador ativo" data-vis-oportunidade="kanban">Kanban</button>
               <button type="button" class="btn-alternador" data-vis-oportunidade="lista">Lista</button>
-              <button type="button" class="btn-alternador" data-vis-oportunidade="hoje">Follow-up hoje</button>
+              <button type="button" class="btn-alternador" data-vis-oportunidade="pendentes">Follow-ups pendentes</button>
             </div>
           <div class="acoes-topo-quadro">
             <div class="barra-ferramentas-tabela" id="barraFerramentasOp">
@@ -5678,6 +5764,11 @@
         <div class="topo-quadro">
           <p class="afi-resumo" id="resumoAfiliados"></p>
           <div class="acoes-topo-quadro">
+            <div class="alternador-visualizacao" id="alternadorAfiliados">
+              <button type="button" class="btn-alternador ativo" data-vis-afiliados="ativos">Ativos</button>
+              <button type="button" class="btn-alternador" data-vis-afiliados="inativos">Inativos</button>
+              <button type="button" class="btn-alternador" data-vis-afiliados="todos">Todos</button>
+            </div>
             <input type="search" id="campoBuscaAfiliados" class="input-busca-tabela-marcas afi-busca" placeholder="Buscar marca, cupom..." autocomplete="off">
             <button type="button" class="btn-novo-card" id="btnNovoAfiliado">+ Novo afiliado</button>
           </div>
@@ -5685,10 +5776,49 @@
         <div class="tabela-cheia-wrap">
           <table class="tabela-contratos tabela-afiliados" id="tabelaAfiliados">
             <thead>
-              <tr><th>Marca</th><th>Cupom</th><th>Link de afiliado</th><th>Observações</th></tr>
+              <tr><th>Marca</th><th>Cupom</th><th>Link de afiliado</th><th>Observações</th><th>Ativo</th></tr>
             </thead>
             <tbody id="corpoTabelaAfiliados"></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+    <section id="painel-cc-linkbio" class="painel-aba" hidden>
+      <div class="painel-quadro-secao">
+        <div class="topo-quadro">
+          <p class="lb-resumo" id="lbResumo"></p>
+          <div class="acoes-topo-quadro">
+            <button type="button" class="lb-btn-sec" id="lbCopiar">Copiar link</button>
+            <a class="lb-btn-sec" href="links/" target="_blank" rel="noopener">Abrir página ↗</a>
+            <button type="button" class="btn-novo-card" id="lbNovo">+ Novo link</button>
+          </div>
+        </div>
+        <div class="lb-grade">
+          <div>
+            <div class="lb-cartao">
+              <div class="lb-cartao-topo">
+                <h4>Topo da página</h4>
+                <button type="button" class="btn-salvar-quadro" id="lbSalvarPerfil">Salvar topo</button>
+              </div>
+              <div class="lb-perfil-campos">
+                <div class="lb-campo"><label for="lbNome">Nome</label><input type="text" id="lbNome" autocomplete="off" placeholder="Letícia Calisto"></div>
+                <div class="lb-campo"><label for="lbFoto">Foto (link da imagem, opcional)</label><input type="url" id="lbFoto" autocomplete="off" placeholder="Vazio = a foto padrão"></div>
+                <div class="lb-campo lb-larga"><label for="lbFrase">Frase</label><textarea id="lbFrase" rows="2" maxlength="200"></textarea>
+                  <p class="lb-dica">A última palavra do nome sai em itálico. Na frase e nos títulos: <code>*palavra*</code> vira itálico e <code>==palavra==</code> ganha marca-texto creme.</p></div>
+              </div>
+            </div>
+            <div class="lb-cartao">
+              <div class="lb-cartao-topo">
+                <h4>Links</h4>
+                <span class="lb-dica" style="margin:0">Arraste pela alça para mudar a ordem · clique para editar</span>
+              </div>
+              <div class="lb-lista" id="lbLista"></div>
+            </div>
+          </div>
+          <aside class="lb-previa">
+            <div class="lb-celular"><iframe id="lbIframe" title="Prévia do link da bio" loading="lazy"></iframe></div>
+            <span class="lb-previa-rot">Prévia ao vivo · atualiza quando você salva</span>
+          </aside>
         </div>
       </div>
     </section>
@@ -5818,6 +5948,33 @@
           <div id="comentariosRoteiroCard" class="comentarios-roteiro" hidden></div>
           <button type="button" class="btn-verificar-assinatura" id="btnEnviarRoteiro">Enviar roteiro</button>
           <input type="file" id="arquivoRoteiroCard" accept=".json,application/json" hidden>
+        </div>
+
+        <div id="blocoEntregaCard" class="bloco-autentique" hidden>
+          <span class="rotulo-limpo">Entrega do vídeo para a marca</span>
+          <p class="texto-pequeno" id="statusEntregaCard"></p>
+          <div class="linha-link-autentique" id="linhaLinkEntregaCard" hidden>
+            <input type="text" id="linkEntregaCard" class="input-limpo" readonly>
+            <button type="button" class="btn-copiar-link" id="btnCopiarLinkEntrega">Copiar link</button>
+            <a class="btn-copiar-link btn-abrir-roteiro" id="btnAbrirEntrega" href="#" target="_blank" rel="noopener">Abrir entrega</a>
+          </div>
+          <div id="respostaEntregaCard" class="comentarios-roteiro" hidden></div>
+          <div class="campos-entrega">
+            <label class="rotulo-limpo" for="campoDriveEntrega">Link do vídeo no Drive</label>
+            <input type="url" id="campoDriveEntrega" class="input-limpo" placeholder="https://drive.google.com/file/d/..." autocomplete="off">
+            <p class="texto-pequeno dica-entrega">No Drive, deixe o arquivo como "Qualquer pessoa com o link". Link de arquivo mostra a prévia; link de pasta vira um botão "Abrir no Drive".</p>
+            <label class="rotulo-limpo" for="campoLegendaEntrega">Legenda para a postagem</label>
+            <textarea id="campoLegendaEntrega" class="textarea-limpa" rows="4" placeholder="Texto que vai na legenda do post (opcional)"></textarea>
+            <div class="linha-opcoes-entrega">
+              <label class="rotulo-limpo" for="campoPerfilLegendaEntrega">A legenda vai no perfil</label>
+              <select id="campoPerfilLegendaEntrega" class="input-limpo">
+                <option value="marca">da marca</option>
+                <option value="criadora">da criadora (publipost)</option>
+              </select>
+              <label class="opcao-data-entrega"><input type="checkbox" id="campoPedeDataEntrega"> Pedir para a marca escolher a data de postagem</label>
+            </div>
+          </div>
+          <button type="button" class="btn-verificar-assinatura" id="btnEnviarEntrega">Gerar link de entrega</button>
         </div>
        </div>
        <div id="painelListaVideosDetalhes" hidden></div>
@@ -6152,18 +6309,26 @@
 
 <!-- ===================== MODAL: PERSONALIZAR CARTÕES DA PRODUÇÃO ===================== -->
 <div class="overlay-modal" id="overlayModalCartaoConfig" hidden>
-  <div class="modal-quadro">
-    <h3>⚏ Personalizar cartões</h3>
-    <p class="texto-pequeno" style="margin:-8px 0 14px;">Escolha o que aparece na capa de cada vídeo no quadro.</p>
-    <div class="lista-propriedades-cartao">
-      <label class="linha-propriedade-cartao"><input type="checkbox" data-prop-cartao="semaforo"><span>Urgência (bolinha colorida)</span></label>
-      <label class="linha-propriedade-cartao"><input type="checkbox" data-prop-cartao="progresso"><span>Progresso das subtarefas</span></label>
-      <label class="linha-propriedade-cartao"><input type="checkbox" data-prop-cartao="vencimento"><span>Data de vencimento</span></label>
-      <label class="linha-propriedade-cartao"><input type="checkbox" data-prop-cartao="marca"><span>Marca do contrato</span></label>
+  <div class="modal-quadro modal-largo-limpo modal-cartao-config">
+    <div class="cabecalho-largo-limpo">
+      <div>
+        <span class="eyebrow-largo-limpo">Produção</span>
+        <h3>Personalizar cartões</h3>
+      </div>
+      <button type="button" class="btn-fechar-largo" id="btnXCartaoConfig" aria-label="Fechar">×</button>
     </div>
-    <div class="acoes-modal-quadro">
+    <p class="texto-pequeno" style="margin:0 0 10px;">Escolha o que aparece na capa de cada vídeo no quadro.</p>
+    <div class="grade-props-cartao">
+      <label class="item-prop-cartao"><span>Urgência <small>bolinha colorida</small></span><span class="chave-liga"><input type="checkbox" data-prop-cartao="semaforo"><span class="trilho-chave"></span></span></label>
+      <label class="item-prop-cartao"><span>Progresso <small>etapas feitas</small></span><span class="chave-liga"><input type="checkbox" data-prop-cartao="progresso"><span class="trilho-chave"></span></span></label>
+      <label class="item-prop-cartao"><span>Vencimento <small>data de entrega</small></span><span class="chave-liga"><input type="checkbox" data-prop-cartao="vencimento"><span class="trilho-chave"></span></span></label>
+      <label class="item-prop-cartao"><span>Campanha <small>nome da campanha</small></span><span class="chave-liga"><input type="checkbox" data-prop-cartao="campanha"><span class="trilho-chave"></span></span></label>
+      <label class="item-prop-cartao"><span>Formato <small>UGC, Publipost ou Post</small></span><span class="chave-liga"><input type="checkbox" data-prop-cartao="formato"><span class="trilho-chave"></span></span></label>
+      <label class="item-prop-cartao"><span>Plataforma <small>de onde veio a campanha</small></span><span class="chave-liga"><input type="checkbox" data-prop-cartao="plataforma"><span class="trilho-chave"></span></span></label>
+    </div>
+    <div class="acoes-modal-quadro rodape-largo-limpo">
       <span style="flex-grow:1"></span>
-      <button type="button" class="btn-salvar-quadro" id="btnFecharCartaoConfig">Fechar</button>
+      <button type="button" class="btn-salvar-quadro" id="btnFecharCartaoConfig">Pronto</button>
     </div>
   </div>
 </div>
@@ -6881,6 +7046,37 @@
   </div>
 </div>
 
+<!-- ===================== MODAL: NOVO/EDITAR LINK DA BIO ===================== -->
+<div class="overlay-modal" id="overlayLinkBio" hidden>
+  <div class="modal-quadro">
+    <h3 id="lbModalTitulo">Novo link</h3>
+    <div class="lb-modal-grade">
+      <div class="lb-campo lb-larga"><label for="lbCampoTitulo">Título do botão</label><input type="text" id="lbCampoTitulo" autocomplete="off" maxlength="80" placeholder="Ex: Curso UGC do zero"></div>
+      <div class="lb-campo lb-larga"><label for="lbCampoSub">Linha de baixo (opcional)</label><input type="text" id="lbCampoSub" autocomplete="off" maxlength="90" placeholder="Ex: Com o meu cupom, 10% off"></div>
+      <div class="lb-campo lb-larga"><label for="lbCampoUrl">Link</label><input type="text" id="lbCampoUrl" autocomplete="off" placeholder="https://...  (WhatsApp: pode colar só o número)">
+        <p class="lb-dica" id="lbDicaUrl"></p></div>
+      <div class="lb-campo"><label for="lbCampoIcone">Ícone</label>
+        <select id="lbCampoIcone">
+          <option value="link">Link</option><option value="portfolio">Portfólio</option><option value="curso">Curso</option>
+          <option value="whatsapp">WhatsApp</option><option value="email">E-mail</option><option value="cupom">Cupom</option>
+          <option value="loja">Loja</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="youtube">YouTube</option>
+        </select></div>
+      <div class="lb-campo"><label for="lbCampoEstilo">Aparência</label>
+        <select id="lbCampoEstilo">
+          <option value="botao">Botão claro</option><option value="destaque">Destaque (marrom)</option><option value="icone">Bolinha nas redes do topo</option>
+        </select></div>
+      <div class="lb-campo lb-larga"><label for="lbCampoSecao">Grupo (título acima do botão, opcional)</label><input type="text" id="lbCampoSecao" list="lbListaSecoes" autocomplete="off" placeholder="Ex: Cursos que eu indico"><datalist id="lbListaSecoes"></datalist></div>
+      <label class="lb-check lb-larga"><input type="checkbox" id="lbCampoAtivo" checked> Aparecendo na página</label>
+    </div>
+    <div class="acoes-modal-quadro">
+      <button type="button" class="btn-excluir-quadro" id="lbExcluir" hidden>Excluir</button>
+      <span style="flex-grow:1"></span>
+      <button type="button" class="btn-cancelar-quadro" id="lbCancelar">Cancelar</button>
+      <button type="button" class="btn-salvar-quadro" id="lbSalvar">Adicionar</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===================== MODAL: NOVO/EDITAR VÍDEO DO PORTFÓLIO ===================== -->
 <div class="overlay-modal" id="overlayVideoPortfolio" hidden>
   <div class="modal-quadro">
@@ -7190,52 +7386,25 @@
 
 <!-- ===================== MODAL: CUSTOMIZAR SALVOS (MENU PRINCIPAL) ===================== -->
 <div class="overlay-modal" id="overlayModalSalvos" hidden>
-  <div class="modal-quadro">
-    <h3>Customizar salvos</h3>
-    <p class="texto-pequeno" style="margin:-8px 0 6px;">Links e textos que a estrela copia com um clique.</p>
+  <div class="modal-quadro modal-largo-limpo modal-salvos">
+    <div class="cabecalho-largo-limpo">
+      <div>
+        <span class="eyebrow-largo-limpo">Estrela</span>
+        <h3>Customizar salvos</h3>
+      </div>
+      <button type="button" class="btn-fechar-largo" id="btnFecharSalvos" aria-label="Fechar">×</button>
+    </div>
+    <p class="texto-pequeno" style="margin:0 0 8px;">Links e textos que a estrela copia com um clique.</p>
     <p class="texto-pequeno" id="notaCfgSalvos" style="color:var(--vermelho-erro); margin-bottom:6px;" hidden>Falta rodar js/menu-principal-setup.sql no Supabase: por enquanto isto fica salvo só neste navegador.</p>
-    <label for="campoSalvoPortfolio">Link do portfólio</label>
-    <input type="text" id="campoSalvoPortfolio" autocomplete="off">
-    <label for="campoSalvoInstagram">Link do Instagram</label>
-    <input type="text" id="campoSalvoInstagram" autocomplete="off">
-    <label for="campoSalvoTiktok">Link do TikTok</label>
-    <input type="text" id="campoSalvoTiktok" autocomplete="off">
-    <label for="campoSalvoEndereco">Endereço</label>
-    <textarea id="campoSalvoEndereco" rows="2"></textarea>
-    <label for="campoSalvoDados">Mensagem "Solicitar dados"</label>
-    <textarea id="campoSalvoDados" rows="6"></textarea>
-
-    <h4 class="subtitulo-modal-salvos">Números para metas e conquistas</h4>
-    <p class="texto-pequeno" style="margin:0 0 4px;">Seguidores vêm sozinhos do Metricool (aba Insights, atualizada pelo radar diário). Só preencha se o número automático ainda não chegou.</p>
-    <p class="texto-pequeno" id="notaSegAuto" style="margin:0 0 4px; color:var(--verde-sucesso);" hidden></p>
-    <div class="linha-dupla-modal">
-      <div>
-        <label for="campoSegIg">Seguidores no Instagram</label>
-        <input type="number" min="0" step="1" id="campoSegIg">
-      </div>
-      <div>
-        <label for="campoSegTiktok">Seguidores no TikTok</label>
-        <input type="number" min="0" step="1" id="campoSegTiktok">
-      </div>
+    <div class="grade-salvos">
+      <div class="prop-limpa"><label class="rotulo-limpo" for="campoSalvoPortfolio">Link do portfólio</label><input type="text" class="input-limpo" id="campoSalvoPortfolio" autocomplete="off"></div>
+      <div class="prop-limpa"><label class="rotulo-limpo" for="campoSalvoInstagram">Link do Instagram</label><input type="text" class="input-limpo" id="campoSalvoInstagram" autocomplete="off"></div>
+      <div class="prop-limpa"><label class="rotulo-limpo" for="campoSalvoTiktok">Link do TikTok</label><input type="text" class="input-limpo" id="campoSalvoTiktok" autocomplete="off"></div>
+      <div class="prop-limpa"><label class="rotulo-limpo" for="campoSalvoEndereco">Endereço</label><textarea class="textarea-limpa" id="campoSalvoEndereco" rows="3"></textarea></div>
+      <div class="prop-limpa"><label class="rotulo-limpo" for="campoSalvoPagamento">Dados de pagamento</label><textarea class="textarea-limpa" id="campoSalvoPagamento" rows="6" placeholder="Pix, banco, agência, conta, CNPJ ou CPF do favorecido"></textarea></div>
+      <div class="prop-limpa"><label class="rotulo-limpo" for="campoSalvoDados">Mensagem "Solicitar dados"</label><textarea class="textarea-limpa" id="campoSalvoDados" rows="6"></textarea></div>
     </div>
-    <div class="linha-dupla-modal">
-      <div>
-        <label for="campoSegYt">Inscritos no YouTube</label>
-        <input type="number" min="0" step="1" id="campoSegYt">
-      </div>
-      <div></div>
-    </div>
-    <div class="linha-dupla-modal">
-      <div>
-        <label for="campoAlunasMetora">Alunas da Metora</label>
-        <input type="number" min="0" step="1" id="campoAlunasMetora">
-      </div>
-      <div>
-        <label class="rotulo-check-modal"><input type="checkbox" id="campoInfoprodutora"> Já lancei meu primeiro infoproduto</label>
-      </div>
-    </div>
-
-    <div class="acoes-modal-quadro">
+    <div class="acoes-modal-quadro rodape-largo-limpo">
       <span style="flex-grow:1"></span>
       <button type="button" class="btn-cancelar-quadro" id="btnCancelarSalvos">Cancelar</button>
       <button type="button" class="btn-salvar-quadro" id="btnSalvarSalvos">Salvar</button>
@@ -7336,6 +7505,7 @@
     "cc-roteiros": "Transcrições",
     "cc-brainstorm": "Brainstorm",
     "cc-afiliados": "Afiliados",
+    "cc-linkbio": "Link da bio",
     notificacoes: "Central de notificações",
   };
 
@@ -8884,13 +9054,18 @@
   }
 
   const CHAVE_PROPRIEDADES_CARTAO = "painelCartaoPropriedades";
-  const PROPRIEDADES_CARTAO_PADRAO = { semaforo: true, progresso: true, vencimento: true, marca: true };
+  const PROPRIEDADES_CARTAO_PADRAO = { semaforo: true, progresso: true, vencimento: true, campanha: true, formato: false, plataforma: false };
   let propriedadesCartao = { ...PROPRIEDADES_CARTAO_PADRAO };
   try {
-    propriedadesCartao = { ...PROPRIEDADES_CARTAO_PADRAO, ...JSON.parse(localStorage.getItem(CHAVE_PROPRIEDADES_CARTAO) || "{}") };
+    const salvas = JSON.parse(localStorage.getItem(CHAVE_PROPRIEDADES_CARTAO) || "{}");
+    // "marca" virou "campanha": quem tinha desligado a marca continua com o chip desligado
+    if ("marca" in salvas && !("campanha" in salvas)) salvas.campanha = salvas.marca;
+    delete salvas.marca;
+    propriedadesCartao = { ...PROPRIEDADES_CARTAO_PADRAO, ...salvas };
   } catch (erro) {
     propriedadesCartao = { ...PROPRIEDADES_CARTAO_PADRAO };
   }
+  const ROTULOS_FORMATO_CARD = { ugc: "UGC", publipost: "Publipost", post: "Post" };
 
   function htmlColunaCheia(coluna, cards) {
     const corpo = cards.length
@@ -8917,7 +9092,12 @@
               propriedadesCartao.vencimento && vencimento
                 ? `<span class="data-card-quadro">📅 ${vencimento.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}</span>`
                 : "";
-            const chipMarca = propriedadesCartao.marca && contrato ? `<span class="chip-card-quadro">${contrato.marca}</span>` : "";
+            const nomeCampanhaCard = contrato ? String(contrato.nome || contrato.marca || "").trim() : "";
+            const chipCampanha = propriedadesCartao.campanha && nomeCampanhaCard ? `<span class="chip-card-quadro">${esc(nomeCampanhaCard)}</span>` : "";
+            const chipFormato = propriedadesCartao.formato ? `<span class="chip-card-quadro chip-formato-card">${ROTULOS_FORMATO_CARD[c.formato] || "UGC"}</span>` : "";
+            const plataformaCard = contrato ? String(contrato.plataforma_agencia || "").trim() : "";
+            const chipPlataforma = propriedadesCartao.plataforma && plataformaCard ? `<span class="chip-card-quadro chip-plataforma-card">${esc(plataformaCard)}</span>` : "";
+            const chipMarca = chipCampanha + chipFormato + chipPlataforma;
             // responsáveis que não sou eu, nas etapas ainda abertas
             const nomesOutros = [
               ...new Set(
@@ -10113,6 +10293,7 @@
     btnExcluirCard.hidden = !card;
     btnConcluirCard.hidden = !card;
     if (typeof atualizarBlocoRoteiro === "function") atualizarBlocoRoteiro(card);
+    if (typeof atualizarBlocoEntrega === "function") atualizarBlocoEntrega(card);
     overlayModalQuadro.hidden = false;
     atualizarCabecalhoModalCard();
     alternarAbaCard(abaInicial || "detalhes");
@@ -10637,6 +10818,7 @@
   }
   btnCartaoConfig.addEventListener("click", abrirModalCartaoConfig);
   btnFecharCartaoConfig.addEventListener("click", fecharModalCartaoConfig);
+  document.getElementById("btnXCartaoConfig").addEventListener("click", fecharModalCartaoConfig);
   overlayModalCartaoConfig.addEventListener("click", (evento) => {
     if (evento.target === overlayModalCartaoConfig) fecharModalCartaoConfig();
   });
@@ -19309,6 +19491,11 @@
     switch (visaoOportunidadeAtual) {
       case "hoje":
         return todas.filter((o) => aberta(o) && o.proximo_followup === hoje);
+      // de hoje + atrasados, o mais atrasado primeiro
+      case "pendentes":
+        return todas
+          .filter((o) => aberta(o) && o.proximo_followup && o.proximo_followup <= hoje)
+          .sort((a, b) => a.proximo_followup.localeCompare(b.proximo_followup));
       case "atrasados":
         return todas.filter((o) => aberta(o) && o.proximo_followup && o.proximo_followup < hoje);
       case "negociacao":
@@ -19632,7 +19819,7 @@
           <td>${o.contato || "—"}</td>
           <td>${etapa ? etapa.nome : "—"}</td>
           <td>${o.valor_estimado != null ? formatarMoeda(o.valor_estimado) : "—"}</td>
-          <td>${selo}${o.proximo_followup ? formatarDataBr(o.proximo_followup) : "—"}${textoProximoPasso(o) ? `<br><small>${esc(textoProximoPasso(o))}</small>` : ""}</td>
+          <td>${selo}${o.proximo_followup && o.proximo_followup < hojeIso() && etapa && etapa.tipo === "aberta" ? `<span class="tag-atrasado-op">${esc(prazoDoPasso(o.proximo_followup).texto)}</span>` : ""}${o.proximo_followup ? formatarDataBr(o.proximo_followup) : "—"}${textoProximoPasso(o) ? `<br><small>${esc(textoProximoPasso(o))}</small>` : ""}</td>
         </tr>`;
       })
       .join("");
@@ -19860,7 +20047,10 @@
 
   function ordenarListaOportunidades(lista) {
     const cfg = ordemListaOp && CAMPOS_ORDEM_OP ? CAMPOS_ORDEM_OP[ordemListaOp.campo] : null;
-    if (!cfg) return lista.sort((a, b) => (b.data_entrada || "").localeCompare(a.data_entrada || ""));
+    if (!cfg) {
+      if (visaoOportunidadeAtual === "pendentes") return lista; // já vem do mais atrasado pro de hoje
+      return lista.sort((a, b) => (b.data_entrada || "").localeCompare(a.data_entrada || ""));
+    }
     const sinal = ordemListaOp.crescente ? 1 : -1;
     return lista.sort((a, b) => {
       const va = cfg.valor(a), vb = cfg.valor(b);
@@ -23687,6 +23877,7 @@ ${botao}
     instagram: "https://www.instagram.com/byleticiaacalisto",
     tiktok: "https://www.tiktok.com/@byleticiacalisto",
     endereco: "",
+    pagamento: "",
     dados:
       "Oi! Para eu preparar o contrato e a nota fiscal, preciso destes dados da empresa:\n\n" +
       "• Razão social:\n• CNPJ:\n• Endereço completo (com CEP):\n• Nome e e-mail de quem assina o contrato:\n• E-mail para envio da nota fiscal:\n\nObrigada!",
@@ -23732,7 +23923,7 @@ ${botao}
     const colapsada = barraSalvos.classList.toggle("colapsada");
     evento.currentTarget.setAttribute("aria-expanded", String(!colapsada));
   });
-  const ROTULOS_SALVOS = { portfolio: "Link do portfólio", instagram: "Link do Instagram", tiktok: "Link do TikTok", endereco: "Endereço", dados: "Mensagem de solicitação de dados" };
+  const ROTULOS_SALVOS = { portfolio: "Link do portfólio", instagram: "Link do Instagram", tiktok: "Link do TikTok", endereco: "Endereço", pagamento: "Dados de pagamento", dados: "Mensagem de solicitação de dados" };
   document.getElementById("grupoSalvos").addEventListener("click", (evento) => {
     const botao = evento.target.closest("[data-salvo]");
     if (!botao) return;
@@ -23748,42 +23939,27 @@ ${botao}
   const overlayModalSalvos = document.getElementById("overlayModalSalvos");
   document.getElementById("btnCustomizarSalvos").addEventListener("click", () => {
     const s = salvosAtuais();
-    const n = numerosManuais();
     document.getElementById("campoSalvoPortfolio").value = s.portfolio;
     document.getElementById("campoSalvoInstagram").value = s.instagram;
     document.getElementById("campoSalvoTiktok").value = s.tiktok;
     document.getElementById("campoSalvoEndereco").value = s.endereco;
+    document.getElementById("campoSalvoPagamento").value = s.pagamento;
     document.getElementById("campoSalvoDados").value = s.dados;
-    document.getElementById("campoSegIg").value = n.seg_ig || "";
-    document.getElementById("campoSegTiktok").value = n.seg_tiktok || "";
-    document.getElementById("campoSegYt").value = n.seg_yt || "";
-    const NOMES_SEG_AUTO = { seg_ig: "Instagram", seg_tiktok: "TikTok", seg_yt: "YouTube" };
-    const autoTxt = Object.keys(seguidoresAuto).map((k) => NOMES_SEG_AUTO[k] + " " + formatarNumero(seguidoresAuto[k]) + " (" + seguidoresAutoDatas[k].split("-").reverse().slice(0, 2).join("/") + ")").join(" · ");
-    document.getElementById("notaSegAuto").hidden = !autoTxt;
-    document.getElementById("notaSegAuto").textContent = autoTxt ? "Automático agora: " + autoTxt + ". Esses valem mais que o digitado." : "";
-    ["campoSegIg", "campoSegTiktok", "campoSegYt"].forEach((id, i) => {
-      document.getElementById(id).readOnly = ["seg_ig", "seg_tiktok", "seg_yt"][i] in seguidoresAuto;
-    });
-    document.getElementById("campoAlunasMetora").value = n.alunas_metora || "";
-    document.getElementById("campoInfoprodutora").checked = !!n.infoprodutora;
     document.getElementById("notaCfgSalvos").hidden = cfgRemotoOk;
     overlayModalSalvos.hidden = false;
   });
+  // Os números de seguidores vêm sozinhos (radar diário); os que já estavam
+  // gravados em "numeros" continuam valendo pras conquistas.
   document.getElementById("btnCancelarSalvos").addEventListener("click", () => (overlayModalSalvos.hidden = true));
+  document.getElementById("btnFecharSalvos").addEventListener("click", () => (overlayModalSalvos.hidden = true));
   document.getElementById("btnSalvarSalvos").addEventListener("click", async () => {
     await cfgGravar("salvos", {
       portfolio: document.getElementById("campoSalvoPortfolio").value.trim(),
       instagram: document.getElementById("campoSalvoInstagram").value.trim(),
       tiktok: document.getElementById("campoSalvoTiktok").value.trim(),
       endereco: document.getElementById("campoSalvoEndereco").value.trim(),
+      pagamento: document.getElementById("campoSalvoPagamento").value.trim(),
       dados: document.getElementById("campoSalvoDados").value,
-    });
-    await cfgGravar("numeros", {
-      seg_ig: Number(document.getElementById("campoSegIg").value) || 0,
-      seg_tiktok: Number(document.getElementById("campoSegTiktok").value) || 0,
-      seg_yt: Number(document.getElementById("campoSegYt").value) || 0,
-      alunas_metora: Number(document.getElementById("campoAlunasMetora").value) || 0,
-      infoprodutora: document.getElementById("campoInfoprodutora").checked,
     });
     overlayModalSalvos.hidden = true;
     mostrarAviso("Salvo");
@@ -25302,6 +25478,164 @@ ${botao}
   });
 
   // ---------------------------------------------------------------
+  // ENTREGA DO VÍDEO (js/entregas-setup.sql): link /entrega/?e=TOKEN com a
+  // prévia do Drive, a legenda e os botões aprovar / pedir revisão. Vídeo
+  // publipost ou collab pede a data de postagem num calendário de dias livres.
+  // ---------------------------------------------------------------
+  var URL_ENTREGA = "https://www.leticiacalisto.com/entrega/";
+  // var: o sino pode olhar estas variáveis antes desta parte do script rodar
+  var entregasCache = [];
+  var entregasDisponivel = true;
+  var entregasCarregadas = false;
+
+  async function carregarEntregas() {
+    const { data, error } = await Auth.sb.from("entregas").select("*");
+    if (error) {
+      entregasDisponivel = false;
+      if (cardEmEdicaoObjeto) atualizarBlocoEntrega(cardEmEdicaoObjeto);
+      return;
+    }
+    const antes = new Map(entregasCache.map((e) => [e.id, e.status + "|" + e.respondido_em]));
+    const respondidasAgora = entregasCarregadas ? (data || []).filter((e) => antes.get(e.id) !== e.status + "|" + e.respondido_em && e.status !== "aguardando") : [];
+    entregasCache = data || [];
+    entregasDisponivel = true;
+    entregasCarregadas = true;
+    if (respondidasAgora.length) {
+      await recarregarQuadro();
+      const aberta = cardEmEdicaoObjeto && respondidasAgora.find((e) => e.card_id === cardEmEdicaoObjeto.id);
+      const atualizado = aberta && quadroCache.find((c) => c.id === cardEmEdicaoObjeto.id);
+      if (atualizado) {
+        cardEmEdicaoObjeto.coluna_id = atualizado.coluna_id;
+        campoColunaCard.value = atualizado.coluna_id;
+      }
+    }
+    if (cardEmEdicaoObjeto) atualizarBlocoEntrega(cardEmEdicaoObjeto);
+    atualizarNotificacoes();
+  }
+  function entregaDoCard(idCard) {
+    return entregasCache.find((e) => e.card_id === idCard) || null;
+  }
+  function formatoAtualDoCard(card) {
+    return cardEmEdicaoObjeto && card && cardEmEdicaoObjeto.id === card.id ? campoFormatoCard.value : card && card.formato;
+  }
+
+  function atualizarBlocoEntrega(card) {
+    const bloco = document.getElementById("blocoEntregaCard");
+    const formato = formatoAtualDoCard(card);
+    // Post (minhas redes) não tem entrega pra marca
+    bloco.hidden = !card || !card.id || !entregasDisponivel || formato === "post";
+    if (bloco.hidden) return;
+    const e = entregaDoCard(card.id);
+    const status = document.getElementById("statusEntregaCard");
+    const caixa = document.getElementById("respostaEntregaCard");
+    const ehPubli = formato === "publipost";
+    document.getElementById("linhaLinkEntregaCard").hidden = !e;
+    document.getElementById("campoDriveEntrega").value = e ? e.drive_link : "";
+    document.getElementById("campoLegendaEntrega").value = e ? e.legenda || "" : "";
+    document.getElementById("campoPerfilLegendaEntrega").value = e ? e.legenda_perfil : ehPubli ? "criadora" : "marca";
+    document.getElementById("campoPedeDataEntrega").checked = e ? !!e.pede_data : ehPubli || !!card.collab;
+    const btn = document.getElementById("btnEnviarEntrega");
+    if (!e) {
+      status.textContent = "Ainda não entregue. Cole o link do vídeo no Drive e gere o link pra mandar pra marca.";
+      btn.textContent = "Gerar link de entrega";
+      caixa.hidden = true;
+      return;
+    }
+    const link = URL_ENTREGA + "?e=" + e.token;
+    document.getElementById("linkEntregaCard").value = link;
+    document.getElementById("btnAbrirEntrega").href = link;
+    const versao = e.versao > 1 ? ` (versão ${e.versao})` : "";
+    status.textContent =
+      e.status === "aprovado" ? `Aprovado pela marca em ${dataHoraBr(e.respondido_em)}${versao}.` + (e.data_postagem ? ` Postagem marcada para ${formatarDataBr(e.data_postagem)}.` : "")
+      : e.status === "revisao" ? `A marca pediu revisão em ${dataHoraBr(e.respondido_em)}${versao}. Suba o vídeo novo no Drive e envie a nova versão.`
+      : `Enviado em ${dataHoraBr(e.enviado_em)}${versao}. Aguardando a marca.`;
+    btn.textContent = e.status === "aguardando" ? "Salvar alterações" : "Enviar nova versão";
+    const itens = [];
+    if (e.comentario) itens.push(`<div class="comentario-roteiro"><b>${e.status === "revisao" ? "Revisão pedida pela marca" : "Comentário da marca"}</b>${esc(e.comentario)}</div>`);
+    if (e.data_postagem) itens.push(`<div class="comentario-roteiro"><b>Data de postagem escolhida</b>${esc(formatarDataBr(e.data_postagem))}</div>`);
+    (e.historico || []).slice().reverse().forEach((h) => {
+      if (h.comentario) itens.push(`<div class="comentario-roteiro"><b>Versão ${h.versao} · revisão</b>${esc(h.comentario)}</div>`);
+    });
+    caixa.innerHTML = itens.join("");
+    caixa.hidden = !itens.length;
+  }
+
+  document.getElementById("btnEnviarEntrega").addEventListener("click", async () => {
+    const card = cardEmEdicaoObjeto;
+    if (!card || !card.id) return;
+    const drive = document.getElementById("campoDriveEntrega").value.trim();
+    if (!/^https:\/\/(drive|docs)\.google\.com\//i.test(drive)) {
+      alert("Cole o link do vídeo no Google Drive (começa com https://drive.google.com/).");
+      return;
+    }
+    const dados = {
+      drive_link: drive,
+      legenda: document.getElementById("campoLegendaEntrega").value.trim() || null,
+      legenda_perfil: document.getElementById("campoPerfilLegendaEntrega").value,
+      pede_data: document.getElementById("campoPedeDataEntrega").checked,
+    };
+    const atual = entregaDoCard(card.id);
+    if (atual && atual.status === "aprovado" && !confirm("Este vídeo já foi aprovado. Enviar uma nova versão reabre a aprovação no mesmo link. Continuar?")) return;
+    const btn = document.getElementById("btnEnviarEntrega");
+    btn.disabled = true;
+    const agora = new Date().toISOString();
+    try {
+      if (atual && atual.status === "aguardando") {
+        const { error } = await Auth.sb.from("entregas").update({ ...dados, updated_at: agora }).eq("id", atual.id);
+        if (error) throw error;
+      } else if (atual) {
+        const anterior = { versao: atual.versao, drive_link: atual.drive_link, legenda: atual.legenda, status: atual.status, comentario: atual.comentario, data_postagem: atual.data_postagem, enviado_em: atual.enviado_em, respondido_em: atual.respondido_em };
+        const { error } = await Auth.sb
+          .from("entregas")
+          .update({ ...dados, versao: atual.versao + 1, status: "aguardando", comentario: null, data_postagem: null, historico: (atual.historico || []).concat(anterior), enviado_em: agora, respondido_em: null, updated_at: agora })
+          .eq("id", atual.id);
+        if (error) throw error;
+      } else {
+        const { error } = await Auth.sb.from("entregas").insert({ ...dados, card_id: card.id, token: gerarTokenBriefing(), enviado_em: agora });
+        if (error) throw error;
+      }
+
+      // Card vai para "Aguardando Aprovação"
+      const fase = colunaPorNome("Aguardando Aprovação");
+      if (fase && card.coluna_id !== fase.id) {
+        const concluidoEm = calcularConcluidoEm(fase.id, card.coluna_id, card.concluido_em);
+        const extra = card.enviado_em ? {} : { enviado_em: agora };
+        const { error } = await Auth.sb.from("quadro_cards").update({ coluna_id: fase.id, concluido_em: concluidoEm, updated_at: agora, ...extra }).eq("id", card.id);
+        if (error) throw error;
+        card.coluna_id = fase.id;
+        card.concluido_em = concluidoEm;
+        if (extra.enviado_em) card.enviado_em = agora;
+        campoColunaCard.value = fase.id;
+        const idx = quadroCache.findIndex((c) => c.id === card.id);
+        if (idx !== -1) quadroCache[idx] = { ...quadroCache[idx], coluna_id: fase.id, concluido_em: concluidoEm, ...extra };
+        atualizarCamposDerivadosCard();
+        renderizarQuadro();
+        renderizarDashboardProducao();
+      }
+      await carregarEntregas();
+      copiarCampoTexto(document.getElementById("linkEntregaCard"), document.getElementById("btnCopiarLinkEntrega"));
+    } catch (erro) {
+      alert("Não foi possível gerar a entrega. Confira se o js/entregas-setup.sql já rodou no Supabase.");
+      console.error(erro);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  document.getElementById("btnCopiarLinkEntrega").addEventListener("click", () =>
+    copiarCampoTexto(document.getElementById("linkEntregaCard"), document.getElementById("btnCopiarLinkEntrega"))
+  );
+  campoFormatoCard.addEventListener("change", () => {
+    if (cardEmEdicaoObjeto) atualizarBlocoEntrega(cardEmEdicaoObjeto);
+  });
+
+  carregarEntregas().catch((erro) => console.error(erro));
+  // Linhas pequenas: confere a cada 2 min com a aba à vista, e ao voltar pra aba
+  setInterval(() => { if (!document.hidden) carregarEntregas().catch((erro) => console.error(erro)); }, 120000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && entregasCarregadas) carregarEntregas().catch((erro) => console.error(erro));
+  });
+
+  // ---------------------------------------------------------------
   // NOTIFICAÇÕES (sino no topo). Duas origens:
   //  - do dia (calculadas na hora, somem sozinhas no dia seguinte): recebimento
   //    e pagamento pra hoje, vídeo que vence amanhã sem concluir, direito de
@@ -25326,7 +25660,11 @@ ${botao}
     const primeiraBriefings = primeira || !Array.isArray(vistos.briefings);
     // Roteiros também entraram depois: mesma regra dos briefings
     const primeiraRoteiros = primeira || !Array.isArray(vistos.roteiros);
-    const jaVisto = { leads: new Set(vistos.leads), conquistas: new Set(vistos.conquistas), metas: new Set(vistos.metas), briefings: new Set(vistos.briefings || []), roteiros: new Set(vistos.roteiros || []) };
+    // Contrato assinado também entrou depois: mesma regra
+    const primeiraContratos = primeira || !Array.isArray(vistos.contratos);
+    const primeiraEntregas = primeira || !Array.isArray(vistos.entregas);
+    const entregasProntas = typeof entregasCarregadas !== "undefined" && entregasCarregadas;
+    const jaVisto = { leads: new Set(vistos.leads), conquistas: new Set(vistos.conquistas), metas: new Set(vistos.metas), briefings: new Set(vistos.briefings || []), roteiros: new Set(vistos.roteiros || []), contratos: new Set(vistos.contratos || []), entregas: new Set(vistos.entregas || []) };
     const eventos = (cfgLer(CFG_NOTIF_EVENTOS, []) || []).slice();
     const novos = [];
     const agora = new Date().toISOString();
@@ -25370,6 +25708,34 @@ ${botao}
         });
     });
 
+    // Resposta da marca no link de entrega do vídeo (aprovou ou pediu revisão)
+    (entregasProntas ? entregasCache : []).forEach((e) => {
+      if (e.status === "aguardando" || !e.respondido_em) return;
+      const chave = e.id + ":" + e.versao + ":" + e.status;
+      if (jaVisto.entregas.has(chave)) return;
+      jaVisto.entregas.add(chave);
+      if (!primeiraEntregas)
+        novos.push({
+          chave: "entrega:" + chave, tipo: "entrega", titulo: e.status === "aprovado" ? "Vídeo aprovado" : "Marca pediu revisão do vídeo",
+          texto: tituloDoCard(e.card_id) + (e.status === "aprovado" && e.data_postagem ? " · postar em " + formatarDataBr(e.data_postagem) : ""),
+          em: e.respondido_em, destino: { tipo: "video", id: e.card_id },
+        });
+    });
+
+    // Contrato assinado por todo mundo (a verificação roda sozinha a cada 30 min no Supabase)
+    contratosCache.forEach((k) => {
+      if (k.autentique_status !== "assinado") return;
+      const chave = String(k.id);
+      if (jaVisto.contratos.has(chave)) return;
+      jaVisto.contratos.add(chave);
+      if (!primeiraContratos)
+        novos.push({
+          chave: "contrato:" + chave, tipo: "contrato", titulo: "Contrato assinado",
+          texto: nomeEmpresa(k.empresa_id) + (k.nome ? " · " + k.nome : "") + " · já dá pra gerar o briefing e os cards",
+          em: k.autentique_assinado_em || agora, destino: { tipo: "campanha", id: k.id },
+        });
+    });
+
     calcularConquistas()
       .filter((c) => c.desbloqueada)
       .forEach((c) => {
@@ -25410,11 +25776,11 @@ ${botao}
       }
     }
 
-    const mudou = primeira || novos.length || jaVisto.leads.size !== vistos.leads.length || jaVisto.conquistas.size !== vistos.conquistas.length || jaVisto.metas.size !== vistos.metas.length || (briefingsCarregados && (jaVisto.briefings.size !== (vistos.briefings || []).length || !Array.isArray(vistos.briefings))) || (roteirosCarregados && (jaVisto.roteiros.size !== (vistos.roteiros || []).length || !Array.isArray(vistos.roteiros)));
+    const mudou = primeira || novos.length || jaVisto.leads.size !== vistos.leads.length || jaVisto.conquistas.size !== vistos.conquistas.length || jaVisto.metas.size !== vistos.metas.length || (briefingsCarregados && (jaVisto.briefings.size !== (vistos.briefings || []).length || !Array.isArray(vistos.briefings))) || (roteirosCarregados && (jaVisto.roteiros.size !== (vistos.roteiros || []).length || !Array.isArray(vistos.roteiros))) || jaVisto.contratos.size !== (vistos.contratos || []).length || !Array.isArray(vistos.contratos) || (entregasProntas && (jaVisto.entregas.size !== (vistos.entregas || []).length || !Array.isArray(vistos.entregas)));
     if (!mudou) return;
     // Enquanto os briefings não carregaram, guarda a lista como estava (senão os antigos
     // virariam "novos" quando chegassem)
-    cfgGravar(CFG_NOTIF_VISTOS, { leads: [...jaVisto.leads], conquistas: [...jaVisto.conquistas], metas: [...jaVisto.metas], briefings: briefingsCarregados ? [...jaVisto.briefings].slice(-500) : vistos.briefings, roteiros: roteirosCarregados ? [...jaVisto.roteiros].slice(-500) : vistos.roteiros });
+    cfgGravar(CFG_NOTIF_VISTOS, { leads: [...jaVisto.leads], conquistas: [...jaVisto.conquistas], metas: [...jaVisto.metas], briefings: briefingsCarregados ? [...jaVisto.briefings].slice(-500) : vistos.briefings, roteiros: roteirosCarregados ? [...jaVisto.roteiros].slice(-500) : vistos.roteiros, contratos: [...jaVisto.contratos].slice(-500), entregas: entregasProntas ? [...jaVisto.entregas].slice(-500) : vistos.entregas });
     if (novos.length) {
       const limite = Date.now() - 45 * 86400000;
       const todos = eventos.concat(novos).filter((e) => new Date(e.em).getTime() >= limite);
@@ -25526,7 +25892,7 @@ ${botao}
     return lista.sort((a, b) => b.ordem - a.ordem).slice(0, 50);
   }
 
-  const ICONES_NOTIF = { lead: "✉", briefing: "▤", roteiro: "✎", conquista: "★", meta: "◎", receber: "＋", pagar: "−", prazo: "⏰", direito: "©", followup: "↻", nutricao: "◷", reativacao: "⟲", sazonal: "✦" };
+  const ICONES_NOTIF = { lead: "✉", briefing: "▤", roteiro: "✎", contrato: "✍", entrega: "▶", conquista: "★", meta: "◎", receber: "＋", pagar: "−", prazo: "⏰", direito: "©", followup: "↻", nutricao: "◷", reativacao: "⟲", sazonal: "✦" };
 
   function atualizarNotificacoes() {
     const btn = document.getElementById("btnNotificacoes");
@@ -25595,7 +25961,7 @@ ${botao}
     if ((cfgLer(CFG_NOTIF_RESOLVIDAS, []) || []).includes(n.chave)) return true;
     const d = n.destino || {};
     try {
-      if (n.tipo === "conquista" || n.tipo === "meta" || n.tipo === "roteiro" || n.tipo === "sazonal") return lidas.has(n.chave);
+      if (n.tipo === "conquista" || n.tipo === "meta" || n.tipo === "roteiro" || n.tipo === "contrato" || n.tipo === "entrega" || n.tipo === "sazonal") return lidas.has(n.chave);
       if (n.tipo === "followup" && d.tipo === "oportunidade" && oportunidadesCache.length) {
         const op = oportunidadesCache.find((o) => o.id === d.id);
         return !op || !oportunidadeAberta(op) || !op.proximo_followup || op.proximo_followup > (n.dia || hojeIso());
@@ -27331,6 +27697,7 @@ ${botao}
   // ---------------------------------------------------------------
   let afiliadosCache = [];
   let afiliadosDisponivel = true;
+  let visaoAfiliados = "ativos";
 
   async function recarregarAfiliados() {
     try {
@@ -27347,22 +27714,25 @@ ${botao}
     const corpo = document.getElementById("corpoTabelaAfiliados");
     if (!corpo) return;
     if (!afiliadosDisponivel) {
-      corpo.innerHTML = `<tr><td colspan="4" class="texto-vazio">Ainda falta rodar js/afiliados-setup.sql no Supabase.</td></tr>`;
+      corpo.innerHTML = `<tr><td colspan="5" class="texto-vazio">Ainda falta rodar js/afiliados-setup.sql no Supabase.</td></tr>`;
       return;
     }
     if (!afiliadosCache.length) {
-      corpo.innerHTML = `<tr><td colspan="4" class="texto-vazio">Nenhum afiliado cadastrado ainda.</td></tr>`;
+      corpo.innerHTML = `<tr><td colspan="5" class="texto-vazio">Nenhum afiliado cadastrado ainda.</td></tr>`;
       return;
     }
-    const ordenados = [...afiliadosCache].sort((a, b) => a.marca.localeCompare(b.marca, "pt-BR"));
+    const ativoAfi = (a) => a.ativo !== false;
+    const daVisao = afiliadosCache.filter((a) => (visaoAfiliados === "todos" ? true : visaoAfiliados === "inativos" ? !ativoAfi(a) : ativoAfi(a)));
+    const ordenados = daVisao.sort((a, b) => a.marca.localeCompare(b.marca, "pt-BR"));
     const busca = normalizarTexto((document.getElementById("campoBuscaAfiliados") || {}).value || "");
     const visiveis = busca ? ordenados.filter((a) => normalizarTexto([a.marca, a.cupom, a.link, a.observacoes].join(" ")).includes(busca)) : ordenados;
-    const comCupom = afiliadosCache.filter((a) => a.cupom).length;
-    const comLink = afiliadosCache.filter((a) => a.link).length;
+    const ativos = afiliadosCache.filter(ativoAfi).length;
+    const comCupom = afiliadosCache.filter((a) => ativoAfi(a) && a.cupom).length;
     const resumo = document.getElementById("resumoAfiliados");
-    if (resumo) resumo.textContent = `${afiliadosCache.length} marca${afiliadosCache.length === 1 ? "" : "s"} · ${comCupom} com cupom · ${comLink} com link` + (busca ? ` · mostrando ${visiveis.length}` : "");
+    if (resumo) resumo.textContent = `${ativos} ativa${ativos === 1 ? "" : "s"} · ${afiliadosCache.length - ativos} inativa${afiliadosCache.length - ativos === 1 ? "" : "s"} · ${comCupom} cupo${comCupom === 1 ? "m" : "ns"} ativo${comCupom === 1 ? "" : "s"}` + (busca ? ` · mostrando ${visiveis.length}` : "");
     if (!visiveis.length) {
-      corpo.innerHTML = `<tr><td colspan="4" class="texto-vazio">Nenhum afiliado com "${esc(busca)}".</td></tr>`;
+      const motivo = busca ? `Nenhum afiliado com "${esc(busca)}".` : visaoAfiliados === "inativos" ? "Nenhuma parceria inativa." : "Nenhuma parceria ativa.";
+      corpo.innerHTML = `<tr><td colspan="5" class="texto-vazio">${motivo}</td></tr>`;
       return;
     }
     const dominio = (url) => {
@@ -27372,17 +27742,44 @@ ${botao}
     corpo.innerHTML = visiveis
       .map(
         (a) => `
-      <tr data-id="${a.id}">
+      <tr data-id="${a.id}"${ativoAfi(a) ? "" : ' class="afi-inativo"'}>
         <td class="afi-marca">${esc(a.marca)}</td>
         <td>${a.cupom ? `<span class="afi-celula"><span class="afi-cupom">${esc(a.cupom)}</span><button type="button" class="afi-copiar" data-afi-copiar="${esc(a.cupom)}">Copiar</button></span>` : vazio}</td>
         <td>${a.link ? `<span class="afi-celula"><a class="afi-dominio" href="${esc(a.link)}" target="_blank" rel="noopener" title="${esc(a.link)}">${esc(dominio(a.link))} ↗</a><button type="button" class="afi-copiar" data-afi-copiar="${esc(a.link)}">Copiar link</button></span>` : vazio}</td>
         <td class="afi-obs">${a.observacoes ? esc(a.observacoes) : vazio}</td>
+        <td><label class="chave-liga" title="${ativoAfi(a) ? "Ativa: clique para desativar" : "Inativa: clique para ativar"}"><input type="checkbox" data-afi-ativo="${a.id}"${ativoAfi(a) ? " checked" : ""}><span class="trilho-chave"></span></label></td>
       </tr>`
       )
       .join("");
   }
   const campoBuscaAfiliados = document.getElementById("campoBuscaAfiliados");
   if (campoBuscaAfiliados) campoBuscaAfiliados.addEventListener("input", renderizarAfiliados);
+  document.querySelectorAll("#alternadorAfiliados [data-vis-afiliados]").forEach((botao) => {
+    botao.addEventListener("click", () => {
+      visaoAfiliados = botao.dataset.visAfiliados;
+      document.querySelectorAll("#alternadorAfiliados [data-vis-afiliados]").forEach((b) => b.classList.toggle("ativo", b === botao));
+      renderizarAfiliados();
+    });
+  });
+  // Chave de ativo na própria linha: grava na hora, sem abrir a janela
+  document.getElementById("corpoTabelaAfiliados").addEventListener("change", async (evento) => {
+    const chave = evento.target.closest("[data-afi-ativo]");
+    if (!chave) return;
+    const item = afiliadosCache.find((a) => a.id === chave.dataset.afiAtivo);
+    if (!item) return;
+    const ligar = chave.checked;
+    try {
+      const { error } = await Auth.sb.from("afiliados").update({ ativo: ligar, updated_at: new Date().toISOString() }).eq("id", item.id);
+      if (error) throw error;
+      item.ativo = ligar;
+      mostrarAviso(ligar ? item.marca + " ativa" : item.marca + " inativa");
+      setTimeout(renderizarAfiliados, 350);
+    } catch (erro) {
+      chave.checked = !ligar;
+      console.error(erro);
+      mostrarAviso("Não deu pra salvar agora. Tente de novo.");
+    }
+  });
 
   const overlayAfiliado = document.getElementById("overlayAfiliado");
   let afiliadoEmEdicao = null;
@@ -27410,7 +27807,7 @@ ${botao}
   const corpoTabelaAfiliados = document.getElementById("corpoTabelaAfiliados");
   if (corpoTabelaAfiliados) {
     corpoTabelaAfiliados.addEventListener("click", async (evento) => {
-      if (evento.target.closest("a")) return;
+      if (evento.target.closest("a") || evento.target.closest(".chave-liga")) return;
       const copiar = evento.target.closest("[data-afi-copiar]");
       if (copiar) {
         const texto = copiar.dataset.afiCopiar;
@@ -27470,6 +27867,294 @@ ${botao}
       alert("Não foi possível excluir.");
       console.error(erro);
     }
+  });
+
+  // ---------------------------------------------------------------
+  // LINK DA BIO: página pública leticiacalisto.com/links
+  // (links/index.html + js/link-bio-setup.sql). Tabelas bio_links e
+  // bio_perfil; a página só mostra os links ativos, na ordem daqui.
+  // ---------------------------------------------------------------
+  const LB_URL_PUBLICA = "https://www.leticiacalisto.com/links";
+  const LB_ICONES = {
+    portfolio: '<path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3"/><path d="M10 12l4 2.5-4 2.5z" fill="currentColor"/>',
+    whatsapp: '<path d="M21 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.5-4.8A8.5 8.5 0 1 1 21 11.6z"/>',
+    curso: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>',
+    instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.8"/>',
+    tiktok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.2 4.8 4.4"/>',
+    youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.3l5 2.7-5 2.7z" fill="currentColor"/>',
+    email: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+    cupom: '<path d="M3 10a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V6H3z"/><path d="M14 8v8" stroke-dasharray="2 2"/>',
+    loja: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
+  };
+  const lbSvg = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LB_ICONES[n] || LB_ICONES.link}</svg>`;
+  let lbLinks = [];
+  let lbPerfil = null;
+  let lbDisponivel = true;
+  let lbEmEdicao = null;
+
+  async function recarregarLinkBio() {
+    try {
+      const [rl, rp] = await Promise.all([
+        Auth.sb.from("bio_links").select("*").order("ordem", { ascending: true }).order("created_at", { ascending: true }),
+        Auth.sb.from("bio_perfil").select("*").eq("id", 1).maybeSingle(),
+      ]);
+      if (rl.error) throw rl.error;
+      if (rp.error) throw rp.error;
+      lbLinks = rl.data || [];
+      lbPerfil = rp.data || { id: 1, nome: "", frase: "", foto_url: "", visitas: 0 };
+      lbDisponivel = true;
+    } catch (erro) {
+      lbDisponivel = false;
+      console.error(erro);
+    }
+    renderizarLinkBio();
+  }
+
+  function lbAtualizarPrevia() {
+    const ifr = document.getElementById("lbIframe");
+    const aba = document.getElementById("painel-cc-linkbio");
+    if (!ifr || !aba || aba.hidden) return; // só carrega quando a aba está aberta
+    ifr.src = "links/?previa=1&t=" + Date.now();
+  }
+
+  function renderizarLinkBio() {
+    const lista = document.getElementById("lbLista");
+    if (!lista) return;
+    if (!lbDisponivel) {
+      lista.innerHTML = `<div class="lb-vazio">Ainda falta rodar js/link-bio-setup.sql no Supabase.</div>`;
+      return;
+    }
+    const nome = document.getElementById("lbNome");
+    if (nome && document.activeElement !== nome) nome.value = lbPerfil.nome || "";
+    const frase = document.getElementById("lbFrase");
+    if (frase && document.activeElement !== frase) frase.value = lbPerfil.frase || "";
+    const foto = document.getElementById("lbFoto");
+    if (foto && document.activeElement !== foto) foto.value = lbPerfil.foto_url || "";
+
+    const ativos = lbLinks.filter((l) => l.ativo);
+    const cliques = lbLinks.reduce((s, l) => s + (l.cliques || 0), 0);
+    const resumo = document.getElementById("lbResumo");
+    if (resumo) resumo.textContent = `${ativos.length} link${ativos.length === 1 ? "" : "s"} no ar · ${lbPerfil.visitas || 0} visita${lbPerfil.visitas === 1 ? "" : "s"} · ${cliques} clique${cliques === 1 ? "" : "s"}`;
+
+    const secoes = [...new Set(lbLinks.map((l) => (l.secao || "").trim()).filter(Boolean))];
+    const dl = document.getElementById("lbListaSecoes");
+    if (dl) dl.innerHTML = secoes.map((s) => `<option value="${esc(s)}">`).join("");
+
+    if (!lbLinks.length) {
+      lista.innerHTML = `<div class="lb-vazio">Nenhum link ainda. Clique em "+ Novo link".</div>`;
+      lbAtualizarPrevia();
+      return;
+    }
+    const rotEstilo = { destaque: "Destaque", botao: "", icone: "Redes do topo" };
+    const dominio = (u) => { try { const x = new URL(u); return x.protocol === "mailto:" ? u.slice(7) : x.hostname.replace(/^www\./, "") + (x.pathname.length > 1 ? x.pathname : ""); } catch (e) { return u; } };
+    let html = "", secaoAnterior = null;
+    lbLinks.forEach((l) => {
+      const secao = l.estilo === "icone" ? "Redes do topo" : (l.secao || "").trim();
+      if (secao !== secaoAnterior && (secao || secaoAnterior !== null)) html += `<div class="lb-secao-rot">${esc(secao || "Sem grupo")}</div>`;
+      secaoAnterior = secao;
+      html += `
+        <div class="lb-item${l.ativo ? "" : " inativo"}${l.estilo === "destaque" ? " destaque" : ""}" draggable="true" data-id="${l.id}">
+          <span class="lb-alca" title="Arraste para mudar a ordem"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/><circle cx="8" cy="14" r="1.5"/></svg></span>
+          <span class="lb-ic">${lbSvg(l.icone)}</span>
+          <span class="lb-txt"><div class="lb-tit">${esc(String(l.titulo).replace(/\*|==/g, ""))}</div><div class="lb-url">${esc(dominio(l.url))}</div></span>
+          ${rotEstilo[l.estilo] ? `<span class="lb-tag ${l.estilo}">${rotEstilo[l.estilo]}</span>` : ""}
+          <span class="lb-cliques">${l.cliques || 0} clique${l.cliques === 1 ? "" : "s"}</span>
+          <button type="button" class="lb-chave${l.ativo ? " ligada" : ""}" data-lb-chave="${l.id}" title="${l.ativo ? "Aparecendo (clique para esconder)" : "Escondido (clique para mostrar)"}" aria-label="Mostrar na página"></button>
+        </div>`;
+    });
+    lista.innerHTML = html;
+    lbAtualizarPrevia();
+  }
+
+  // Ordena pela posição na tela. "Redes do topo" e grupos não importam aqui:
+  // a página agrupa sozinha na ordem em que os links aparecem.
+  async function lbSalvarOrdem(ids) {
+    const mudancas = [];
+    ids.forEach((id, i) => {
+      const l = lbLinks.find((x) => x.id === id);
+      if (l && l.ordem !== (i + 1) * 10) { l.ordem = (i + 1) * 10; mudancas.push(l); }
+    });
+    lbLinks.sort((a, b) => a.ordem - b.ordem);
+    renderizarLinkBio();
+    try {
+      await Promise.all(mudancas.map((l) => Auth.sb.from("bio_links").update({ ordem: l.ordem }).eq("id", l.id).then((r) => { if (r.error) throw r.error; })));
+      lbAtualizarPrevia();
+    } catch (erro) {
+      alert("Não foi possível salvar a nova ordem.");
+      console.error(erro);
+      recarregarLinkBio();
+    }
+  }
+
+  const lbLista = document.getElementById("lbLista");
+  if (lbLista) {
+    let arrastado = null;
+    lbLista.addEventListener("dragstart", (e) => {
+      const item = e.target.closest(".lb-item");
+      if (!item) return;
+      arrastado = item;
+      item.classList.add("arrastando");
+      e.dataTransfer.effectAllowed = "move";
+      try { e.dataTransfer.setData("text/plain", item.dataset.id); } catch (x) {}
+    });
+    lbLista.addEventListener("dragover", (e) => {
+      if (!arrastado) return;
+      e.preventDefault();
+      const alvo = e.target.closest(".lb-item");
+      if (!alvo || alvo === arrastado) return;
+      const r = alvo.getBoundingClientRect();
+      const depois = e.clientY > r.top + r.height / 2;
+      alvo.parentNode.insertBefore(arrastado, depois ? alvo.nextSibling : alvo);
+    });
+    lbLista.addEventListener("dragend", () => {
+      if (!arrastado) return;
+      arrastado.classList.remove("arrastando");
+      arrastado = null;
+      lbSalvarOrdem([...lbLista.querySelectorAll(".lb-item")].map((el) => el.dataset.id));
+    });
+    lbLista.addEventListener("click", async (e) => {
+      const chave = e.target.closest("[data-lb-chave]");
+      if (chave) {
+        const l = lbLinks.find((x) => x.id === chave.dataset.lbChave);
+        if (!l) return;
+        l.ativo = !l.ativo;
+        renderizarLinkBio();
+        const r = await Auth.sb.from("bio_links").update({ ativo: l.ativo, updated_at: new Date().toISOString() }).eq("id", l.id);
+        if (r.error) { alert("Não foi possível salvar."); console.error(r.error); recarregarLinkBio(); }
+        else lbAtualizarPrevia();
+        return;
+      }
+      if (e.target.closest(".lb-alca")) return;
+      const item = e.target.closest(".lb-item");
+      if (!item) return;
+      const l = lbLinks.find((x) => x.id === item.dataset.id);
+      if (l) lbAbrir(l);
+    });
+  }
+
+  document.getElementById("lbSalvarPerfil").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const dados = {
+      id: 1,
+      nome: document.getElementById("lbNome").value.trim() || null,
+      frase: document.getElementById("lbFrase").value.trim() || null,
+      foto_url: document.getElementById("lbFoto").value.trim() || null,
+      updated_at: new Date().toISOString(),
+    };
+    btn.disabled = true;
+    const r = await Auth.sb.from("bio_perfil").upsert(dados);
+    btn.disabled = false;
+    if (r.error) { alert("Não foi possível salvar o topo."); console.error(r.error); return; }
+    Object.assign(lbPerfil, dados);
+    btn.textContent = "Salvo ✓";
+    setTimeout(() => (btn.textContent = "Salvar topo"), 1500);
+    lbAtualizarPrevia();
+  });
+
+  document.getElementById("lbCopiar").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    try { await navigator.clipboard.writeText(LB_URL_PUBLICA); btn.textContent = "Copiado ✓"; }
+    catch (x) { window.prompt("Copie:", LB_URL_PUBLICA); }
+    setTimeout(() => (btn.textContent = "Copiar link"), 1600);
+  });
+
+  // Recarrega a prévia quando a aba é aberta
+  document.querySelectorAll('.item-nav[data-tab="cc-linkbio"]').forEach((b) =>
+    b.addEventListener("click", () => setTimeout(lbAtualizarPrevia, 0))
+  );
+
+  const overlayLinkBio = document.getElementById("overlayLinkBio");
+  function lbDicaUrl() {
+    const ic = document.getElementById("lbCampoIcone").value;
+    const dica = { whatsapp: "Pode colar só o número com DDD; o painel monta o link do WhatsApp (com o 55 na frente).", email: "Pode colar só o e-mail.", curso: "Use o seu link de afiliada do curso." }[ic] || "";
+    document.getElementById("lbDicaUrl").textContent = dica;
+  }
+  document.getElementById("lbCampoIcone").addEventListener("change", lbDicaUrl);
+  // Sugere o ícone pelo link colado
+  document.getElementById("lbCampoUrl").addEventListener("change", (e) => {
+    const sel = document.getElementById("lbCampoIcone");
+    if (sel.value !== "link") return;
+    const u = e.target.value.toLowerCase();
+    const achado = [["wa.me", "whatsapp"], ["whatsapp", "whatsapp"], ["instagram.com", "instagram"], ["tiktok.com", "tiktok"], ["youtu", "youtube"], ["hotmart", "curso"], ["kiwify", "curso"], ["eduzz", "curso"], ["@", "email"]].find(([k]) => u.includes(k));
+    if (achado) { sel.value = achado[1]; lbDicaUrl(); }
+  });
+
+  function lbAbrir(l) {
+    lbEmEdicao = l || null;
+    document.getElementById("lbModalTitulo").textContent = l ? "Editar link" : "Novo link";
+    document.getElementById("lbCampoTitulo").value = l ? l.titulo || "" : "";
+    document.getElementById("lbCampoSub").value = l ? l.subtitulo || "" : "";
+    document.getElementById("lbCampoUrl").value = l ? l.url || "" : "";
+    document.getElementById("lbCampoIcone").value = l ? l.icone || "link" : "link";
+    document.getElementById("lbCampoEstilo").value = l ? l.estilo || "botao" : "botao";
+    document.getElementById("lbCampoSecao").value = l ? l.secao || "" : "";
+    document.getElementById("lbCampoAtivo").checked = l ? !!l.ativo : true;
+    document.getElementById("lbExcluir").hidden = !l;
+    document.getElementById("lbSalvar").textContent = l ? "Salvar" : "Adicionar";
+    lbDicaUrl();
+    overlayLinkBio.hidden = false;
+    setTimeout(() => document.getElementById("lbCampoTitulo").focus(), 30);
+  }
+  function lbFechar() {
+    overlayLinkBio.hidden = true;
+    lbEmEdicao = null;
+  }
+  // Arruma o que foi colado: número vira wa.me, e-mail vira mailto, falta de https é completada
+  function lbNormalizarUrl(bruto, icone) {
+    let u = bruto.trim();
+    if (!u) return "";
+    const digitos = u.replace(/\D/g, "");
+    if (icone === "whatsapp" && /^[\d\s()+-]+$/.test(u) && digitos.length >= 10) {
+      return "https://wa.me/" + (digitos.length <= 11 ? "55" + digitos : digitos) + "?text=" + encodeURIComponent("Oi, Letícia! Vim pelo link da bio.");
+    }
+    if (/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(u)) return "mailto:" + u;
+    if (!/^(https?:|mailto:|tel:)/i.test(u)) u = "https://" + u.replace(/^\/+/, "");
+    return u;
+  }
+  document.getElementById("lbNovo").addEventListener("click", () => lbAbrir(null));
+  document.getElementById("lbCancelar").addEventListener("click", lbFechar);
+  overlayLinkBio.addEventListener("click", (e) => { if (e.target === overlayLinkBio) lbFechar(); });
+  document.getElementById("lbSalvar").addEventListener("click", async () => {
+    const titulo = document.getElementById("lbCampoTitulo").value.trim();
+    const icone = document.getElementById("lbCampoIcone").value;
+    const url = lbNormalizarUrl(document.getElementById("lbCampoUrl").value, icone);
+    if (!titulo) { alert("Dá um título pro botão."); return; }
+    if (!url) { alert("Falta o link."); return; }
+    const dados = {
+      titulo,
+      subtitulo: document.getElementById("lbCampoSub").value.trim() || null,
+      url,
+      icone,
+      estilo: document.getElementById("lbCampoEstilo").value,
+      secao: document.getElementById("lbCampoSecao").value.trim() || null,
+      ativo: document.getElementById("lbCampoAtivo").checked,
+      updated_at: new Date().toISOString(),
+    };
+    let r;
+    if (lbEmEdicao) {
+      r = await Auth.sb.from("bio_links").update(dados).eq("id", lbEmEdicao.id);
+    } else {
+      // novo link entra no fim do grupo escolhido (ou no fim da lista)
+      const doGrupo = lbLinks.filter((l) => (l.secao || "") === (dados.secao || "") && l.estilo !== "icone");
+      const botoes = lbLinks.filter((l) => l.estilo !== "icone");
+      const base = dados.estilo === "icone"
+        ? Math.max(0, ...lbLinks.map((l) => l.ordem)) + 10
+        : doGrupo.length ? Math.max(...doGrupo.map((l) => l.ordem)) + 1 : Math.max(0, ...botoes.map((l) => l.ordem)) + 10;
+      dados.ordem = base;
+      r = await Auth.sb.from("bio_links").insert(dados);
+    }
+    if (r.error) { alert("Não foi possível salvar. Confira se js/link-bio-setup.sql já rodou no Supabase."); console.error(r.error); return; }
+    lbFechar();
+    await recarregarLinkBio();
+  });
+  document.getElementById("lbExcluir").addEventListener("click", async () => {
+    if (!lbEmEdicao) return;
+    if (!confirm(`Excluir "${lbEmEdicao.titulo}" do link da bio?\n\nSe quiser só esconder por um tempo, use a chavinha na lista.`)) return;
+    const r = await Auth.sb.from("bio_links").delete().eq("id", lbEmEdicao.id);
+    if (r.error) { alert("Não foi possível excluir."); console.error(r.error); return; }
+    lbFechar();
+    await recarregarLinkBio();
   });
 
   // ---------------------------------------------------------------
@@ -28380,6 +29065,7 @@ ${videos}`;
   recarregarModelos();
   recarregarVideosPortfolio();
   recarregarAfiliados();
+  recarregarLinkBio();
 
   // Ponte para os scripts de Insights e Brainstorm (ficam fora deste bloco):
   // criar o vídeo de uma ideia na Produção (aparece também no Calendário, por ser

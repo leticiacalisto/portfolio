@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrega do vídeo | Letícia Calisto</title>
+<meta name="description" content="Entrega de vídeo UGC da Letícia Calisto para aprovação da marca.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="icon" href="../imagens/icone.svg" type="image/svg+xml">
+<link rel="icon" href="../imagens/icone-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../imagens/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   Mesmo visual da página do roteiro: branca, limpa, com a cor e o
+   logo da marca (vêm do moodboard do roteiro do mesmo vídeo).
+   ========================================================= */
+:root{
+  --fundo:#ffffff;
+  --cinza:#f5f5f7;
+  --tinta:#1d1d1f;
+  --tinta-suave:#6e6e73;
+  --linha:#e5e5ea;
+  --verde:#1e7a3e;
+  --verde-claro:#e6f4ea;
+  --marca:#991a0e;
+  --marca-escura:#1d1d1f;
+  --marca-clara:#f6e4e2;
+  --marca-texto:#991a0e;
+  --sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;background:var(--fundo);color:var(--tinta);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip;}
+button,input,select,textarea{font:inherit;color:inherit;}
+:focus-visible{outline:3px solid var(--marca);outline-offset:3px;border-radius:6px;}
+[hidden]{display:none !important;}
+
+.pagina{max-width:980px;margin:0 auto;padding:0 20px 88px;}
+
+.topo{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;border-bottom:1px solid var(--linha);}
+.topo .assina{font-size:.8rem;color:var(--tinta-suave);text-align:right;line-height:1.35;}
+.topo .assina b{display:block;color:var(--tinta);font-weight:600;}
+.marca-logo{display:inline-flex;align-items:center;height:44px;}
+.marca-logo img{display:block;height:100%;width:auto;max-width:180px;object-fit:contain;}
+.marca-logo.escuro{height:52px;padding:8px 14px;border-radius:12px;background:var(--marca-escura);}
+.marca-nome{font-size:1.05rem;font-weight:700;letter-spacing:-.01em;}
+
+.cabeca{padding:40px 0 26px;}
+.eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--marca-texto);}
+.cabeca h1{font-size:clamp(2rem,5.6vw,3rem);font-weight:700;line-height:1.05;letter-spacing:-.03em;margin:10px 0 8px;}
+.cabeca .sub{margin:0;font-size:1.05rem;color:var(--tinta-suave);}
+
+.aviso{margin:0 0 22px;padding:16px 20px;border-radius:18px;background:var(--cinza);font-size:.95rem;}
+.aviso b{display:block;font-size:1rem;font-weight:600;margin-bottom:2px;}
+.aviso.aprovado{background:var(--verde-claro);}
+.aviso.aprovado b{color:var(--verde);}
+.aviso.revisao b{color:var(--marca-texto);}
+
+.grade{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:40px;align-items:start;}
+@media (max-width:820px){.grade{grid-template-columns:1fr;gap:28px;}}
+
+/* Prévia do vídeo (Drive), em pé como um Reels */
+.video{position:sticky;top:18px;}
+.moldura{position:relative;width:100%;aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:#111;box-shadow:0 30px 60px -34px rgba(0,0,0,.55);}
+.moldura iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+.sem-previa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;color:#fff;background:linear-gradient(160deg,var(--marca-escura),#000);}
+.sem-previa p{margin:0;font-size:.95rem;opacity:.8;}
+.abrir-drive{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:.88rem;font-weight:600;color:var(--tinta);text-decoration:none;border-bottom:1px solid var(--linha);}
+.sem-previa .abrir-drive{color:#fff;border-color:rgba(255,255,255,.4);margin:0;}
+@media (max-width:820px){.video{position:static;max-width:360px;margin:0 auto;}}
+
+.secao{margin:0 0 30px;}
+.secao h2{margin:0 0 4px;font-size:1.25rem;font-weight:700;letter-spacing:-.02em;}
+.secao .dica{margin:0 0 12px;font-size:.9rem;color:var(--tinta-suave);}
+
+.legenda{position:relative;padding:18px 20px;border-radius:18px;background:var(--cinza);white-space:pre-wrap;font-size:.95rem;line-height:1.6;}
+.btn-sec{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;font-size:.85rem;font-weight:600;cursor:pointer;}
+.btn-sec:hover{border-color:var(--tinta-suave);}
+.btn-sec.ok{border-color:var(--verde);color:var(--verde);}
+
+/* Calendário de disponibilidade */
+.calendario{border:1px solid var(--linha);border-radius:20px;padding:16px 16px 12px;}
+.cal-topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.cal-topo b{font-size:1rem;font-weight:700;}
+.cal-nav{display:flex;gap:6px;}
+.cal-nav button{width:34px;height:34px;border-radius:50%;border:1px solid var(--linha);background:#fff;cursor:pointer;font-size:1rem;line-height:1;}
+.cal-nav button:disabled{opacity:.3;cursor:default;}
+.cal-grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+.cal-sem{font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-suave);text-align:center;padding:4px 0;}
+.cal-dia{height:46px;border-radius:12px;border:0;background:none;font-size:.9rem;font-weight:500;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;}
+.cal-dia.livre{background:var(--verde-claro);color:var(--verde);font-weight:600;}
+.cal-dia.livre:hover{outline:2px solid var(--verde);}
+.cal-dia.escolhido{background:var(--marca);color:#fff;}
+.cal-dia.indisp{color:#c7c7cc;cursor:default;}
+.cal-dia.ocupado{color:#c7c7cc;cursor:default;text-decoration:line-through;}
+.cal-dia small{font-size:.56rem;font-weight:600;letter-spacing:.02em;}
+.cal-legenda{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:.78rem;color:var(--tinta-suave);}
+.cal-legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
+.escolha-data{margin:12px 0 0;font-size:.95rem;font-weight:600;}
+
+textarea.comentario{width:100%;min-height:110px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--linha);background:#fff;resize:vertical;font-size:.95rem;line-height:1.5;}
+textarea.comentario:focus{outline:none;border-color:var(--tinta-suave);}
+
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+.btn{padding:14px 26px;border-radius:999px;border:0;font-size:1rem;font-weight:600;cursor:pointer;}
+.btn-aprovar{background:var(--tinta);color:#fff;}
+.btn-aprovar:hover{background:#000;}
+.btn-revisao{background:#fff;color:var(--tinta);border:1.5px solid var(--linha);}
+.btn-revisao:hover{border-color:var(--tinta-suave);}
+.btn:disabled{opacity:.5;cursor:default;}
+.erro{margin:10px 0 0;color:#b3261e;font-size:.9rem;}
+
+.estado{padding:90px 0;text-align:center;color:var(--tinta-suave);}
+.estado b{display:block;color:var(--tinta);font-size:1.3rem;margin-bottom:6px;}
+.rodape{margin-top:50px;padding-top:20px;border-top:1px solid var(--linha);font-size:.8rem;color:var(--tinta-suave);text-align:center;}
+</style>
+</head>
+<body>
+<main class="pagina">
+  <header class="topo" id="topo"><span class="marca-nome">Entrega do vídeo</span></header>
+  <div id="conteudo"><div class="estado"><b>Carregando…</b></div></div>
+  <p class="rodape">Entrega feita por Letícia Calisto · UGC Creator</p>
+</main>
+
+<script>
+  // =====================================================================
+  // ENTREGA DO VÍDEO. Sem biblioteca, igual ao /roteiro: o link
+  // /entrega/?e=TOKEN (gerado no card do painel) abre pela função
+  // entrega_abrir e responde pela entrega_responder (js/entregas-setup.sql).
+  // =====================================================================
+  var SUPABASE_URL = "https://yqshjfzcoyiqikjnukyb.supabase.co";
+  var SUPABASE_ANON_KEY =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlxc2hqZnpjb3lpcWlram51a3liIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5NzIzNDgsImV4cCI6MjEwNDU0ODM0OH0.QBseFaGdtG_6g2c_7EUeGnbhb9_JIa0hBsA2AzGnkp4";
+  var CABECALHOS = { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY };
+  var CRIADORA = "Letícia Calisto";
+
+  var token = "";
+  try { token = (new URLSearchParams(location.search).get("e") || "").trim(); } catch (erro) {}
+
+  var dados = null;
+  var dataEscolhida = "";
+  var mesVisto = null; // { ano, mes }
+  var conteudoEl = document.getElementById("conteudo");
+
+  function rpc(nome, corpo) {
+    return fetch(SUPABASE_URL + "/rest/v1/rpc/" + nome, {
+      method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json" }, CABECALHOS),
+      body: JSON.stringify(corpo),
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+  function esc(valor) {
+    return String(valor == null ? "" : valor).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  // ---------- cor e logo da marca (do moodboard do roteiro) ----------
+  function corValida(c) { return typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c); }
+  function rgb(c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); }
+  function hex(v) { return "#" + v.map(function (x) { return Math.round(x).toString(16).padStart(2, "0"); }).join(""); }
+  function misturar(a, b, p) { var x = rgb(a), y = rgb(b); return hex(x.map(function (v, i) { return v + (y[i] - v) * p; })); }
+  function luz(c) {
+    var v = rgb(c).map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
+  function aplicarTema(t) {
+    t = t || {};
+    var principal = corValida(t.principal) ? t.principal : "#991a0e";
+    var raiz = document.documentElement.style;
+    raiz.setProperty("--marca", principal);
+    raiz.setProperty("--marca-escura", corValida(t.escura) ? t.escura : misturar(principal, "#000000", 0.55));
+    raiz.setProperty("--marca-clara", corValida(t.clara) ? t.clara : misturar(principal, "#ffffff", 0.86));
+    raiz.setProperty("--marca-texto", luz(principal) < 0.18 ? principal : misturar(principal, "#000000", 0.35));
+  }
+  function desenharTopo() {
+    var logo = dados.logo;
+    var temLogo = logo && /^(data:image\/(jpeg|png|webp|svg\+xml);base64,|https:\/\/)/.test(logo.src || "");
+    document.getElementById("topo").innerHTML =
+      (temLogo
+        ? '<span class="marca-logo' + (logo.fundo === "escuro" ? " escuro" : "") + '"><img src="' + esc(logo.src) + '" alt="' + esc(dados.marca) + '"></span>'
+        : '<span class="marca-nome">' + esc(dados.marca || "Entrega do vídeo") + "</span>") +
+      '<span class="assina"><b>Entrega UGC' + (dados.versao > 1 ? " · versão " + dados.versao : "") + "</b>por " + esc(CRIADORA) + "</span>";
+  }
+
+  // ---------- prévia do Drive ----------
+  function idDoDrive(link) {
+    var m = String(link || "").match(/\/file\/d\/([\w-]{10,})/) || String(link || "").match(/[?&]id=([\w-]{10,})/);
+    return m ? m[1] : "";
+  }
+  function htmlVideo() {
+    var id = idDoDrive(dados.drive_link);
+    var abrir = '<a class="abrir-drive" href="' + esc(dados.drive_link) + '" target="_blank" rel="noopener">Abrir no Google Drive ↗</a>';
+    if (!id) {
+      return '<div class="moldura"><div class="sem-previa"><p>O vídeo está numa pasta do Drive.</p>' + abrir + "</div></div>";
+    }
+    return '<div class="moldura"><iframe src="https://drive.google.com/file/d/' + esc(id) + '/preview" allow="autoplay; fullscreen" allowfullscreen title="Prévia do vídeo"></iframe></div>' +
+      '<div style="text-align:center">' + abrir + "</div>";
+  }
+
+  // ---------- calendário ----------
+  var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function hojeLocal() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function dataBr(s) { var p = String(s).split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+  function dataExtenso(s) {
+    var d = new Date(s + "T12:00:00");
+    var t = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  function regras() {
+    var disp = dados.disponibilidade || {};
+    var ante = Number(disp.antecedencia);
+    return {
+      antecedencia: isFinite(ante) && ante >= 0 ? ante : 2,
+      dias: Array.isArray(disp.dias_semana) && disp.dias_semana.length ? disp.dias_semana.map(Number) : [0, 1, 2, 3, 4, 5, 6],
+      ocupados: (dados.ocupados || []).map(String),
+    };
+  }
+  function situacaoDia(d) {
+    var r = regras();
+    var hoje = hojeLocal();
+    var min = new Date(hoje); min.setDate(min.getDate() + r.antecedencia);
+    var max = new Date(hoje); max.setDate(max.getDate() + 90);
+    if (d < min || d > max) return "indisp";
+    if (r.dias.indexOf(d.getDay()) === -1) return "indisp";
+    if (r.ocupados.indexOf(iso(d)) !== -1) return "ocupado";
+    return "livre";
+  }
+  function htmlCalendario() {
+    if (!mesVisto) {
+      var r = regras();
+      var primeiro = hojeLocal(); primeiro.setDate(primeiro.getDate() + r.antecedencia);
+      mesVisto = { ano: primeiro.getFullYear(), mes: primeiro.getMonth() };
+    }
+    var ini = new Date(mesVisto.ano, mesVisto.mes, 1);
+    var fimMes = new Date(mesVisto.ano, mesVisto.mes + 1, 0).getDate();
+    var hoje = hojeLocal();
+    var podeVoltar = new Date(mesVisto.ano, mesVisto.mes, 1) > new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+    var limite = new Date(hoje); limite.setDate(limite.getDate() + 90);
+    var podeAvancar = new Date(mesVisto.ano, mesVisto.mes + 1, 1) <= limite;
+    var cel = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"].map(function (s) { return '<span class="cal-sem">' + s + "</span>"; }).join("");
+    for (var i = 0; i < ini.getDay(); i++) cel += "<span></span>";
+    for (var dia = 1; dia <= fimMes; dia++) {
+      var d = new Date(mesVisto.ano, mesVisto.mes, dia);
+      var s = situacaoDia(d);
+      var chave = iso(d);
+      var classe = "cal-dia " + s + (chave === dataEscolhida ? " escolhido" : "");
+      cel += s === "livre"
+        ? '<button type="button" class="' + classe + '" data-dia="' + chave + '" aria-label="' + esc(dataExtenso(chave)) + ', livre">' + dia + "</button>"
+        : '<span class="' + classe + '" title="' + (s === "ocupado" ? "Já tem postagem marcada" : "Indisponível") + '">' + dia + (s === "ocupado" ? "<small>ocupado</small>" : "") + "</span>";
+    }
+    return '<div class="calendario">' +
+      '<div class="cal-topo"><b>' + MESES[mesVisto.mes].charAt(0).toUpperCase() + MESES[mesVisto.mes].slice(1) + " de " + mesVisto.ano + "</b>" +
+      '<div class="cal-nav"><button type="button" data-mes="-1" aria-label="Mês anterior"' + (podeVoltar ? "" : " disabled") + '>‹</button><button type="button" data-mes="1" aria-label="Próximo mês"' + (podeAvancar ? "" : " disabled") + ">›</button></div></div>" +
+      '<div class="cal-grade">' + cel + "</div>" +
+      '<div class="cal-legenda"><span><i style="background:var(--verde-claro);outline:1px solid var(--verde)"></i>Livre</span><span><i style="background:var(--marca)"></i>Escolhido</span><span><i style="background:#eee"></i>Indisponível</span></div>' +
+      "</div>" +
+      '<p class="escolha-data" id="escolhaData">' + (dataEscolhida ? "Postagem em " + esc(dataExtenso(dataEscolhida)) : "Escolha um dia livre no calendário.") + "</p>";
+  }
+
+  // ---------- página ----------
+  function desenhar() {
+    aplicarTema(dados.tema);
+    desenharTopo();
+    var aguardando = dados.status === "aguardando";
+    var perfil = dados.legenda_perfil === "criadora" ? "no perfil da " + CRIADORA.split(" ")[0] + " (publipost)" : "no perfil da marca";
+    var aviso = "";
+    if (dados.status === "aprovado") {
+      aviso = '<div class="aviso aprovado"><b>Vídeo aprovado ✓</b>' +
+        (dados.data_postagem ? "Postagem marcada para " + esc(dataExtenso(dados.data_postagem)) + ". " : "") +
+        "Obrigada! O arquivo final fica no mesmo link do Drive.</div>";
+    } else if (dados.status === "revisao") {
+      aviso = '<div class="aviso revisao"><b>Revisão pedida</b>Recebi seu pedido' + (dados.comentario ? ": “" + esc(dados.comentario) + "”" : "") + ". A nova versão chega neste mesmo link.</div>";
+    }
+    var html =
+      '<section class="cabeca"><span class="eyebrow">Entrega do vídeo' + (dados.versao > 1 ? " · versão " + dados.versao : "") + "</span>" +
+      "<h1>" + esc(dados.titulo || "Vídeo") + "</h1>" +
+      '<p class="sub">' + esc([dados.marca, dados.campanha].filter(Boolean).join(" · ")) + "</p></section>" +
+      aviso +
+      '<div class="grade"><div class="video">' + htmlVideo() + "</div><div>";
+
+    if (dados.legenda) {
+      html += '<section class="secao"><h2>Legenda</h2><p class="dica">Para postar ' + esc(perfil) + ".</p>" +
+        '<div class="legenda" id="textoLegenda">' + esc(dados.legenda) + "</div>" +
+        '<button type="button" class="btn-sec" id="btnCopiarLegenda">Copiar legenda</button></section>';
+    }
+
+    if (aguardando) {
+      if (dados.pede_data) {
+        html += '<section class="secao"><h2>Data da postagem</h2><p class="dica">Os dias em verde estão livres na agenda da ' + esc(CRIADORA.split(" ")[0]) + ".</p>" +
+          '<div id="areaCalendario">' + htmlCalendario() + "</div></section>";
+      }
+      html += '<section class="secao"><h2>O que achou?</h2><p class="dica">Se quiser algum ajuste, escreva aqui o que mudar (minuto e o que mudar ajudam muito).</p>' +
+        '<textarea class="comentario" id="campoComentario" placeholder="Comentário ou pedido de revisão"></textarea>' +
+        '<div class="acoes"><button type="button" class="btn btn-aprovar" id="btnAprovar">Aprovar vídeo</button>' +
+        '<button type="button" class="btn btn-revisao" id="btnRevisao">Pedir revisão</button></div>' +
+        '<p class="erro" id="erroResposta" hidden></p></section>';
+    }
+    html += "</div></div>";
+    conteudoEl.innerHTML = html;
+    ligarEventos();
+  }
+
+  function mostrarErro(texto) {
+    var el = document.getElementById("erroResposta");
+    el.textContent = texto;
+    el.hidden = !texto;
+  }
+
+  function ligarEventos() {
+    var copiar = document.getElementById("btnCopiarLegenda");
+    if (copiar) copiar.addEventListener("click", function () {
+      var texto = dados.legenda || "";
+      (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(function () {
+        copiar.textContent = "Copiado ✓";
+        copiar.classList.add("ok");
+        setTimeout(function () { copiar.textContent = "Copiar legenda"; copiar.classList.remove("ok"); }, 1800);
+      }).catch(function () { window.prompt("Copie a legenda:", texto); });
+    });
+
+    var area = document.getElementById("areaCalendario");
+    if (area) area.addEventListener("click", function (ev) {
+      var dia = ev.target.closest("[data-dia]");
+      var nav = ev.target.closest("[data-mes]");
+      if (dia) dataEscolhida = dia.dataset.dia;
+      else if (nav && !nav.disabled) {
+        var d = new Date(mesVisto.ano, mesVisto.mes + Number(nav.dataset.mes), 1);
+        mesVisto = { ano: d.getFullYear(), mes: d.getMonth() };
+      } else return;
+      area.innerHTML = htmlCalendario();
+      mostrarErro("");
+    });
+
+    var aprovar = document.getElementById("btnAprovar");
+    var revisao = document.getElementById("btnRevisao");
+    if (aprovar) aprovar.addEventListener("click", function () { responder("aprovar"); });
+    if (revisao) revisao.addEventListener("click", function () { responder("revisao"); });
+  }
+
+  function responder(acao) {
+    var comentario = (document.getElementById("campoComentario").value || "").trim();
+    if (acao === "revisao" && !comentario) {
+      mostrarErro("Escreva o que você quer que mude antes de pedir a revisão.");
+      document.getElementById("campoComentario").focus();
+      return;
+    }
+    if (acao === "aprovar" && dados.pede_data && !dataEscolhida) {
+      mostrarErro("Escolha o dia da postagem no calendário antes de aprovar.");
+      return;
+    }
+    var botoes = [document.getElementById("btnAprovar"), document.getElementById("btnRevisao")];
+    botoes.forEach(function (b) { b.disabled = true; });
+    mostrarErro("");
+    rpc("entrega_responder", { p_token: token, p_acao: acao, p_comentario: comentario || null, p_data: acao === "aprovar" && dados.pede_data ? dataEscolhida : null })
+      .then(function (resultado) {
+        if (resultado === "ok") return carregar();
+        botoes.forEach(function (b) { b.disabled = false; });
+        if (resultado === "ocupado") {
+          dataEscolhida = "";
+          return carregar().then(function () { mostrarErro("Esse dia acabou de ser ocupado. Escolha outro dia livre."); });
+        }
+        if (resultado === "respondida") return carregar();
+        mostrarErro("Não deu para enviar agora. Tente de novo em instantes.");
+      })
+      .catch(function () {
+        botoes.forEach(function (b) { b.disabled = false; });
+        mostrarErro("Não deu para enviar agora. Confira a internet e tente de novo.");
+      });
+  }
+
+  function carregar() {
+    if (token.length < 20) {
+      conteudoEl.innerHTML = '<div class="estado"><b>Link incompleto</b>Confira se o link foi copiado inteiro.</div>';
+      return Promise.resolve();
+    }
+    return rpc("entrega_abrir", { p_token: token })
+      .then(function (r) {
+        if (!r) {
+          conteudoEl.innerHTML = '<div class="estado"><b>Entrega não encontrada</b>Esse link não existe mais ou foi digitado errado.</div>';
+          return;
+        }
+        dados = r;
+        document.title = (r.titulo || "Entrega do vídeo") + " | " + CRIADORA;
+        desenhar();
+      })
+      .catch(function () {
+        conteudoEl.innerHTML = '<div class="estado"><b>Não carregou</b>Confira a internet e atualize a página.</div>';
+      });
+  }
+  carregar();
+</script>
+</body>
+</html>
