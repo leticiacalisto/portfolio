@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crie o seu GLUP · LECALISTO</title>
+<meta name="description" content="Prompt gratuito para criar no Claude o seu app de treino, dieta, corpo e cabelo: GLUP by LECALISTO.">
+<link rel="icon" href="../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
+<style>
+/* VOICE: caloroso e direto, como uma amiga que treina e te passa o caminho
+   IDEA: um cartão de treino entregue na academia: frente com o convite, verso com a receita (o prompt)
+   PICTURE: um celular com a conversa de perguntas do GLUP, abas como fichas
+   COLOUR and TYPE: ameixa chapado dominante, pêssego de apoio, verde de acento; Outfit + Figtree
+   LAYOUT: faixa ameixa com título e celular, passos, cartão do prompt com Copiar, o que ele pergunta, rodapé */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbf7f4,#16111a);--ink:light-dark(#24162b,#f3ecf5);--muted:light-dark(#6c5f73,#b3a6ba);
+  --plum:#5d2361;--plum2:light-dark(#5d2361,#d9a3dc);--peach:#f4a582;--peach-soft:light-dark(#fde6da,#3a2620);
+  --card:light-dark(#ffffff,#221a28);--line:light-dark(#eadfe6,#3a2e40);--ok:light-dark(#2f7d5b,#7fd0a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Figtree",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Outfit",system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1140px;margin:0 auto}
+.hero{background:var(--plum);color:#fbeef9}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center}
+.brand{font:600 15px "Figtree";color:var(--peach);margin-bottom:14px}
+.hero h1{font-size:clamp(40px,7vw,64px);font-weight:800;color:#fff}
+.hero h1 span{color:var(--peach)}
+.lead{font-size:18px;max-width:34em;margin:18px 0 26px;color:#f1dcef}
+.cta{display:inline-flex;align-items:center;gap:10px;background:var(--peach);color:#3a1d10;font:700 17px "Figtree";border:0;border-radius:14px;padding:15px 22px;min-height:48px;cursor:pointer;text-decoration:none}
+.cta:focus-visible,.copy:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.phone{justify-self:center;width:min(320px,100%);background:#1b1020;border-radius:34px;padding:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(255,255,255,.12)}
+.screen{background:#fbf7f4;border-radius:24px;padding:16px 14px 18px;display:flex;flex-direction:column;gap:10px;color:#24162b}
+.sh{display:flex;justify-content:space-between;align-items:baseline}
+.sh b{font:800 22px "Outfit";color:var(--plum)} .sh b i{font-style:normal;color:#e0876a}
+.sh small{font-size:11px;color:#8a7b90}
+.bub{background:#fff;border:1px solid #eadfe6;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.me{align-self:flex-end;background:var(--plum);color:#fff;border:0;border-radius:16px 16px 4px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 12.5px "Figtree";padding:6px 11px;border-radius:99px;border:1.5px solid #d8c6dc;background:#fff;color:#5d2361}
+.chip.on{background:var(--plum);border-color:var(--plum);color:#fff}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.step b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--peach-soft);color:var(--plum2);font:800 18px "Outfit";margin-bottom:12px}
+.step h3{font-size:20px;margin-bottom:6px}
+.step p{margin:0;color:var(--muted)}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}
+.sub{color:var(--muted);margin:0 0 22px;max-width:44em}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.pbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--peach-soft)}
+.pbar span{font-weight:600}
+.copy{background:var(--plum);color:#fff;border:0;border-radius:12px;padding:12px 20px;min-height:44px;font:700 16px "Figtree";cursor:pointer}
+.copy.ok{background:var(--ok)}
+pre{margin:0;padding:20px 18px;max-height:460px;overflow:auto;white-space:pre-wrap;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.msg{font-size:14px;color:var(--ok);min-height:1.4em;margin:10px 2px 0}
+.asks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.ask h3{font-size:20px;margin-bottom:8px;color:var(--plum2)}
+.ask ul{margin:0;padding-left:18px;color:var(--muted)}
+.ask li{margin:4px 0}
+.notes{background:var(--peach-soft)}
+.notes ul{margin:0;padding-left:18px;max-width:52em}
+.notes li{margin:8px 0}
+.gate{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,32px);max-width:560px}
+.gate h3{font-size:24px;margin-bottom:6px}
+.gate p{margin:0 0 18px;color:var(--muted)}
+.campo{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.campo label{font-weight:600;font-size:14px}
+.campo input{font:16px "Figtree",system-ui,sans-serif;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.campo input:focus{outline:none;border-color:var(--plum2)}
+.aceite{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);margin:4px 0 18px;cursor:pointer}
+.aceite input{width:20px;height:20px;margin-top:2px;accent-color:var(--plum);flex:none}
+.gate .copy{width:100%;min-height:52px;font-size:17px}
+.gate .copy:disabled{opacity:.6}
+.erro{color:#c0392b;font-size:14px;min-height:1.3em;margin:10px 0 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+[hidden]{display:none!important}
+footer{padding:28px max(5vw,16px);text-align:center;color:var(--muted);font-size:14px}
+footer b{color:var(--plum2)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.asks{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.bub{animation:in .5s ease both}.bub:nth-child(3){animation-delay:.25s}.bub:nth-child(5){animation-delay:.5s}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <div class="brand">GLUP by LECALISTO</div>
+      <h1>Seu app de <span>glow up</span>, montado pelo Claude com os seus dados</h1>
+      <p class="lead">Treino, corpo, dieta e cabelo num só lugar. Copie o prompt, cole no seu Claude e responda às perguntas. Ele monta o seu GLUP sob medida, com o seu treino, a sua dieta e o seu cronograma capilar.</p>
+      <a class="cta" href="#prompt">Quero o prompt grátis ↓</a>
+    </div>
+    <div class="phone" aria-hidden="true">
+      <div class="screen">
+        <div class="sh"><b>GL<i>U</i>P</b><small>by LECALISTO</small></div>
+        <div class="bub">Quais abas você quer no seu GLUP?</div>
+        <div class="chips"><span class="chip on">Treino</span><span class="chip on">Corpo</span><span class="chip on">Dieta</span><span class="chip">Cabelo</span></div>
+        <div class="bub">Você já tem um treino ou quer que eu crie um para você?</div>
+        <div class="bub me">Quero que você crie. Treino 4x por semana, 50 min.</div>
+        <div class="bub">Perfeito. Agora sobre a dieta: você já tem uma definida?</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Como funciona</h2>
+    <p class="sub">Leva uns 15 minutos de conversa. Você precisa de uma conta no Claude que crie artefatos.</p>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>Copie o prompt</h3><p>Toque em Copiar prompt aqui embaixo.</p></div>
+      <div class="step"><b>2</b><h3>Cole numa conversa nova</h3><p>Abra o Claude, comece um chat novo, cole e envie.</p></div>
+      <div class="step"><b>3</b><h3>Responda e receba</h3><p>O Claude faz as perguntas em etapas, confirma um resumo e cria o seu GLUP.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="prompt" style="padding-top:0">
+  <div class="wrap">
+    <h2>O prompt</h2>
+    <p class="sub">Não tem dado de ninguém aqui dentro: tudo o que vai no app sai das suas respostas.</p>
+    <form class="gate" id="gate" novalidate>
+      <h3>Libere o prompt</h3>
+      <p>Deixe seu contato e o prompt aparece na hora, aqui mesmo.</p>
+      <div class="campo"><label for="fNome">Nome</label><input id="fNome" name="nome" autocomplete="name" required maxlength="120"></div>
+      <div class="campo"><label for="fZap">WhatsApp</label><input id="fZap" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(48) 99999-9999" required maxlength="30"></div>
+      <div class="campo"><label for="fEmail">E-mail</label><input id="fEmail" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="160"></div>
+      <div class="hp" aria-hidden="true"><label for="fSite">Site</label><input id="fSite" tabindex="-1" autocomplete="off"></div>
+      <label class="aceite"><input type="checkbox" id="fAceite" checked> Aceito receber conteúdos e novidades da Letícia Calisto por WhatsApp e e-mail. Dá para sair quando quiser.</label>
+      <button type="submit" class="copy" id="fEnviar">Liberar o prompt</button>
+      <p class="erro" id="fErro" aria-live="polite"></p>
+    </form>
+    <div class="pcard" id="pcard" hidden>
+      <div class="pbar"><span>Prompt do GLUP</span><button type="button" class="copy" id="copy">Copiar prompt</button></div>
+      <pre id="ptext">Quero criar o meu GLUP: um app pessoal de glow up (treino, corpo, dieta e cabelo) em formato de artefato do Claude. Modelo criado por LECALISTO.
+
+COMO CONDUZIR
+- Não crie nada ainda. Primeiro me entreviste em etapas, com no máximo 3 ou 4 perguntas por mensagem, em português, num tom leve e direto. Quando der, me dê opções para eu escolher.
+- Só construa o app depois que eu responder tudo e confirmar um resumo.
+- Não invente dados sobre mim. Se eu não souber algo, use um padrão sensato e me diga qual usou.
+
+ETAPA 1 · ABAS
+- Quais abas você quer incluir? Treino, Corpo, Dieta e/ou Cabelo (pode escolher várias).
+- Como você quer ser chamada(o) no app?
+Pule as etapas das abas que eu não escolher.
+
+ETAPA 2 · SOBRE MIM (sempre)
+- Idade, altura e peso.
+- Objetivo principal (ex.: perder gordura, ganhar massa, definir, condicionamento, uma prova).
+- Rotina real: quantos dias por semana eu consigo treinar de verdade, em que horário e quanto tempo.
+- Saúde: lesões, dores, condições ou restrições que afetem treino ou alimentação. Se for algo sério, me oriente a ter liberação médica e adapte o plano.
+
+ETAPA 3 · TREINO (se escolhida)
+- Você já tem um treino ou quer que eu crie? Se eu tiver, peça para eu colar o texto ou mandar foto/PDF e transcreva fielmente.
+- Se for para criar: experiência com musculação, onde treino e que equipamentos existem, grupos musculares prioritários, exercícios que não gosto ou não posso fazer.
+- Como são os pesos da academia (halteres de quanto em quanto kg, máquinas de quanto em quanto). Posso responder "não sei".
+- Cardio: quais modalidades eu faço ou quero fazer (bike, esteira, corrida, natação, caminhada), se a esteira tem inclinação e se tenho alguma meta (distância, tempo, prova com data).
+
+ETAPA 4 · CORPO (se escolhida)
+- Tenho bioimpedância ou medidas? Peça os números ou uma foto do resultado.
+- Quais metas quero acompanhar.
+
+ETAPA 5 · DIETA (se escolhida)
+- Você já tem uma dieta definida (por exemplo, de nutricionista) ou quer que eu crie? Se eu tiver, peça para colar ou mandar foto/PDF e transcreva exatamente como está, com as substituições permitidas, sem mudar nada.
+- Se for para criar: quantas refeições e em que horários, o que eu gosto e não gosto, alergias, intolerâncias, sintomas digestivos, se eu cozinho ou levo marmita.
+- Pergunte se eu quero um diário de sintomas para descobrir alimentos que me fazem mal.
+- Se perceber sinais de uma relação difícil com a comida, não monte dieta com números: sugira acompanhamento profissional.
+
+ETAPA 6 · CABELO (se escolhida)
+- Você já tem um cronograma capilar definido ou quer que eu crie? Se eu tiver, peça para eu colar ou mandar foto.
+- Se for para criar: tipo e curvatura do cabelo, química (coloração, progressiva, descoloração), como ele está (ressecado, poroso, quebrando, oleoso, sem brilho), quantas vezes e em que dias eu lavo.
+- Que produtos eu tenho (lista ou fotos das embalagens), para o app sugerir o produto de cada dia.
+
+ETAPA 7 · VISUAL (opcional)
+- Cores ou estilo que eu gosto.
+
+Antes de construir, me mostre um resumo em tópicos do que entendeu e pergunte se pode criar.
+
+O QUE CONSTRUIR (só as abas escolhidas)
+Um único artefato (página HTML com CSS e JavaScript), pensado primeiro para celular, bonito e fácil de usar, em português. Nome "GLUP", com o subtítulo "by LECALISTO" e o meu nome. Os registros precisam ficar salvos entre uma visita e outra: use o armazenamento de dados do artefato, se estiver disponível; se não, o armazenamento do navegador.
+
+Treino
+- Treinos em sequência que se repete (por exemplo A → B → C → cardio), ajustada à frequência real que eu informei. A sequência não depende do dia da semana: o app sempre sugere o próximo da fila, e o descanso fica no dia que eu escolher.
+- Lista de exercícios com caixinha de feito, séries × repetições, dica de técnica e opção de trocar um exercício por outro.
+- Registro de carga por série com controle deslizante nos pesos que existem na minha academia, histórico das últimas vezes e dupla progressão: quando eu fechar o topo da faixa de repetições em todas as séries, o app sugere subir a carga. Depois de uma pausa longa, sugere voltar uns 10% mais leve.
+- Exercícios extras do dia e edição de dias passados pelo calendário.
+- Cronômetro de treino: iniciar, pausar e finalizar. Ele para sozinho quando eu marco o último exercício ou o treino como feito. Se passar de 2 horas, para de contar e me pergunta o tempo real, com opção de ajustar ou não anotar. Dia com exercícios marcados e sem "treino feito" é concluído automaticamente no dia seguinte.
+- Plano em ciclo (por exemplo 60 dias: readaptação, progressão, intensificação e semana leve) com objetivo de cada semana.
+- Constância: porcentagem de treinos feitos sobre os previstos, considerando a minha frequência real, e um calendário com cores diferentes para musculação e cardio.
+- Cardio do dia: eu escolho a modalidade e vejo o plano daquele dia, que evolui pela semana do ciclo. O app sugere a modalidade que está há mais tempo sem treino e ajusta pelo meu último registro (fácil, pesado ou com dor).
+- Cardio guiado: contagem que passa sozinha pelas etapas (aquecimento, forte, leve, volta à calma) com bipe, vibração e voz opcional, cor da tela mudando no forte e no leve, pausar e pular etapa, tela sempre ligada. Modelos prontos para cada modalidade (menos natação) e a opção de montar o meu. Ao terminar, pergunta se quero marcar o treino como concluído e já registra o cardio.
+- Registro de cardio: escolher um ou vários modelos prontos de uma vez, ou registrar à mão (tempo obrigatório, distância opcional, esforço de 1 a 10, dor). O app calcula o ritmo e sugere a progressão: primeiro volume (no máximo 10% a mais por semana), depois ritmo.
+- Treinador: avisos automáticos a partir dos registros (hora de subir carga, recordes, carga parada, dias sem treinar, cardio fácil ou pesado demais) e, se o artefato puder chamar o Claude, um botão "Pedir análise do Claude".
+
+Corpo
+- Linha de base com os meus números, metas e como fazer a reavaliação nas mesmas condições.
+
+Dieta
+- Cardápio por refeição com opções (ou o plano da nutricionista transcrito, com as trocas permitidas), diferença entre dia de treino e de descanso, botões "comi esta" e "comi outra coisa" (marcando os alimentos), uma refeição livre por semana e totais de calorias e proteína do dia.
+- Se eu quiser: diário de sintomas que só analisa dias completos e aponta possíveis gatilhos, sempre como pista e não como diagnóstico.
+- Suplementos que eu uso e lista de compras da semana.
+
+Cabelo
+- Cronograma em sequência (hidratação, nutrição, reconstrução e o que fizer sentido para o meu cabelo), com o passo a passo de cada tratamento, o próximo tratamento e as próximas datas pelos meus dias de lavagem.
+- Registrar, desfazer, trocar a ordem quando eu fizer outro tratamento e lançar um dia esquecido.
+- Sugestão do produto do dia a partir dos meus produtos, timer de umectação e ajuste do ciclo conforme o que eu perceber no cabelo.
+
+REGRAS
+- Use só os meus dados. Nada de exemplos de outras pessoas.
+- Treino e cardio seguros para as minhas condições, sem diagnósticos.
+- Depois de criar, explique em poucas linhas como usar e pergunte o que eu quero ajustar.
+- Rodapé discreto no app: "GLUP by LECALISTO".</pre>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>O que o Claude vai te perguntar</h2>
+    <p class="sub">Você escolhe as abas e, em cada uma, se já tem um plano ou se quer que ele crie.</p>
+    <div class="asks">
+      <div class="ask"><h3>Treino</h3><ul><li>Você já tem um treino ou quer que eu crie?</li><li>Quantos dias por semana você consegue de verdade</li><li>Equipamentos, pesos da academia e lesões</li><li>Modalidades de cardio e metas</li></ul></div>
+      <div class="ask"><h3>Corpo</h3><ul><li>Bioimpedância ou medidas que você já tem</li><li>Metas que quer acompanhar</li></ul></div>
+      <div class="ask"><h3>Dieta</h3><ul><li>Você já tem uma dieta definida ou quer que eu crie?</li><li>Rotina de refeições, gostos e restrições</li><li>Se quer o diário de sintomas</li></ul></div>
+      <div class="ask"><h3>Cabelo</h3><ul><li>Você tem um cronograma capilar definido ou quer que eu crie?</li><li>Tipo de cabelo, química e como ele está</li><li>Produtos que você tem em casa</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band notes">
+  <div class="wrap">
+    <h2>Bom saber</h2>
+    <ul>
+      <li>O app fica na sua conta do Claude, com os seus dados. Ninguém mais vê, a não ser que você compartilhe.</li>
+      <li>Tem plano de nutricionista ou de personal? Mande foto ou PDF quando o Claude pedir: ele transcreve sem mudar nada.</li>
+      <li>Quer mudar algo depois? É só pedir na mesma conversa, por exemplo "troca o leg press por hack" ou "adiciona natação".</li>
+      <li>O GLUP organiza e acompanha. Ele não substitui médico, nutricionista ou educador físico.</li>
+    </ul>
+  </div>
+</section>
+
+<footer><b>GLUP by LECALISTO</b> · feito com o Claude</footer>
+
+<script src="../js/rastreamento.js" defer></script>
+<script>
+{
+  const SUPABASE_URL="https://yqshjfzcoyiqikjnukyb.supabase.co";
+  const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlxc2hqZnpjb3lpcWlram51a3liIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5NzIzNDgsImV4cCI6MjEwNDU0ODM0OH0.QBseFaGdtG_6g2c_7EUeGnbhb9_JIa0hBsA2AzGnkp4";
+  const LS="glup-prompt-liberado";
+  const gate=document.getElementById("gate"), card=document.getElementById("pcard"), erro=document.getElementById("fErro"), enviar=document.getElementById("fEnviar");
+  const liberar=()=>{ gate.hidden=true; card.hidden=false; try{localStorage.setItem(LS,"1");}catch(e){} };
+  let ja=false; try{ ja=localStorage.getItem(LS)==="1"; }catch(e){}
+  if(ja){ gate.hidden=true; card.hidden=false; }
+  const zap=document.getElementById("fZap");
+  zap.addEventListener("input",()=>{ let d=zap.value.replace(/\D/g,"").slice(0,13); if(d.length>11&&d.startsWith("55")) d=d.slice(2);
+    zap.value=d.length>10?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7,11)}`:d.length>6?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d; });
+  let falhas=0;
+  gate.addEventListener("submit",async(ev)=>{
+    ev.preventDefault(); erro.textContent="";
+    const nome=document.getElementById("fNome").value.trim(), email=document.getElementById("fEmail").value.trim(), whats=zap.value.trim();
+    if(document.getElementById("fSite").value){ liberar(); return; }
+    if(nome.length<2){ erro.textContent="Escreva o seu nome."; return; }
+    if(whats.replace(/\D/g,"").length<10){ erro.textContent="Confira o WhatsApp com DDD."; return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ erro.textContent="Confira o e-mail."; return; }
+    const utm={}; new URLSearchParams(location.search).forEach((v,k)=>{ if(k.startsWith("utm_")) utm[k]=v.slice(0,100); });
+    enviar.disabled=true; enviar.textContent="Liberando…";
+    try{
+      const r=await fetch(SUPABASE_URL+"/rest/v1/leads_creators",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=minimal",apikey:KEY,Authorization:"Bearer "+KEY},
+        body:JSON.stringify({nome:nome.slice(0,120),whatsapp:whats.slice(0,30),email:email.slice(0,160),origem:"glup",utm,consentimento:document.getElementById("fAceite").checked})});
+      if(!r.ok) throw new Error("status "+r.status);
+      liberar(); document.getElementById("prompt").scrollIntoView({behavior:"smooth",block:"start"});
+    }catch(e){
+      falhas++; enviar.disabled=false; enviar.textContent="Liberar o prompt";
+      if(falhas>=2){ liberar(); } else erro.textContent="Não consegui enviar agora. Tente de novo.";
+    }
+  });
+}
+{
+  const btn=document.getElementById("copy"), pre=document.getElementById("ptext"), msg=document.getElementById("msg");
+  const done=()=>{btn.textContent="Copiado ✓";btn.classList.add("ok");msg.textContent="Prompt copiado. Agora cole numa conversa nova do Claude.";setTimeout(()=>{btn.textContent="Copiar prompt";btn.classList.remove("ok");},2500);};
+  const fallback=()=>{try{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);const ok=document.execCommand&&document.execCommand("copy");if(ok)done();else msg.textContent="Texto selecionado: use Copiar do seu celular ou Ctrl+C.";}catch(e){msg.textContent="Selecione o texto e copie manualmente.";}};
+  btn.addEventListener("click",()=>{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(pre.textContent).then(done,fallback); } else fallback(); });
+}
+</script>
+</body>
+</html>

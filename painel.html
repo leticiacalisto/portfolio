@@ -3089,7 +3089,9 @@
   .input-busca-tabela-marcas:focus{ outline:none; border-color: var(--texto-suave) !important; }
 
   /* Afiliados: tabela no padrão de Marcas (sem cartões de números) */
-  #painel-cc-afiliados .tabela-cheia-wrap{ height: calc(100vh - 190px); }
+  #painel-cc-afiliados .tabela-cheia-wrap, #painel-cc-leads .tabela-cheia-wrap{ height: calc(100vh - 190px); }
+  .lc-apagar{ border:0; background:none; color: var(--cinza-claro); font-size:1.1rem; cursor:pointer; padding:0 6px; }
+  .lc-apagar:hover{ color:#c0392b; }
   .afi-resumo{ margin:0; font-size:.84rem; color: var(--texto-suave); }
   .afi-busca{ width:220px; padding:8px 12px; }
   .tabela-afiliados td.afi-marca{ font-weight:700; color: var(--grafite); }
@@ -4388,6 +4390,12 @@
           <rect x="6" y="2.5" width="12" height="19" rx="3"/><line x1="9.5" y1="8" x2="14.5" y2="8"/><line x1="9.5" y1="12" x2="14.5" y2="12"/><line x1="9.5" y1="16" x2="14.5" y2="16"/>
         </svg>
         <span class="rotulo-item">Link da bio</span>
+      </button>
+      <button class="item-nav item-pagina" data-tab="cc-leads">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/>
+        </svg>
+        <span class="rotulo-item">Leads Creators</span>
       </button>
     </nav>
 
@@ -5832,6 +5840,26 @@
               <tr><th>Marca</th><th>Cupom</th><th>Link de afiliado</th><th>Observações</th><th>Ativo</th></tr>
             </thead>
             <tbody id="corpoTabelaAfiliados"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section id="painel-cc-leads" class="painel-aba" hidden>
+      <div class="painel-quadro-secao">
+        <div class="topo-quadro">
+          <p class="afi-resumo" id="resumoLeadsCreators"></p>
+          <div class="acoes-topo-quadro">
+            <input type="search" id="campoBuscaLeadsCreators" class="input-busca-tabela-marcas afi-busca" placeholder="Buscar nome, e-mail, WhatsApp..." autocomplete="off">
+            <a class="lb-btn-sec" href="glup/" target="_blank" rel="noopener">Abrir página ↗</a>
+            <button type="button" class="btn-novo-card" id="btnCsvLeadsCreators">Baixar CSV</button>
+          </div>
+        </div>
+        <div class="tabela-cheia-wrap">
+          <table class="tabela-contratos tabela-afiliados" id="tabelaLeadsCreators">
+            <thead>
+              <tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Origem</th><th>Contato</th><th></th></tr>
+            </thead>
+            <tbody id="corpoTabelaLeadsCreators"></tbody>
           </table>
         </div>
       </div>
@@ -7559,6 +7587,7 @@
     "cc-brainstorm": "Brainstorm",
     "cc-afiliados": "Afiliados",
     "cc-linkbio": "Link da bio",
+    "cc-leads": "Leads Creators",
     notificacoes: "Central de notificações",
   };
 
@@ -27795,6 +27824,91 @@ ${botao}
   }
 
   // ---------------------------------------------------------------
+  // LEADS CREATORS: quem pediu o prompt do GLUP em leticiacalisto.com/glup
+  // (js/leads-creators-setup.sql)
+  // ---------------------------------------------------------------
+  let leadsCreatorsCache = [];
+  let leadsCreatorsDisponivel = true;
+  async function recarregarLeadsCreators() {
+    try {
+      leadsCreatorsCache = await buscarTudo("leads_creators");
+      leadsCreatorsDisponivel = true;
+    } catch (erro) {
+      leadsCreatorsDisponivel = false;
+      console.error(erro);
+    }
+    renderizarLeadsCreators();
+  }
+  const zapLink = (w) => {
+    let d = String(w || "").replace(/\D/g, "");
+    if (d.length === 10 || d.length === 11) d = "55" + d;
+    return d ? "https://wa.me/" + d : "";
+  };
+  function leadsCreatorsVisiveis() {
+    const busca = normalizarTexto((document.getElementById("campoBuscaLeadsCreators") || {}).value || "");
+    return busca ? leadsCreatorsCache.filter((l) => normalizarTexto([l.nome, l.email, l.whatsapp, l.origem].join(" ")).includes(busca)) : leadsCreatorsCache;
+  }
+  function renderizarLeadsCreators() {
+    const corpo = document.getElementById("corpoTabelaLeadsCreators");
+    if (!corpo) return;
+    if (!leadsCreatorsDisponivel) {
+      corpo.innerHTML = `<tr><td colspan="7" class="texto-vazio">Ainda falta rodar js/leads-creators-setup.sql no Supabase.</td></tr>`;
+      return;
+    }
+    const visiveis = leadsCreatorsVisiveis();
+    const semana = leadsCreatorsCache.filter((l) => Date.now() - new Date(l.created_at).getTime() < 7 * 864e5).length;
+    const resumo = document.getElementById("resumoLeadsCreators");
+    if (resumo) resumo.textContent = `${leadsCreatorsCache.length} lead${leadsCreatorsCache.length === 1 ? "" : "s"} · ${semana} nos últimos 7 dias` + (visiveis.length !== leadsCreatorsCache.length ? ` · mostrando ${visiveis.length}` : "");
+    if (!visiveis.length) {
+      corpo.innerHTML = `<tr><td colspan="7" class="texto-vazio">${leadsCreatorsCache.length ? "Nenhum lead com essa busca." : "Nenhum lead ainda. Divulgue leticiacalisto.com/glup."}</td></tr>`;
+      return;
+    }
+    const vazio = '<span class="afi-vazio">—</span>';
+    corpo.innerHTML = visiveis
+      .map((l) => {
+        const quando = new Date(l.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+        const wa = zapLink(l.whatsapp);
+        return `<tr data-id="${esc(l.id)}">
+        <td>${esc(quando)}</td>
+        <td class="afi-marca">${esc(l.nome)}</td>
+        <td>${l.whatsapp ? `<span class="afi-celula">${wa ? `<a class="afi-dominio" href="${esc(wa)}" target="_blank" rel="noopener">${esc(l.whatsapp)} ↗</a>` : esc(l.whatsapp)}<button type="button" class="afi-copiar" data-afi-copiar="${esc(l.whatsapp)}">Copiar</button></span>` : vazio}</td>
+        <td>${l.email ? `<span class="afi-celula">${esc(l.email)}<button type="button" class="afi-copiar" data-afi-copiar="${esc(l.email)}">Copiar</button></span>` : vazio}</td>
+        <td>${esc(l.origem || "glup")}</td>
+        <td>${l.consentimento === false ? '<span class="afi-vazio">não aceitou</span>' : "aceitou"}</td>
+        <td><button type="button" class="lc-apagar" data-lc-apagar="${esc(l.id)}" title="Apagar lead" aria-label="Apagar lead">×</button></td>
+      </tr>`;
+      })
+      .join("");
+  }
+  const campoBuscaLeadsCreators = document.getElementById("campoBuscaLeadsCreators");
+  if (campoBuscaLeadsCreators) campoBuscaLeadsCreators.addEventListener("input", renderizarLeadsCreators);
+  document.getElementById("corpoTabelaLeadsCreators").addEventListener("click", async (evento) => {
+    const copiar = evento.target.closest("[data-afi-copiar]");
+    if (copiar) {
+      try { await navigator.clipboard.writeText(copiar.dataset.afiCopiar); copiar.classList.add("ok"); copiar.textContent = "Copiado"; setTimeout(() => { copiar.classList.remove("ok"); copiar.textContent = "Copiar"; }, 1500); } catch (e) {}
+      return;
+    }
+    const apagar = evento.target.closest("[data-lc-apagar]");
+    if (!apagar) return;
+    const lead = leadsCreatorsCache.find((l) => l.id === apagar.dataset.lcApagar);
+    if (!lead || !confirm(`Apagar o lead ${lead.nome}?`)) return;
+    const { error } = await Auth.sb.from("leads_creators").delete().eq("id", lead.id);
+    if (error) { alert("Não foi possível apagar."); return; }
+    await recarregarLeadsCreators();
+  });
+  document.getElementById("btnCsvLeadsCreators").addEventListener("click", () => {
+    const linhas = [["data", "nome", "whatsapp", "email", "origem", "consentimento"]].concat(
+      leadsCreatorsVisiveis().map((l) => [new Date(l.created_at).toLocaleString("pt-BR"), l.nome, l.whatsapp, l.email, l.origem || "", l.consentimento === false ? "não" : "sim"])
+    );
+    const csv = "\ufeff" + linhas.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "leads-creators-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  document.querySelector('.item-nav[data-tab="cc-leads"]').addEventListener("click", recarregarLeadsCreators);
+
+  // ---------------------------------------------------------------
   // AFILIADOS: marcas com link de afiliado e/ou cupom de desconto
   // (js/afiliados-setup.sql)
   // ---------------------------------------------------------------
@@ -29168,6 +29282,7 @@ ${videos}`;
   recarregarModelos();
   recarregarVideosPortfolio();
   recarregarAfiliados();
+  recarregarLeadsCreators();
   recarregarLinkBio();
 
   // Ponte para os scripts de Insights e Brainstorm (ficam fora deste bloco):
