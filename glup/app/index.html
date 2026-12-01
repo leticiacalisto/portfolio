@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GLUP</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="GLUP">
+<meta name="theme-color" content="#6b2a6e">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icone-512.png">
+<script>
+  // Atalho do GLUP: aberto pela tela inicial, vai direto para o app no Claude.
+  // Na primeira visita mostra como salvar; ?config mostra esta tela de novo.
+  (function () {
+    var APP = "https://claude.ai/artifact/Q3SZNHi2DcfwhYz7ZN1Rm8";
+    var config = /[?&]config/.test(location.search);
+    var salvo = false;
+    try { salvo = localStorage.getItem("glup-atalho") === "1"; } catch (e) {}
+    if (!config && (window.navigator.standalone || salvo)) location.replace(APP);
+    window.GLUP_APP = APP;
+  })();
+</script>
+<style>
+  :root{color-scheme:light dark;--bg:light-dark(#f6f3f7,#17111b);--ink:light-dark(#26182e,#f3ecf5);--muted:light-dark(#6f6377,#b0a3b6);--card:light-dark(#fff,#221a27);--line:light-dark(#e6dfe9,#352a3b)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif;padding:max(28px,env(safe-area-inset-top)) 20px 40px}
+  main{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:20px;align-items:center;text-align:center}
+  img{width:120px;height:120px;border-radius:27px;box-shadow:0 10px 30px -10px rgba(107,42,110,.6)}
+  h1{margin:0;font-size:28px}
+  ol{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 16px 36px;margin:0;display:flex;flex-direction:column;gap:8px}
+  .btn{display:block;width:100%;background:#6b2a6e;color:#fff;border:0;border-radius:14px;padding:16px;font:700 17px system-ui,-apple-system,sans-serif;text-decoration:none;cursor:pointer}
+  p{margin:0;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <img src="icone-512.png" alt="Ícone do GLUP">
+  <h1>Atalho do GLUP</h1>
+  <ol>
+    <li>No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta).</li>
+    <li>Toque em <b>Adicionar à Tela de Início</b>.</li>
+    <li>Se aparecer a opção <b>Abrir como App Web</b>, deixe <b>desligada</b>.</li>
+    <li>Toque em <b>Adicionar</b>. O ícone GLUP aparece na sua tela.</li>
+  </ol>
+  <button type="button" class="btn" id="pronto">Já salvei · abrir o GLUP</button>
+  <p>Depois de salvo, o ícone abre o GLUP direto. Para ver esta tela de novo: leticiacalisto.com/glup/app/?config</p>
+</main>
+<script>
+  document.getElementById("pronto").addEventListener("click", function () {
+    try { localStorage.setItem("glup-atalho", "1"); } catch (e) {}
+    location.href = window.GLUP_APP;
+  });
+</script>
+</body>
+</html>
