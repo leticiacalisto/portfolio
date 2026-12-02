@@ -20614,25 +20614,40 @@
 
   formOportunidade.addEventListener("submit", comFila("form-oportunidade", async () => {
     let empresaId = campoEmpresaOportunidade.value;
+    // checa tudo antes de criar a marca, pra um aviso não deixar a marca criada sem oportunidade
+    if (!empresaId) return alert("Selecione a marca.");
+    if (captacaoDisponivel && !campoCaptacaoOportunidade.value) return alert("Escolha a captação (Inbound, Outbound ou Reativação).");
 
     if (empresaId === "__nova__") {
       const nomeNovaEmpresa = campoNovaEmpresaNomeOportunidade.value.trim();
       if (!nomeNovaEmpresa) return alert("Informe o nome da nova marca.");
-      try {
-        const { data, error } = await Auth.sb.from("empresas").insert({ nome: nomeNovaEmpresa }).select().single();
-        if (error) throw error;
-        empresaId = data.id;
+      const mesmoNome = (e) => e && e.nome && e.nome.trim().toLowerCase() === nomeNovaEmpresa.toLowerCase();
+      // marca com esse nome já cadastrada (até se foi criada numa tentativa anterior): usa ela
+      const jaTem = (typeof empresasCache !== "undefined" ? empresasCache : []).find(mesmoNome);
+      if (jaTem) empresaId = jaTem.id;
+      else {
+        try {
+          const { data, error } = await Auth.sb.from("empresas").insert({ nome: nomeNovaEmpresa }).select().single();
+          if (error && error.code === "23505") {
+            const { data: achadas } = await Auth.sb.from("empresas").select("id, nome").ilike("nome", nomeNovaEmpresa.replace(/[%_\\]/g, "\\$&"));
+            const achada = (achadas || []).find(mesmoNome) || (achadas || [])[0];
+            if (!achada) throw error;
+            empresaId = achada.id;
+          } else if (error) throw error;
+          else empresaId = data.id;
+        } catch (erro) {
+          alert("Não foi possível criar a marca.");
+          console.error(erro);
+          return;
+        }
         await recarregarComercial();
-      } catch (erro) {
-        alert(
-          erro && erro.code === "23505" ? "Já existe uma marca com esse nome — selecione ela na lista." : "Não foi possível criar a marca."
-        );
-        console.error(erro);
-        return;
+      }
+      // a marca já existe agora: se der algum erro daqui pra frente, a próxima tentativa não tenta criar de novo
+      if ([...campoEmpresaOportunidade.options].some((o) => o.value === empresaId)) {
+        campoEmpresaOportunidade.value = empresaId;
+        blocoNovaEmpresaOportunidade.hidden = true;
       }
     }
-    if (!empresaId) return alert("Selecione a marca.");
-    if (captacaoDisponivel && !campoCaptacaoOportunidade.value) return alert("Escolha a captação (Inbound, Outbound ou Reativação).");
 
     const etapaId = campoEtapaOportunidade.value;
     const etapaSelecionada = etapaOportunidade(etapaId);
