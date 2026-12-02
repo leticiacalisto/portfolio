@@ -2513,6 +2513,13 @@
   body.ocultar-sensivel #campoMetaReceita,
   body.ocultar-sensivel #campoMetaFaturamentoResultados,
   body.ocultar-sensivel #emailUsuario{ filter: blur(7px); user-select:none; }
+    body.ocultar-sensivel .dado-sensivel-celula{ filter: blur(7px); user-select:none; }
+    /* campos: o texto some borrado, a caixa continua nítida */
+    body.ocultar-sensivel input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button]):not([type=submit]):not([type=date]):not([type=time]):not([type=month]):not([type=file]),
+    body.ocultar-sensivel textarea, body.ocultar-sensivel select,
+    body.ocultar-sensivel [contenteditable]:not([contenteditable=false]), body.ocultar-sensivel [contenteditable]:not([contenteditable=false]) *{ color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: 0 0 8px rgba(60,42,32,.8) !important; caret-color:#3c2a20; }
+    body.ocultar-sensivel input::placeholder, body.ocultar-sensivel textarea::placeholder{ color:#a99d94 !important; -webkit-text-fill-color:#a99d94 !important; text-shadow:none !important; }
+    body.ocultar-sensivel select option{ color:#3c2a20; -webkit-text-fill-color:#3c2a20; text-shadow:none; }
   /* Conquistas e timeline contam quanto já faturou: somem inteiras */
   body.ocultar-sensivel #jornadaConquistas,
   body.ocultar-sensivel #jornadaTimeline,
@@ -26767,23 +26774,108 @@ ${botao}
   })();
 
   // ---------------------------------------------------------------
-  // OCULTAR DADOS SENSÍVEIS: botão ao lado do sino. Desfoca valores em R$ e
-  // e-mails em qualquer tela (inclusive janelas), e os cartões de números.
+  // OCULTAR DADOS SENSÍVEIS: botão ao lado do sino. Feito pra gravar a tela
+  // sem expor cliente. Desfoca, em qualquer tela e em qualquer janela:
+  //  - valores em R$, e-mails, @perfis, sites, telefones, CNPJ/CPF/CEP e
+  //    qualquer número (datas e horários ficam visíveis);
+  //  - nomes de clientes, marcas, empresas, contatos e endereços (lidos das
+  //    tabelas do Supabase e procurados em todo texto da tela);
+  //  - colunas de tabela de nome/marca/contato/e-mail/telefone/endereço;
+  //  - o que está escrito dentro de campos (inputs, caixas de texto, seletores).
   // Os textos são marcados por um observador enquanto o modo está ligado.
   // ---------------------------------------------------------------
   (function ligarOcultarSensivel() {
     const CHAVE = "painelOcultarSensivel";
     const botao = document.getElementById("btnOcultarDados");
     if (!botao) return;
-    const TESTE = /-?R\$\s?-?[\d.]+(?:,\d+)?|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
-    const TUDO = new RegExp(TESTE.source, "g");
+    const BASE = [
+      "-?R\\$\\s?-?[\\d.]+(?:,\\d+)?", // dinheiro
+      "[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+", // e-mail
+      "https?:\\/\\/\\S+|www\\.\\S+|\\b[\\w-]+\\.(?:com|com\\.br|net|org|br|io|app|shop|store)(?:\\/\\S*)?\\b", // sites
+      "(?<![\\w.])@[\\w.]{2,}", // @perfil
+      "(?:\\+55\\s?)?\\(?\\d{2}\\)?\\s?9?\\d{4}-?\\d{4}", // telefone
+      "\\d[\\d.,:/%-]*\\d|\\d", // qualquer número (CNPJ, CPF, CEP, valores, contagens)
+    ].join("|");
+    const DATA_HORA = /^(?:\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|\d{1,2}:\d{2}(?::\d{2})?|\d{1,2}h\d{0,2})$/;
+    // colunas de tabela que levam dado de cliente
+    const COLUNA = /(nome|marca|empresa|cliente|contato|respons[aá]vel|e-?mail|telefone|whats|celular|cnpj|cpf|endere[cç]o|cidade|bairro|cep|instagram|perfil|@|criador|lead|campanha|raz[aã]o|fantasia)/i;
+    // colunas do Supabase de onde saem os nomes procurados na tela
+    const CAMPO = /(nome|marca|empresa|cliente|contato|respons|razao|fantasia|instagram|arroba|perfil|usuario|handle|endereco|logradouro|rua|bairro|cidade|complemento|email|telefone|whats|celular|cnpj|cpf|titulo_campanha|campanha)/i;
+    const PESSOA = /(contato|respons|pessoa|nome_contato|cliente)/i;
+    const TABELAS = ["empresas", "oportunidades", "contratos", "financas_receitas", "disparo_envios", "leads_creators", "portfolio_leads", "afiliados", "briefings", "entregas"];
+    const NAO_SAO_NOMES = new Set(["sim", "não", "nao", "ativo", "ativa", "inativo", "pendente", "pago", "direto", "outro", "outros", "nenhum", "teste", "instagram", "tiktok", "youtube", "ugc", "publi"]);
+
     let ligado = false;
     try {
       ligado = localStorage.getItem(CHAVE) === "1";
     } catch (erro) {}
 
+    let nomes = [];
+    let regra = new RegExp(BASE, "giu");
+    const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    function montarRegra() {
+      const lista = nomes.map(escapar);
+      regra = lista.length
+        ? new RegExp(`${BASE}|(?<![\\p{L}\\p{N}])(?:${lista.join("|")})(?![\\p{L}\\p{N}])`, "giu")
+        : new RegExp(BASE, "giu");
+    }
+
+    let carregando = null;
+    async function carregarNomes() {
+      if (carregando) return carregando;
+      carregando = (async () => {
+        for (let i = 0; i < 30 && !(window.Auth && Auth.sb); i++) await new Promise((r) => setTimeout(r, 1000));
+        if (!(window.Auth && Auth.sb)) return;
+        const achados = new Set();
+        const guardar = (v) => {
+          v = String(v).trim().replace(/\s+/g, " ");
+          if (v.length < 3 || v.length > 90 || !/\p{L}/u.test(v) || NAO_SAO_NOMES.has(v.toLowerCase())) return;
+          achados.add(v);
+        };
+        await Promise.all(
+          TABELAS.map(async (tabela) => {
+            try {
+              const { data } = await Auth.sb.from(tabela).select("*").limit(5000);
+              (data || []).forEach((linha) =>
+                Object.entries(linha).forEach(([coluna, valor]) => {
+                  if (typeof valor !== "string" || !CAMPO.test(coluna) || /(_id|^id|url|status|tipo|etapa|data|criado|atualizado)/i.test(coluna)) return;
+                  guardar(valor);
+                  // nome de pessoa: também o primeiro nome e o sobrenome soltos ("Oi, Maria")
+                  if (PESSOA.test(coluna)) valor.split(/\s+/).forEach((parte) => parte.length >= 4 && guardar(parte));
+                })
+              );
+            } catch (erro) {}
+          })
+        );
+        nomes = [...achados].sort((a, b) => b.length - a.length);
+        montarRegra();
+        if (ligado) marcar(document.body);
+      })().finally(() => {
+        carregando = null;
+      });
+      return carregando;
+    }
+
+    function marcarColunas(raiz) {
+      const celulas = raiz.matches && raiz.matches("td") ? [raiz] : raiz.querySelectorAll ? [...raiz.querySelectorAll("td")] : [];
+      if (raiz.matches && raiz.matches("tr")) celulas.push(...raiz.querySelectorAll("td"));
+      const cache = new Map();
+      celulas.forEach((td) => {
+        const tabela = td.closest("table");
+        if (!tabela) return;
+        if (!cache.has(tabela)) {
+          const cab = tabela.querySelector("thead tr") || tabela.querySelector("tr");
+          const sens = new Set();
+          if (cab) [...cab.children].forEach((th, i) => th.matches("th") && COLUNA.test(th.textContent) && sens.add(i));
+          cache.set(tabela, sens);
+        }
+        if (cache.get(tabela).has(td.cellIndex)) td.classList.add("dado-sensivel-celula");
+      });
+    }
+
     function marcar(raiz) {
       if (!raiz || (raiz.nodeType !== 1 && raiz.nodeType !== 3)) return;
+      if (raiz.nodeType === 1) marcarColunas(raiz);
       const nos = [];
       if (raiz.nodeType === 3) nos.push(raiz);
       else {
@@ -26792,19 +26884,27 @@ ${botao}
       }
       nos.forEach((no) => {
         const pai = no.parentElement;
-        if (!pai || !TESTE.test(no.nodeValue) || pai.closest("script,style,textarea,option,.dado-sensivel")) return;
+        if (!pai || !/\S/.test(no.nodeValue) || pai.closest("script,style,textarea,option,[contenteditable],.dado-sensivel,#btnOcultarDados")) return;
         const texto = no.nodeValue;
+        regra.lastIndex = 0;
+        if (!regra.test(texto)) return;
+        regra.lastIndex = 0;
         const fragmento = document.createDocumentFragment();
         let ultimo = 0;
-        texto.replace(TUDO, (achado, posicao) => {
+        let trocou = false;
+        texto.replace(regra, (achado, ...resto) => {
+          const posicao = resto[resto.length - 2];
+          if (DATA_HORA.test(achado.trim())) return achado;
           if (posicao > ultimo) fragmento.append(texto.slice(ultimo, posicao));
           const span = document.createElement("span");
           span.className = "dado-sensivel";
           span.textContent = achado;
           fragmento.append(span);
           ultimo = posicao + achado.length;
+          trocou = true;
           return achado;
         });
+        if (!trocou) return;
         if (ultimo < texto.length) fragmento.append(texto.slice(ultimo));
         no.replaceWith(fragmento);
       });
@@ -26825,7 +26925,7 @@ ${botao}
         observador.disconnect();
         lote.forEach((n) => n.isConnected && marcar(n));
         observar();
-      }, 120);
+      }, 60);
     });
     const observar = () => observador.observe(document.body, { childList: true, subtree: true, characterData: true });
 
@@ -26833,11 +26933,12 @@ ${botao}
       document.body.classList.toggle("ocultar-sensivel", ligado);
       botao.classList.toggle("ativo", ligado);
       botao.setAttribute("aria-pressed", String(ligado));
-      botao.title = ligado ? "Mostrar dados sensíveis" : "Ocultar dados sensíveis (valores e e-mails)";
+      botao.title = ligado ? "Mostrar dados" : "Ocultar dados de clientes, valores e números (pra gravar a tela)";
       observador.disconnect();
       if (ligado) {
         marcar(document.body);
         observar();
+        carregarNomes();
       }
     }
     botao.addEventListener("click", () => {
