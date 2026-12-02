@@ -19589,8 +19589,18 @@
   const overlayRespostaMarca = document.getElementById("overlayRespostaMarca");
   let respostaEmAndamento = null;
 
+  // Já mandou a proposta (Proposta enviada ou Negociação)? "Tem interesse" vira negociar, não voltar às perguntas
+  function respostaDepoisDaProposta(op) {
+    const etapa = op && etapaOportunidade(op.etapa_id);
+    const proposta = etapaPorNomeOportunidade("proposta");
+    return !!etapa && !!proposta && etapa.tipo === "aberta" && etapa.ordem >= proposta.ordem;
+  }
   function abrirRespostaMarca(op) {
     respostaEmAndamento = op;
+    const posProposta = respostaDepoisDaProposta(op);
+    const interesse = overlayRespostaMarca.querySelector('input[value="interesse"]').closest("label");
+    interesse.querySelector("b").textContent = posProposta ? "Quer seguir com a proposta" : "Tem interesse";
+    interesse.querySelector("small").textContent = posProposta ? "Quer fechar, negociar valor ou ajustar o escopo" : "Pediu proposta, valores ou quer saber mais";
     document.getElementById("eyebrowRespostaMarca").textContent = nomeEmpresa(op.empresa_id);
     overlayRespostaMarca.querySelectorAll('input[name="respostaMarca"]').forEach((r) => (r.checked = false));
     document.getElementById("notaRespostaMarca").value = "";
@@ -19610,7 +19620,9 @@
     if (precisaData) document.getElementById("campoDataRespostaMarca").value = retornoSugeridoPorMotivo(motivo);
     document.getElementById("btnConfirmarRespostaMarca").disabled = !tipo;
     const textos = {
-      interesse: "Vai para Qualificação e a próxima mensagem é a das perguntas do projeto.",
+      interesse: respostaDepoisDaProposta(respostaEmAndamento)
+        ? "Vai para Negociação, os lembretes da proposta param e o próximo contato fica para daqui a 2 dias úteis."
+        : "Vai para Qualificação e a próxima mensagem é a das perguntas do projeto.",
       depois: "Sai do funil aberto e o Início te avisa no dia de voltar a chamar.",
       standby: "Sai do funil aberto e o Início te avisa no dia de dar um oi de novo.",
       nao: "Vai para Perdido como sem interesse. Você ainda pode pôr uma data para tentar de novo pela janela da oportunidade.",
@@ -19634,7 +19646,17 @@
       const rotulo = marcada.closest("label").querySelector("b").textContent;
       const linha = "Resposta da marca (" + formatarDataBr(hoje) + "): " + rotulo + (nota ? ". " + nota : "");
       let patch;
-      if (tipo === "interesse") {
+      if (tipo === "interesse" && respostaDepoisDaProposta(op)) {
+        const negociacao = etapaPorNomeOportunidade("negoc");
+        const etapaAtual = etapaOportunidade(op.etapa_id);
+        patch = {
+          ultimo_contato: hoje,
+          proximo_followup: somarDiasUteis(hoje, 2),
+          proxima_acao: "Retomar a negociação",
+          modelo_sugerido: null,
+        };
+        if (negociacao && etapaAtual && negociacao.ordem > etapaAtual.ordem) patch.etapa_id = negociacao.id;
+      } else if (tipo === "interesse") {
         patch = planejarRespondeu(op);
       } else {
         const perdido = etapaPorNomeOportunidade("perdido");
@@ -19893,8 +19915,8 @@
     const principal = codigo ? botao("modelo", "Ver mensagem", "principal") : botao("contato", "Já mandei mensagem", "principal");
     const atalhos = [];
     if (codigo) atalhos.push(botao("contato", "Já enviei ✓", "link"));
-    if (nome.startsWith("qualifica")) atalhos.push(botao("proposta", "Proposta enviada →", "link"));
-    else if (nome.startsWith("lista") || nome.startsWith("abordado")) atalhos.push(botao("respondeu", "Respondeu →", "link"));
+    if (nome.startsWith("qualifica")) atalhos.push(botao("proposta", "Enviar orçamento →", "link"));
+    atalhos.push(botao("respondeu", "Respondeu →", "link"));
     return `<div class="acoes-card-op">${principal}</div>${atalhos.length ? `<div class="atalho-card-op">${atalhos.join("")}</div>` : ""}`;
   }
 
@@ -20809,7 +20831,7 @@
     mostrar("modelo", !!s.codigo);
     mostrar("contato", !s.encerrada);
     mostrar("perdido", s.encerrada);
-    mostrar("respondeu", s.encerrada || nomeEtapa.startsWith("lista") || nomeEtapa.startsWith("abordado"));
+    mostrar("respondeu", true);
     mostrar("proposta", nomeEtapa.startsWith("qualifica"));
     barra.querySelector('[data-acao-modal="contato"]').textContent = s.codigo ? "Já enviei" : "Já mandei mensagem";
     barra.querySelector('[data-acao-modal="contato"]').classList.toggle("principal", !s.codigo && !s.encerrada);
