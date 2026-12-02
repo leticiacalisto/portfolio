@@ -2805,15 +2805,64 @@
   .tema-marca .prec-res-linha.prec-desconto b{ color:var(--p-verde-txt); }
   .tema-marca .prec-pacote{ border:0; border-radius:18px; }
   .tema-marca .prec-pacote .prosp-campo{ border-color:transparent; }
-  .tema-marca .prec-pacote:nth-child(4n+1){ background:var(--p-lilas); }
-  .tema-marca .prec-pacote:nth-child(4n+2){ background:var(--p-verde); }
-  .tema-marca .prec-pacote:nth-child(4n+3){ background:var(--p-amarelo); }
-  .tema-marca .prec-pacote:nth-child(4n+4){ background:var(--p-rosa); }
-  .tema-marca .prec-pacote:nth-child(4n+1) .prec-pacote-total b{ color:var(--p-lilas-txt); }
-  .tema-marca .prec-pacote:nth-child(4n+2) .prec-pacote-total b{ color:var(--p-verde-txt); }
-  .tema-marca .prec-pacote:nth-child(4n+3) .prec-pacote-total b{ color:var(--p-amarelo-txt); }
-  .tema-marca .prec-pacote:nth-child(4n+4) .prec-pacote-total b{ color:var(--p-rosa-txt); }
   .tema-marca .prec-pacote-total b{ font-size:1.1rem; margin-left:4px; }
+  /* ---- Precificação com a cara do painel: balões em degradê no topo, abas em pílula,
+     quadros brancos e as linhas (itens, prazos, pacotes) como balões na cor de cada categoria ---- */
+  .prec-cartoes{ grid-template-columns:repeat(4, minmax(0,1fr)); margin-bottom:18px; }
+  .prec-cartoes .valor-cartao-fluxo{ font-family:var(--fonte-impacto); font-size:1.55rem; font-weight:700; line-height:1.15; }
+  .prec-cartoes .prec-cart-texto{ font-size:1.12rem; }
+  .prec-cartoes .nota-cartao-fluxo{ font-size:.78rem; color:var(--texto-suave); }
+  .prec-topo{ align-items:center; }
+  .prec-salvo{ font-size:.76rem; font-weight:600; color:var(--a-forte, #1B7A45); }
+  .prec-salvo:not(:empty)::before{ content:"✓ "; }
+  .prec .prosp-bloco{ border-color:#EEEAF3; box-shadow:0 1px 2px rgba(20,17,13,.03); }
+  .prec .prosp-bloco h3{ font-size:1.02rem; }
+  .prec .prosp-campo{ border-radius:12px; }
+  .prec-add{ border:1px dashed var(--borda); background:transparent; border-radius:999px; padding:6px 14px; margin-top:4px; font:inherit; font-size:.78rem; font-weight:600; color:var(--texto-suave); cursor:pointer; transition:all .15s ease; }
+  .prec-add:hover{ border-style:solid; border-color:var(--a-forte, var(--grafite)); color:var(--a-forte, var(--grafite)); background:var(--branco); }
+  /* acentos (mesma paleta dos balões do topo) */
+  .prec-montar > .prosp-bloco:first-child, .prec-tabelas > .prosp-bloco:nth-child(6n+1){ --a-fundo-1:#FAF7FF; --a-fundo-2:#EFE8FC; --a-forte:#6B46C1; }
+  .prec-tabelas > .prosp-bloco:nth-child(6n+2){ --a-fundo-1:#FFF8F4; --a-fundo-2:#FFEADF; --a-forte:#C2491D; }
+  .prec-tabelas > .prosp-bloco:nth-child(6n+3){ --a-fundo-1:#F5FAFF; --a-fundo-2:#E3F0FD; --a-forte:#1F6CB0; }
+  .prec-tabelas > .prosp-bloco:nth-child(6n+4){ --a-fundo-1:#F5FDF8; --a-fundo-2:#E4F7EC; --a-forte:#1B7A45; }
+  .prec-tabelas > .prosp-bloco:nth-child(6n+5){ --a-fundo-1:#FFFBEF; --a-fundo-2:#FFF4D2; --a-forte:#9A6B00; }
+  .prec-tabelas > .prosp-bloco:nth-child(6n+6){ --a-fundo-1:#FFF5F7; --a-fundo-2:#FDE6EB; --a-forte:#B23A5B; }
+  .prec-tabelas .prosp-bloco h3{ font-family:inherit; font-size:.74rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--a-forte); margin-bottom:6px; }
+  .prec-tabelas .prosp-bloco h3::before{ content:""; width:7px; height:7px; border-radius:50%; background:var(--a-forte); }
+  .prec-tabelas .prosp-lembrete{ margin:0 0 12px; font-weight:500; }
+  .prec-intro{ margin:0 0 14px; }
+  /* linhas em balão */
+  .prec .prec-linha:not(.prec-linha-pacote), .prec .prec-tab-linha{ background:color-mix(in srgb, var(--a-fundo-1, #FAF7FF) 40%, var(--a-fundo-2, #EFE8FC)); border-radius:14px; padding:6px 6px 6px 8px; margin-bottom:6px; }
+  .prec .prec-linha:not(.prec-linha-pacote) .prosp-campo, .prec .prec-tab-linha .prosp-campo{ border-color:transparent; background:rgba(255,255,255,.85); padding-top:7px; padding-bottom:7px; }
+  .prec .prec-linha:not(.prec-linha-pacote) .prosp-campo:focus, .prec .prec-tab-linha .prosp-campo:focus{ background:var(--branco); border-color:var(--a-forte, var(--borda)); }
+  .prec-tirar:hover{ background:rgba(255,255,255,.9); }
+  /* checkboxes em pílula */
+  .prec-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .prec-chip{ display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:999px; background:var(--creme); font-size:.8rem; font-weight:600; color:var(--grafite); cursor:pointer; transition:background .15s ease; }
+  .prec-chip small{ font-weight:500; color:var(--texto-suave); }
+  .prec-chip:has(input:checked){ background:#EFE8FC; color:#4B2F96; }
+  .prec-chip input{ accent-color:#6B46C1; margin:0; }
+  /* resumo: o total vira um balão */
+  .prec-resumo .prec-res-linha{ border-bottom:1px dashed #ECE7F2; }
+  .prec .prec-res-total{ margin:16px 0 6px; padding:16px 18px; border-radius:18px; background:color-mix(in srgb, #FAF7FF 40%, #EFE8FC); align-items:center; }
+  .prec .prec-res-total span{ font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#6B46C1; }
+  .prec .prec-res-total span::before{ content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:#6B46C1; margin-right:8px; vertical-align:middle; position:relative; top:-1px; }
+  .prec .prec-res-total b{ font-size:1.7rem; color:var(--grafite); }
+  .prec-resumo .prosp-botoes{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:12px; }
+  /* pacotes: balões em degradê com a mesma paleta */
+  .prec-cab-pacotes{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:14px; }
+  .prec-cab-pacotes .prosp-dica{ margin:0; max-width:620px; }
+  .tema-marca .prec-pacote{ --a-fundo-1:#FAF7FF; --a-fundo-2:#EFE8FC; --a-forte:#6B46C1; background:color-mix(in srgb, var(--a-fundo-1) 40%, var(--a-fundo-2)); padding:18px 18px 16px; border-radius:20px; }
+  .tema-marca .prec-pacote:nth-child(4n+2){ --a-fundo-1:#FFF8F4; --a-fundo-2:#FFEADF; --a-forte:#C2491D; background:color-mix(in srgb, var(--a-fundo-1) 40%, var(--a-fundo-2)); }
+  .tema-marca .prec-pacote:nth-child(4n+3){ --a-fundo-1:#F5FAFF; --a-fundo-2:#E3F0FD; --a-forte:#1F6CB0; background:color-mix(in srgb, var(--a-fundo-1) 40%, var(--a-fundo-2)); }
+  .tema-marca .prec-pacote:nth-child(4n+4){ --a-fundo-1:#F5FDF8; --a-fundo-2:#E4F7EC; --a-forte:#1B7A45; background:color-mix(in srgb, var(--a-fundo-1) 40%, var(--a-fundo-2)); }
+  .tema-marca .prec-pacote .prosp-campo{ background:rgba(255,255,255,.85); }
+  .tema-marca .prec-pacote-topo .prosp-campo{ font-family:var(--fonte-impacto); font-weight:600; font-size:.98rem; }
+  .tema-marca .prec-pacote .prosp-rotulo{ color:var(--a-forte); opacity:.85; }
+  .tema-marca .prec-pacote .prosp-link{ color:var(--a-forte); }
+  .tema-marca .prec-pacote .prec-pacote-total{ display:flex; justify-content:space-between; align-items:baseline; margin-top:14px; padding-top:12px; border-top:1px dashed rgba(20,17,13,.1); font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--a-forte); }
+  .tema-marca .prec-pacote .prec-pacote-total b{ font-family:var(--fonte-impacto); font-size:1.35rem; letter-spacing:0; color:var(--grafite); }
+  @media (max-width: 900px){ .painel-quadro-secao #precCartoes{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
   /* Modelos: cada sequência com a sua cor nos cartões */
   .tema-marca .modelo-passo{ border-color:transparent; }
   .tema-marca .grupo-modelos:nth-child(4n+1) .modelo-passo{ background:var(--p-lilas); }
@@ -5438,16 +5487,33 @@
     </section>
     <section id="painel-comercial-precificacao" class="painel-aba tema-marca" hidden>
       <div class="painel-quadro-secao prosp prec">
+        <div class="cartoes-fluxo prec-cartoes" id="precCartoes">
+          <div class="cartao-fluxo"><span class="rotulo-cartao-fluxo">Total do orçamento</span><span class="valor-cartao-fluxo" id="precCartTotal">R$ 0,00</span><span class="nota-cartao-fluxo" id="precCartTotalNota">Monte abaixo</span></div>
+          <div class="cartao-fluxo"><span class="rotulo-cartao-fluxo">Conteúdos</span><span class="valor-cartao-fluxo" id="precCartItens">0</span><span class="nota-cartao-fluxo" id="precCartItensNota">Nenhum item ainda</span></div>
+          <div class="cartao-fluxo"><span class="rotulo-cartao-fluxo">Direito de uso</span><span class="valor-cartao-fluxo prec-cart-texto" id="precCartUso">Orgânico</span><span class="nota-cartao-fluxo" id="precCartUsoNota">Sem anúncio</span></div>
+          <div class="cartao-fluxo"><span class="rotulo-cartao-fluxo">Entrega</span><span class="valor-cartao-fluxo prec-cart-texto" id="precCartPrazo">—</span><span class="nota-cartao-fluxo" id="precCartPrazoNota">Prazo normal</span></div>
+        </div>
+
+        <div class="topo-quadro prec-topo">
+          <div class="alternador-visualizacao alternador-mini" id="alternadorPrec">
+            <button type="button" class="btn-alternador ativo" data-vis-prec="montar">Montar orçamento</button>
+            <button type="button" class="btn-alternador" data-vis-prec="tabela">Tabela de preços</button>
+            <button type="button" class="btn-alternador" data-vis-prec="pacotes">Pacotes prontos</button>
+          </div>
+          <span class="prec-salvo" id="precSalvo"></span>
+        </div>
+
+        <div class="prec-vis" data-prec-vis="montar">
         <div class="prec-grade prec-montar">
           <section class="prosp-bloco">
             <h3><span>1</span> Montar orçamento</h3>
-            <label class="prosp-rotulo" for="precOp">Pra qual oportunidade</label>
-            <select id="precOp" class="prosp-campo"></select>
-            <label class="prosp-rotulo" for="precPacote">Começar de um pacote <small>(opcional)</small></label>
-            <select id="precPacote" class="prosp-campo"></select>
+            <div class="prosp-linha-dupla">
+              <div><label class="prosp-rotulo" for="precOp">Pra qual oportunidade</label><select id="precOp" class="prosp-campo"></select></div>
+              <div><label class="prosp-rotulo" for="precPacote">Começar de um pacote <small>(opcional)</small></label><select id="precPacote" class="prosp-campo"></select></div>
+            </div>
             <span class="prosp-rotulo">Itens <small>(quantidade e preço de cada)</small></span>
             <div id="precLinhas"></div>
-            <button type="button" class="prosp-link" id="precAddLinha">+ Adicionar item</button>
+            <button type="button" class="prec-add" id="precAddLinha">+ Adicionar item</button>
             <div class="prosp-linha-dupla">
               <div><label class="prosp-rotulo" for="precUso">Direito de uso</label><select id="precUso" class="prosp-campo"></select></div>
               <div><label class="prosp-rotulo" for="precExcl">Exclusividade</label><select id="precExcl" class="prosp-campo"></select></div>
@@ -5456,12 +5522,14 @@
               <div><label class="prosp-rotulo" for="precPrazo">Prazo de entrega <small>(dias úteis)</small></label><input type="number" min="1" step="1" id="precPrazo" class="prosp-campo"></div>
               <div><label class="prosp-rotulo" for="precDesconto">Desconto <small>(%)</small></label><input type="number" min="0" max="100" step="1" id="precDesconto" class="prosp-campo" placeholder="0"></div>
             </div>
-            <label class="prosp-check"><input type="checkbox" id="precUrgente"> Entrega expressa <small id="precUrgenteInfo"></small></label>
             <div class="prosp-linha-dupla">
               <div><label class="prosp-rotulo" for="precPagamento">Pagamento</label><input type="text" id="precPagamento" class="prosp-campo"></div>
               <div><label class="prosp-rotulo" for="precValidade">Orçamento vale até</label><input type="date" id="precValidade" class="prosp-campo"></div>
             </div>
-            <label class="prosp-check"><input type="checkbox" id="precDetalhar" checked> Mostrar o valor de cada item na mensagem</label>
+            <div class="prec-chips">
+              <label class="prec-chip"><input type="checkbox" id="precUrgente"> Entrega expressa <small id="precUrgenteInfo"></small></label>
+              <label class="prec-chip"><input type="checkbox" id="precDetalhar" checked> Mostrar o valor de cada item na mensagem</label>
+            </div>
           </section>
           <aside class="prosp-bloco prec-resumo">
             <h3><span>2</span> Resumo</h3>
@@ -5477,19 +5545,17 @@
             <p class="prosp-dica">Salvar coloca o escopo e o valor na oportunidade. Na mensagem, "Já enviei" marca a proposta como enviada e começa os lembretes da proposta.</p>
           </aside>
         </div>
-
-        <div class="prec-cab-tabela">
-          <h2>Sua tabela de preços</h2>
-          <span class="prosp-dica" id="precSalvo"></span>
         </div>
-        <p class="prosp-dica">Tudo aqui é salvo sozinho. O direito de uso soma uma porcentagem sobre os vídeos UGC e os publiposts; exclusividade e entrega expressa somam sobre todo o conteúdo.</p>
+
+        <div class="prec-vis" data-prec-vis="tabela" hidden>
+        <p class="prosp-dica prec-intro">Tudo aqui é salvo sozinho. O direito de uso soma uma porcentagem sobre os vídeos UGC e os publiposts; exclusividade e entrega expressa somam sobre todo o conteúdo.</p>
         <div class="prec-tabelas">
-          <section class="prosp-bloco"><h3>Vídeos UGC</h3><p class="prosp-lembrete">Preço por vídeo. A marca posta ou usa em anúncio.</p><div data-prec-itens="ugc"></div><button type="button" class="prosp-link" data-prec-add="ugc">+ Item</button></section>
-          <section class="prosp-bloco"><h3>Publipost no meu perfil</h3><p class="prosp-lembrete">Collab ou só no meu perfil, stories e carrossel.</p><div data-prec-itens="publi"></div><button type="button" class="prosp-link" data-prec-add="publi">+ Item</button></section>
-          <section class="prosp-bloco"><h3>Extras</h3><p class="prosp-lembrete">Fotos, ganchos, roteiro, brutos…</p><div data-prec-itens="extra"></div><button type="button" class="prosp-link" data-prec-add="extra">+ Item</button></section>
-          <section class="prosp-bloco"><h3>Direito de uso</h3><p class="prosp-lembrete">Nome · meses · % a mais</p><div id="precTabUsos"></div><button type="button" class="prosp-link" data-prec-add-lista="usos">+ Prazo</button></section>
-          <section class="prosp-bloco"><h3>Exclusividade</h3><p class="prosp-lembrete">Nome · % a mais</p><div id="precTabExcl"></div><button type="button" class="prosp-link" data-prec-add-lista="exclusividades">+ Prazo</button></section>
-          <section class="prosp-bloco"><h3>Prazos e pagamento</h3>
+          <section class="prosp-bloco"><h3>Vídeos UGC</h3><p class="prosp-lembrete">Preço por vídeo. A marca posta ou usa em anúncio.</p><div data-prec-itens="ugc"></div><button type="button" class="prec-add" data-prec-add="ugc">+ Item</button></section>
+          <section class="prosp-bloco"><h3>Publipost no meu perfil</h3><p class="prosp-lembrete">Collab ou só no meu perfil, stories e carrossel.</p><div data-prec-itens="publi"></div><button type="button" class="prec-add" data-prec-add="publi">+ Item</button></section>
+          <section class="prosp-bloco"><h3>Extras</h3><p class="prosp-lembrete">Fotos, ganchos, roteiro, brutos…</p><div data-prec-itens="extra"></div><button type="button" class="prec-add" data-prec-add="extra">+ Item</button></section>
+          <section class="prosp-bloco"><h3>Direito de uso</h3><p class="prosp-lembrete">Nome · meses · % a mais</p><div id="precTabUsos"></div><button type="button" class="prec-add" data-prec-add-lista="usos">+ Prazo</button></section>
+          <section class="prosp-bloco"><h3>Exclusividade</h3><p class="prosp-lembrete">Nome · % a mais</p><div id="precTabExcl"></div><button type="button" class="prec-add" data-prec-add-lista="exclusividades">+ Prazo</button></section>
+          <section class="prosp-bloco"><h3>Prazos e pagamento</h3><p class="prosp-lembrete">O que já vem preenchido em cada orçamento.</p>
             <div class="prosp-linha-dupla">
               <div><label class="prosp-rotulo" for="precUrgPct">Expressa: % a mais</label><input type="number" min="0" step="1" id="precUrgPct" class="prosp-campo" placeholder="%"></div>
               <div><label class="prosp-rotulo" for="precUrgDias">Expressa: até quantos dias úteis</label><input type="number" min="1" step="1" id="precUrgDias" class="prosp-campo"></div>
@@ -5501,7 +5567,15 @@
             <label class="prosp-rotulo" for="precPagamentoPadrao">Pagamento padrão</label>
             <input type="text" id="precPagamentoPadrao" class="prosp-campo">
           </section>
-          <section class="prosp-bloco prec-larga"><h3>Pacotes prontos</h3><p class="prosp-lembrete">Combos pra começar o orçamento com um clique.</p><div id="precTabPacotes" class="prec-pacotes"></div><button type="button" class="prosp-link" id="precAddPacote">+ Pacote</button></section>
+        </div>
+        </div>
+
+        <div class="prec-vis prec-tabelas-pacotes" data-prec-vis="pacotes" hidden>
+          <div class="prec-cab-pacotes">
+            <p class="prosp-dica">Combos prontos pra começar o orçamento com um clique. O valor já sai com o direito de uso e o desconto do pacote.</p>
+            <button type="button" class="btn-acao-op principal" id="precAddPacote">+ Novo pacote</button>
+          </div>
+          <div id="precTabPacotes" class="prec-pacotes"></div>
         </div>
       </div>
     </section>
@@ -27664,6 +27738,24 @@ ${botao}
     document.getElementById("precSalvarOp").disabled = !precOpId || !c.linhas.length;
     document.getElementById("precSalvarOp").textContent = op && op.orcamento && op.orcamento.linhas ? "Atualizar na oportunidade" : "Salvar na oportunidade";
     document.getElementById("precVerMensagem").disabled = !c.linhas.length;
+    precRenderCartoes(c);
+  }
+
+  function precRenderCartoes(c) {
+    const pega = (id) => document.getElementById(id);
+    if (!pega("precCartTotal")) return;
+    const qtd = c.linhas.reduce((s, l) => s + precNum(l.qtd), 0);
+    const porCat = {};
+    c.linhas.forEach((l) => { const nome = { ugc: "UGC", publi: "publi", extra: "extra" }[l.categoria] || "outro"; porCat[nome] = (porCat[nome] || 0) + precNum(l.qtd); });
+    pega("precCartTotal").textContent = formatarMoeda(c.total);
+    pega("precCartTotalNota").textContent = c.desconto > 0 ? `Com ${precNum(precOrc.desconto_pct)}% de desconto` : c.linhas.length ? "Valor que vai na mensagem" : "Monte abaixo";
+    pega("precCartItens").textContent = String(qtd);
+    pega("precCartItensNota").textContent = Object.keys(porCat).length ? Object.entries(porCat).map(([n, q]) => q + " " + (q > 1 && n !== "UGC" ? n + "s" : n)).join(" · ") : "Nenhum item ainda";
+    pega("precCartUso").textContent = String(precOrc.uso_rotulo || "Orgânico").replace(/\s*\(.*?\)\s*/g, " ").trim();
+    pega("precCartUsoNota").textContent = c.uso > 0 ? "+ " + formatarMoeda(c.uso) : "Sem anúncio";
+    const prazo = precNum(precOrc.prazo_dias);
+    pega("precCartPrazo").textContent = prazo ? prazo + (prazo === 1 ? " dia útil" : " dias úteis") : "—";
+    pega("precCartPrazoNota").textContent = precOrc.urgente ? "Expressa · + " + formatarMoeda(c.urg) : precOrc.validade_ate ? "Proposta vale até " + formatarDataBr(precOrc.validade_ate) : "Prazo normal";
   }
 
   function precLerForm() {
@@ -27884,7 +27976,7 @@ ${botao}
         </div>`
           )
           .join("")}
-        <button type="button" class="prosp-link" data-campo="add-item">+ item</button>
+        <button type="button" class="prec-add" data-campo="add-item">+ Item</button>
         <div class="prosp-linha-dupla">
           <div><span class="prosp-rotulo">Direito de uso</span><select class="prosp-campo" data-campo="uso">${opcoesUso(p.uso_id)}</select></div>
           <div><span class="prosp-rotulo">Desconto (%)</span><input type="number" min="0" max="100" class="prosp-campo" data-campo="desconto" value="${p.desconto_pct ? esc(String(p.desconto_pct)) : ""}"></div>
@@ -27896,6 +27988,13 @@ ${botao}
   }
 
   const precTela = document.getElementById("painel-comercial-precificacao");
+  // abas da Precificação: Montar orçamento / Tabela de preços / Pacotes prontos
+  document.getElementById("alternadorPrec").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-vis-prec]");
+    if (!b) return;
+    document.querySelectorAll("#alternadorPrec .btn-alternador").forEach((x) => x.classList.toggle("ativo", x === b));
+    document.querySelectorAll("#painel-comercial-precificacao [data-prec-vis]").forEach((v) => (v.hidden = v.dataset.precVis !== b.dataset.visPrec));
+  });
   // tabela: itens, usos e exclusividades
   precTela.addEventListener("input", (e) => {
     const linhaItem = e.target.closest("[data-item]");
