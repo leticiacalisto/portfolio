@@ -19140,6 +19140,7 @@
   // Grupos da aba Modelos que não são uma sequência automática
   const GRUPOS_MODELO_EXTRAS = {
     PROSPECCAO_IA: { nome: "Buscar marcas com o Claude no Chrome", explica: "Prompts para encontrar marcas novas. Ajuste os campos, copie, cole no Claude no Chrome e importe a planilha que voltar em Marcas > Importar: as colunas já vêm no formato certo." },
+    RESPOSTA_MARCA: { nome: "Resposta da marca", explica: "Pra fechar a conversa com carinho quando a marca diz que não ou pede pra chamar depois. Abre sozinho quando você registra a resposta em \"A marca respondeu\"." },
     DIREITO_USO: { nome: "Direito de uso vencendo", explica: "Para quando o direito de uso de um vídeo está perto de vencer: pedir os resultados e oferecer renovação ou um criativo novo. Aparece em Campanhas > Tráfego Pago." },
   };
   // Quando cada modelo é usado, para os que não seguem a contagem de dias da sequência
@@ -19151,6 +19152,9 @@
     "REAT-CHECK": "A cada 75 dias (30 se a marca for recorrente)",
     "REAT-SAZ": "45 dias antes de uma data comemorativa",
     "DIR-USO": "Quando faltam 30 dias para o direito de uso vencer",
+    "RESP-DEPOIS": "Quando a marca pede pra chamar mais pra frente",
+    "RESP-STANDBY": "Quando a marca diz que te chama se surgir algo",
+    "RESP-NAO": "Quando a marca diz que não tem interesse",
     "BUSCA-PRODUTO": "Quando quiser marcas que vendem um produto específico",
     "BUSCA-NICHO": "Quando quiser marcas pequenas e novas de um nicho",
     "BUSCA-LINKEDIN": "Quando quiser falar direto com o marketing da empresa",
@@ -19670,6 +19674,15 @@
     const proposta = etapaPorNomeOportunidade("proposta");
     return !!etapa && !!proposta && etapa.tipo === "aberta" && etapa.ordem >= proposta.ordem;
   }
+  // "em março", "em março de 2027", "daqui a alguns meses" (sem data)
+  function quandoVoltarEmTexto(iso) {
+    if (!iso) return "daqui a alguns meses";
+    const d = new Date(iso + "T00:00:00");
+    const dias = Math.round((d - new Date(hojeIso() + "T00:00:00")) / 86400000);
+    if (dias <= 10) return "nos próximos dias";
+    const mes = d.toLocaleDateString("pt-BR", { month: "long" });
+    return "em " + mes + (dias > 300 ? " de " + d.getFullYear() : ""); // ano só quando passa de uns 10 meses
+  }
   function abrirRespostaMarca(op) {
     respostaEmAndamento = op;
     const posProposta = respostaDepoisDaProposta(op);
@@ -19698,9 +19711,9 @@
       interesse: respostaDepoisDaProposta(respostaEmAndamento)
         ? "Vai para Negociação, os lembretes da proposta param e o próximo contato fica para daqui a 2 dias úteis."
         : "Vai para Qualificação e a próxima mensagem é a das perguntas do projeto.",
-      depois: "Sai do funil aberto e o Início te avisa no dia de voltar a chamar.",
-      standby: "Sai do funil aberto e o Início te avisa no dia de dar um oi de novo.",
-      nao: "Vai para Perdido como sem interesse. Você ainda pode pôr uma data para tentar de novo pela janela da oportunidade.",
+      depois: "Sai do funil aberto e o Início te avisa no dia de voltar a chamar. Depois abre uma mensagem de agradecimento pronta pra você mandar.",
+      standby: "Sai do funil aberto e o Início te avisa no dia de dar um oi de novo. Depois abre uma mensagem de agradecimento pronta pra você mandar.",
+      nao: "Vai para Perdido como sem interesse. Você ainda pode pôr uma data para tentar de novo pela janela da oportunidade. Depois abre uma mensagem de agradecimento pronta pra você mandar.",
     };
     document.getElementById("efeitoRespostaMarca").textContent = textos[tipo] || "";
   }
@@ -19752,6 +19765,11 @@
       try {
         await salvarPatchOportunidade(op, patch);
         fecharRespostaMarca();
+        const despedida = { depois: "RESP-DEPOIS", standby: "RESP-STANDBY", nao: "RESP-NAO" }[tipo];
+        if (despedida && modeloPorCodigo(despedida)) {
+          const atualizada = oportunidadesCache.find((o) => o.id === op.id) || { ...op, ...patch };
+          abrirUsarModelo(despedida, atualizada, { variaveis: { quando_voltar: quandoVoltarEmTexto(patch.data_retorno) } });
+        }
       } catch (erro) {
         alert("Não foi possível salvar a resposta da marca.");
         console.error(erro);
@@ -21185,6 +21203,7 @@
     { chave: "prazo_entrega", rotulo: "Prazo de entrega" },
     { chave: "pagamento", rotulo: "Pagamento" },
     { chave: "validade", rotulo: "Vale até" },
+    { chave: "quando_voltar", rotulo: "Quando voltar a chamar" },
   ];
   const DIAS_SEM_CONTATO_DISPARO = 30;
 
@@ -21227,6 +21246,53 @@ Passando porque o direito de uso do vídeo "{{video}}" {{vencimento}}. Antes de 
 
 E me conta: vocês querem renovar o direito de uso desse vídeo ou preferem testar um criativo novo? Posso montar uma proposta para as duas opções 💛`,
   };
+  // Despedida depois da resposta da marca: abre sozinha quando você registra o que ela respondeu
+  const MODELOS_RESPOSTA_MARCA = [
+    {
+      codigo: "RESP-DEPOIS",
+      nome: "Agradecer e combinar de chamar depois",
+      canal: "dm/email",
+      cadencia: "RESPOSTA_MARCA",
+      toque: null,
+      assunto: "Obrigada pelo retorno, {{contato}}",
+      ordem: 85,
+      corpo: `Oi, {{contato}}! Muito obrigada pelo retorno, de verdade 💛
+
+Super entendo que agora não é o momento. Posso te chamar de novo {{quando_voltar}}? Aí eu já levo umas ideias de vídeo pensadas pra {{marca}} nessa época.
+
+E se surgir alguma demanda de conteúdo antes disso, é só me chamar por aqui. Um beijo e boas vendas!`,
+    },
+    {
+      codigo: "RESP-STANDBY",
+      nome: "Agradecer e ficar à disposição",
+      canal: "dm/email",
+      cadencia: "RESPOSTA_MARCA",
+      toque: null,
+      assunto: "Obrigada pelo retorno, {{contato}}",
+      ordem: 86,
+      corpo: `Oi, {{contato}}! Obrigada por me responder e por lembrar de mim pra quando surgir uma oportunidade 😊
+
+Fico super à disposição. Tudo bem se eu te mandar um oi {{quando_voltar}}, só pra saber como estão os planos de conteúdo da {{marca}}?
+
+Meu portfólio fica aqui pra quando precisar: {{link_portfolio}}
+
+Um abraço!`,
+    },
+    {
+      codigo: "RESP-NAO",
+      nome: "Agradecer o não com carinho",
+      canal: "dm/email",
+      cadencia: "RESPOSTA_MARCA",
+      toque: null,
+      assunto: "Obrigada pelo retorno, {{contato}}",
+      ordem: 87,
+      corpo: `Oi, {{contato}}! Obrigada pelo retorno e pela sinceridade, isso ajuda muito 💛
+
+Fico na torcida pela {{marca}}! Se em algum momento os planos mudarem e vocês precisarem de vídeos UGC, vou adorar conversar.
+
+Um abraço e sucesso por aí!`,
+    },
+  ];
   const MODELO_ORCAMENTO = {
     codigo: "ORC-1",
     nome: "Proposta: enviar o orçamento",
@@ -21368,6 +21434,12 @@ Me mande a planilha pronta pra baixar.` }
       const { error } = await Auth.sb.from("crm_modelos").insert(prompt);
       if (!error) mudou = true;
       else modelosCache.push({ id: "local-" + prompt.codigo, ...prompt });
+    }
+    for (const m of MODELOS_RESPOSTA_MARCA) {
+      if (modeloPorCodigo(m.codigo)) continue;
+      const { error } = await Auth.sb.from("crm_modelos").insert(m);
+      if (!error) mudou = true;
+      else modelosCache.push({ id: "local-" + m.codigo, ...m }); // sem permissão de gravar: usa o texto daqui mesmo
     }
     if (!modeloPorCodigo(MODELO_ORCAMENTO.codigo)) {
       const { error } = await Auth.sb.from("crm_modelos").insert(MODELO_ORCAMENTO);
