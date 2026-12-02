@@ -5336,6 +5336,7 @@
               <p class="prosp-contagem" id="prospContagem"></p>
               <div class="prosp-fora" id="prospFora"></div>
               <label class="prosp-check"><input type="checkbox" id="prospPularRecebidos" checked> Pular quem já recebeu este mesmo assunto</label>
+              <label class="prosp-check"><input type="checkbox" id="prospFollowup"> É follow-up: incluir quem teve contato nos últimos 30 dias</label>
             </section>
 
             <section class="prosp-bloco">
@@ -21259,7 +21260,8 @@ Me mande a planilha pronta pra baixar.` }
     if (!emailDeDisparo(empresa)) return "Sem e-mail";
     if (enviosCache.some((v) => v.empresa_id === empresa.id && v.status === "agendado")) return "Já está na fila do Gmail";
     const ultimo = ultimoContatoDaMarca(empresa);
-    if (ultimo && ultimo >= somarDiasIso(hojeIso(), -DIAS_SEM_CONTATO_DISPARO)) return "Contato nos últimos " + DIAS_SEM_CONTATO_DISPARO + " dias";
+    const ehFollowup = document.getElementById("prospFollowup") && document.getElementById("prospFollowup").checked;
+    if (!ehFollowup && ultimo && ultimo >= somarDiasIso(hojeIso(), -DIAS_SEM_CONTATO_DISPARO)) return "Contato nos últimos " + DIAS_SEM_CONTATO_DISPARO + " dias";
     const abordado = etapaPorNomeOportunidade("abordado");
     const adiantada = oportunidadesCache.some((o) => {
       const etapa = etapaOportunidade(o.etapa_id);
@@ -22530,6 +22532,7 @@ ${botao}
     renderizarPreviaProspeccao();
   });
   document.getElementById("prospPularRecebidos").addEventListener("change", renderizarContagemProspeccao);
+  document.getElementById("prospFollowup").addEventListener("change", () => { renderizarContagemProspeccao(); renderizarCartoesProspeccao(); });
   document.getElementById("prospMarcaExemplo").addEventListener("change", renderizarPreviaProspeccao);
   document.getElementById("prospBuscaHistorico").addEventListener("input", renderizarHistoricoProspeccao);
   document.getElementById("prospBtnTeste").addEventListener("click", prospEnviarTeste);
