@@ -3122,6 +3122,16 @@
   .lb-campo input:focus, .lb-campo textarea:focus, .lb-campo select:focus{ outline:none; border-color: var(--texto-suave); }
   .lb-dica{ font-size:.74rem; color: var(--texto-suave); margin:6px 0 0; line-height:1.4; }
   .lb-dica code{ background: var(--creme); padding:1px 5px; border-radius:4px; font-size:.95em; }
+  .lb-cores-acoes{ display:flex; align-items:center; gap:8px; }
+  .lb-cores{ display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; }
+  .lb-cor{ display:flex; align-items:center; gap:10px; border:1.5px solid var(--borda); border-radius:12px; padding:8px 10px; background: var(--branco); cursor:pointer; }
+  .lb-cor:hover{ border-color: var(--texto-suave); }
+  .lb-cor input[type=color]{ flex:none; width:38px; height:38px; padding:0; border:0; border-radius:50%; background:none; cursor:pointer; }
+  .lb-cor input[type=color]::-webkit-color-swatch-wrapper{ padding:0; }
+  .lb-cor input[type=color]::-webkit-color-swatch{ border:1.5px solid rgba(0,0,0,.12); border-radius:50%; }
+  .lb-cor input[type=color]::-moz-color-swatch{ border:1.5px solid rgba(0,0,0,.12); border-radius:50%; }
+  .lb-cor b{ display:block; font-size:.82rem; font-weight:700; color: var(--grafite); }
+  .lb-cor small{ display:block; font-size:.72rem; color: var(--texto-suave); }
   .lb-lista{ display:flex; flex-direction:column; gap:8px; }
   .lb-secao-rot{ font-size:.7rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color: var(--cinza-claro); margin:12px 0 0; }
   .lb-secao-rot:first-child{ margin-top:0; }
@@ -5891,6 +5901,23 @@
                 <div class="lb-campo lb-larga"><label for="lbFrase">Frase</label><textarea id="lbFrase" rows="2" maxlength="200"></textarea>
                   <p class="lb-dica">O primeiro nome sai em letra grossa e o resto em itálico rosinha. Na frase, nos títulos e nas categorias: <code>*palavra*</code> vira itálico e <code>==palavra==</code> ganha marca-texto.</p></div>
               </div>
+            </div>
+            <div class="lb-cartao">
+              <div class="lb-cartao-topo">
+                <h4>Cores</h4>
+                <div class="lb-cores-acoes">
+                  <button type="button" class="lb-btn-sec" id="lbCoresPadrao">Voltar ao padrão</button>
+                  <button type="button" class="btn-salvar-quadro" id="lbSalvarCores">Salvar cores</button>
+                </div>
+              </div>
+              <div class="lb-cores" id="lbCores">
+                <label class="lb-cor"><input type="color" data-lb-cor="pagina" value="#4a3226"><span><b>Fundo da página</b><small>e o degradê da foto</small></span></label>
+                <label class="lb-cor"><input type="color" data-lb-cor="destaque" value="#e4a2a8"><span><b>Botão em destaque</b><small>e o sobrenome</small></span></label>
+                <label class="lb-cor"><input type="color" data-lb-cor="botao" value="#faf5ec"><span><b>Botões</b><small>os outros links</small></span></label>
+                <label class="lb-cor"><input type="color" data-lb-cor="categoria" value="#efe3c6"><span><b>Categorias</b><small>e o @ do topo</small></span></label>
+                <label class="lb-cor"><input type="color" data-lb-cor="capa" value="#f3eee9"><span><b>Fundo da foto</b><small>atrás da colagem</small></span></label>
+              </div>
+              <p class="lb-dica">A prévia muda na hora; só vai pro ar quando você clica em Salvar cores. O texto por cima de cada cor fica escuro ou claro sozinho.</p>
             </div>
             <div class="lb-cartao">
               <div class="lb-cartao-topo">
@@ -28139,6 +28166,41 @@ ${botao}
     ifr.src = "bio/?previa=1&t=" + Date.now();
   }
 
+  // Cores da página (bio_perfil.cores, js/link-bio-cores-setup.sql). As padrão são as
+  // da marca; a prévia recebe as cores por mensagem enquanto ela mexe, antes de salvar.
+  const LB_CORES_PADRAO = { pagina: "#4a3226", destaque: "#e4a2a8", botao: "#faf5ec", categoria: "#efe3c6", capa: "#f3eee9" };
+  const lbCampoCor = (k) => document.querySelector(`[data-lb-cor="${k}"]`);
+  const lbLerCores = () => Object.fromEntries(Object.keys(LB_CORES_PADRAO).map((k) => [k, lbCampoCor(k).value.toLowerCase()]));
+  function lbMostrarCores(cores) {
+    Object.keys(LB_CORES_PADRAO).forEach((k) => {
+      const c = cores && /^#[0-9a-f]{6}$/i.test(cores[k] || "") ? cores[k] : LB_CORES_PADRAO[k];
+      lbCampoCor(k).value = c.toLowerCase();
+    });
+  }
+  function lbMandarCoresPrevia() {
+    const ifr = document.getElementById("lbIframe");
+    try { ifr && ifr.contentWindow && ifr.contentWindow.postMessage({ tipo: "bio-cores", cores: lbLerCores() }, location.origin); } catch (x) {}
+  }
+  document.getElementById("lbCores").addEventListener("input", lbMandarCoresPrevia);
+  // quando a prévia recarrega, reaplica o que está no seletor (ainda não salvo)
+  document.getElementById("lbIframe").addEventListener("load", lbMandarCoresPrevia);
+  document.getElementById("lbCoresPadrao").addEventListener("click", () => {
+    lbMostrarCores(LB_CORES_PADRAO);
+    lbMandarCoresPrevia();
+  });
+  document.getElementById("lbSalvarCores").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const cores = lbLerCores();
+    const iguaisPadrao = Object.keys(LB_CORES_PADRAO).every((k) => cores[k] === LB_CORES_PADRAO[k]);
+    btn.disabled = true;
+    const r = await Auth.sb.from("bio_perfil").update({ cores: iguaisPadrao ? null : cores, updated_at: new Date().toISOString() }).eq("id", 1);
+    btn.disabled = false;
+    if (r.error) { alert("Não foi possível salvar as cores. Confira se js/link-bio-cores-setup.sql já rodou no Supabase."); console.error(r.error); return; }
+    if (lbPerfil) lbPerfil.cores = iguaisPadrao ? null : cores;
+    btn.textContent = "Salvo ✓";
+    setTimeout(() => (btn.textContent = "Salvar cores"), 1500);
+  });
+
   function renderizarLinkBio() {
     const lista = document.getElementById("lbLista");
     if (!lista) return;
@@ -28152,6 +28214,7 @@ ${botao}
     if (frase && document.activeElement !== frase) frase.value = lbPerfil.frase || "";
     const foto = document.getElementById("lbFoto");
     if (foto && document.activeElement !== foto) foto.value = lbPerfil.foto_url || "";
+    if (!document.activeElement || !document.activeElement.matches("[data-lb-cor]")) lbMostrarCores(lbPerfil.cores);
 
     const ativos = lbLinks.filter((l) => l.ativo);
     const cliques = lbLinks.reduce((s, l) => s + (l.cliques || 0), 0);

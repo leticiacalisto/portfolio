@@ -20,115 +20,113 @@
 /* Identidade da @byleticiaacalisto (perfil.md, seção Marca):
    marrom #4A3226, fundo #FAF5EC, creme #EFE3C6, rosinha #E4A2A8,
    Inter Tight 900 apertada + Instrument Serif itálica + Caveat.
-   Layout "capa de revista": foto no topo inteiro, fundo marrom, botões cremes. */
+   Layout "capa de revista": colagem sobre o listrado, degradê pro fundo, botões em pílula.
+   As 5 cores abaixo são as padrão; o painel (aba Link da bio > Cores) troca por
+   bio_perfil.cores e o script calcula sozinho a cor do texto por cima de cada uma. */
 :root{
-  --marrom:#4A3226;
-  --marrom-escuro:#3a271d;
-  --marrom-suave:#7a6355;
-  --fundo:#FAF5EC;
-  --creme:#EFE3C6;
-  --rosinha:#E4A2A8;
-  --clarinho:#F6E7E2;
+  --pagina:#4A3226;        --pagina-rgb:74,50,38;
+  --sobre-pagina:#FAF5EC;  --sobre-pagina-rgb:250,245,236;
+  --botao:#FAF5EC;         --sobre-botao:#4A3226;
+  --destaque:#E4A2A8;      --sobre-destaque:#4A3226;
+  --categoria:#EFE3C6;
+  --capa:#f3eee9;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;overflow-x:hidden;background:var(--marrom)}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden;background:var(--pagina)}
 body{
   min-height:100vh;
-  background:var(--marrom);
-  color:var(--fundo);
+  background:var(--pagina);
+  color:var(--sobre-pagina);
   font-family:"Inter Tight",system-ui,-apple-system,sans-serif;
   font-weight:500;
   -webkit-font-smoothing:antialiased;
 }
 .pagina{position:relative;max-width:480px;margin:0 auto;padding-bottom:calc(36px + env(safe-area-inset-bottom))}
 
-/* ---------- capa: colagem recortada (sem fundo) sobre um fundo clarinho,
-   primeiro nome enorme atrás da cabeça, sobrenome em itálico por cima do braço ---------- */
-/* fundo listrado igual ao do portfólio (leticiacalisto.com): creme #f3eee9 com faixas
-   verticais de 26px. Lá a força é .016; aqui .03 pra aparecer atrás da colagem. */
+/* ---------- capa ---------- */
+/* fundo listrado igual ao do portfólio (leticiacalisto.com): faixas verticais de 26px.
+   Lá a força é .016; aqui .03 pra aparecer atrás da colagem. */
 .capa{
   position:relative;aspect-ratio:1213/1296;overflow:hidden;
-  background-color:#f3eee9;
+  background-color:var(--capa);
   background-image:repeating-linear-gradient(90deg,rgba(20,17,13,.03) 0 26px,rgba(20,17,13,0) 26px 52px);
 }
 .capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .capa.foto-inteira{aspect-ratio:auto;height:min(122vw,580px)}
 .capa.foto-inteira img{object-position:50% 40%}
-/* degradê da foto pro marrom, igual à primeira versão */
+/* degradê da foto pra cor da página */
 .capa::after{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
-  background:linear-gradient(180deg,rgba(74,50,38,0) 52%,rgba(74,50,38,.6) 76%,var(--marrom) 99%);
+  background:linear-gradient(180deg,rgba(var(--pagina-rgb),0) 52%,rgba(var(--pagina-rgb),.6) 76%,var(--pagina) 99%);
 }
 /* nome inteiro numa linha só, na parte de baixo da foto */
 .nome{
   position:absolute;left:0;right:0;bottom:10px;z-index:2;text-align:center;white-space:nowrap;
-  font-size:min(12.4vw,58px);line-height:1;
+  font-size:min(12.4vw,58px);line-height:1;color:var(--sobre-pagina);
 }
 .nome b{font-weight:900;letter-spacing:-.06em}
-.nome i{font-family:"Instrument Serif",serif;font-weight:400;font-size:1.1em;letter-spacing:-.02em;color:var(--rosinha);margin-left:.12em}
+.nome i{font-family:"Instrument Serif",serif;font-weight:400;font-size:1.1em;letter-spacing:-.02em;color:var(--destaque);margin-left:.12em}
+
+/* ---------- corpo (topo centralizado, acompanhando o nome) ---------- */
+.corpo{padding:0 24px}
 .arroba{
-  display:inline-block;margin-top:18px;color:var(--creme);
+  display:table;margin:18px auto 0;color:var(--categoria);
   font-weight:700;font-size:13px;letter-spacing:.02em;text-decoration:none;
 }
-
-/* ---------- corpo ---------- */
-.corpo{padding:0 24px}
-/* topo centralizado, acompanhando o nome */
-.arroba{display:table;margin-left:auto;margin-right:auto}
-.frase{margin-left:auto;margin-right:auto;text-align:center}
-.redes{justify-content:center}
-.frase{margin-top:8px;font-size:15.5px;line-height:1.45;color:rgba(250,245,236,.82);max-width:36ch}
-.frase em,.frase mark{background:none;color:var(--fundo);font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;font-size:1.16em}
-.redes{display:flex;gap:8px;margin-top:16px}
+.frase{margin:8px auto 0;text-align:center;font-size:15.5px;line-height:1.45;color:rgba(var(--sobre-pagina-rgb),.82);max-width:36ch}
+.frase em,.frase mark{background:none;color:var(--sobre-pagina);font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;font-size:1.16em}
+.redes{display:flex;justify-content:center;gap:8px;margin-top:16px}
 .redes:empty{display:none}
 .redes a{
   width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
-  background:rgba(250,245,236,.1);color:var(--fundo);text-decoration:none;
+  background:rgba(var(--sobre-pagina-rgb),.1);color:var(--sobre-pagina);text-decoration:none;
   transition:background .2s,transform .2s;
 }
-.redes a:hover{background:rgba(250,245,236,.2);transform:translateY(-2px)}
+.redes a:hover{background:rgba(var(--sobre-pagina-rgb),.2);transform:translateY(-2px)}
 .redes svg{width:20px;height:20px}
 
 .lista{margin-top:24px;display:flex;flex-direction:column;gap:10px}
 .secao{
-  margin:16px 0 0;font-family:"Caveat",cursive;font-weight:700;font-size:26px;line-height:1;color:var(--creme);
+  margin:16px 0 0;font-family:"Caveat",cursive;font-weight:700;font-size:26px;line-height:1;color:var(--categoria);
 }
 .lista>.secao:first-child{margin-top:0}
 
 .link{
   display:flex;align-items:center;gap:12px;
   min-height:66px;padding:12px 12px 12px 22px;border-radius:999px;
-  background:var(--fundo);color:var(--marrom);text-decoration:none;
+  background:var(--botao);color:var(--sobre-botao);text-decoration:none;
   transition:transform .15s ease,box-shadow .15s ease;
   -webkit-tap-highlight-color:transparent;
 }
 .link:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(0,0,0,.45)}
 .link:active{transform:scale(.98)}
-.link-icone{flex:none;width:22px;height:22px;color:var(--marrom)}
+.link-icone{flex:none;width:22px;height:22px}
 .link-icone svg{width:22px;height:22px;display:block}
 .link-texto{flex:1;min-width:0;text-align:left}
 .link-titulo{display:block;font-weight:800;font-size:16.5px;letter-spacing:-.02em;line-height:1.2}
 .link-titulo em{font-family:"Instrument Serif",serif;font-weight:400;font-style:italic;letter-spacing:0;font-size:1.12em}
-.link-titulo mark{background:linear-gradient(transparent 55%,var(--creme) 55%);color:inherit}
-.link-sub{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--marrom-suave)}
+.link-titulo mark{background:linear-gradient(transparent 55%,var(--categoria) 55%);color:inherit}
+.link-sub{display:block;margin-top:2px;font-size:13px;line-height:1.3;opacity:.72}
+/* bolinha da seta: a cor do texto do botão, com a seta na cor do botão */
 .link-seta{
   flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
-  background:var(--marrom);color:var(--fundo);transition:transform .2s;
+  background:var(--sobre-botao);color:var(--botao);transition:transform .2s;
 }
 .link-seta svg{width:17px;height:17px}
 .link:hover .link-seta{transform:translateX(2px)}
 
-/* destaque: rosinha */
-.link.destaque{background:var(--rosinha);min-height:76px}
+/* destaque */
+.link.destaque{background:var(--destaque);color:var(--sobre-destaque);min-height:76px}
+.link.destaque .link-seta{background:var(--sobre-destaque);color:var(--destaque)}
 .link.destaque .link-titulo{font-size:18px;font-weight:900;letter-spacing:-.035em}
-.link.destaque .link-titulo mark{background:linear-gradient(transparent 55%,var(--fundo) 55%)}
-.link.destaque .link-sub{color:var(--marrom);opacity:.78}
+.link.destaque .link-titulo mark{background:linear-gradient(transparent 55%,var(--botao) 55%)}
+.link.destaque .link-sub{opacity:.78}
 
-.aviso{text-align:center;font-size:14px;color:rgba(250,245,236,.7);padding:20px 0}
+.aviso{text-align:center;font-size:14px;color:rgba(var(--sobre-pagina-rgb),.7);padding:20px 0}
 
-.rodape{margin-top:40px;text-align:center;font-size:12.5px;color:rgba(250,245,236,.6);letter-spacing:.01em}
-.rodape b{font-weight:800;color:var(--fundo)}
-.rodape i{font-family:"Caveat",cursive;font-style:normal;font-weight:700;font-size:20px;color:var(--creme);display:block;margin-bottom:4px}
+.rodape{margin-top:40px;text-align:center;font-size:12.5px;color:rgba(var(--sobre-pagina-rgb),.6);letter-spacing:.01em}
+.rodape b{font-weight:800;color:var(--sobre-pagina)}
+.rodape i{font-family:"Caveat",cursive;font-style:normal;font-weight:700;font-size:20px;color:var(--categoria);display:block;margin-bottom:4px}
 
 /* entrada suave */
 @keyframes sobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -248,6 +246,49 @@ body{
     document.getElementById("lista").innerHTML = html || '<p class="aviso">Em breve, novidades por aqui.</p>';
   }
 
+  // Cores do painel. Para cada cor de fundo, o texto por cima sai escuro ou claro
+  // sozinho, conforme o que tiver mais contraste.
+  var ESCURO = "#4A3226", CLARO = "#FAF5EC";
+  function rgb(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+    if (!m) return null;
+    var n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function luz(c) {
+    var v = c.map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
+  function textoSobre(c) {
+    var l = luz(c), contraEscuro = (l + 0.05) / (luz(rgb(ESCURO)) + 0.05), contraClaro = (luz(rgb(CLARO)) + 0.05) / (l + 0.05);
+    return contraEscuro >= contraClaro ? ESCURO : CLARO;
+  }
+  function aplicarCores(cores) {
+    var raiz = document.documentElement.style;
+    cores = cores || {};
+    ["pagina", "botao", "destaque", "categoria", "capa"].forEach(function (k) {
+      var c = rgb(cores[k]);
+      if (!c) { // sem cor escolhida: volta à padrão do CSS
+        ["--" + k, "--" + k + "-rgb", "--sobre-" + k, "--sobre-" + k + "-rgb"].forEach(function (v) { raiz.removeProperty(v); });
+        return;
+      }
+      raiz.setProperty("--" + k, "#" + cores[k].replace("#", ""));
+      if (k === "pagina" || k === "botao" || k === "destaque") {
+        var t = textoSobre(c);
+        raiz.setProperty("--sobre-" + k, t);
+        if (k === "pagina") {
+          raiz.setProperty("--pagina-rgb", c.join(","));
+          raiz.setProperty("--sobre-pagina-rgb", rgb(t).join(","));
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", "#" + cores[k].replace("#", ""));
+        }
+      }
+    });
+  }
+  // A prévia do painel manda as cores enquanto ela mexe no seletor, antes de salvar
+  if (PREVIA) window.addEventListener("message", function (e) {
+    if (e.origin === location.origin && e.data && e.data.tipo === "bio-cores") aplicarCores(e.data.cores);
+  });
+
   document.addEventListener("click", function (e) {
     if (PREVIA && e.target.closest("a")) { e.preventDefault(); return; }
     var a = e.target.closest("a[data-id]");
@@ -255,10 +296,12 @@ body{
   });
 
   Promise.all([
-    fetch(URL_SB + "/rest/v1/bio_perfil?select=nome,frase,foto_url&id=eq.1", { headers: CAB }).then(function (r) { if (!r.ok) throw r; return r.json(); }),
+    fetch(URL_SB + "/rest/v1/bio_perfil?select=nome,frase,foto_url,cores&id=eq.1", { headers: CAB }).then(function (r) { if (!r.ok) throw r; return r.json(); }),
     fetch(URL_SB + "/rest/v1/bio_links?select=id,titulo,subtitulo,url,icone,estilo,secao,ordem&ativo=eq.true&order=ordem.asc,created_at.asc", { headers: CAB }).then(function (r) { if (!r.ok) throw r; return r.json(); })
   ]).then(function (res) {
-    desenhar(res[0][0] || RESERVA.perfil, res[1]);
+    var perfil = res[0][0] || RESERVA.perfil;
+    aplicarCores(perfil.cores);
+    desenhar(perfil, res[1]);
   }).catch(function () {
     desenhar(RESERVA.perfil, RESERVA.links);
   });
