@@ -3106,7 +3106,7 @@
   .afi-obs{ white-space:normal; min-width:180px; color: var(--texto-suave); font-size:.82rem; }
   .tabela-afiliados tr.afi-inativo td:not(:last-child){ opacity:.5; }
 
-  /* Link da bio (leticiacalisto.com/links): editor à esquerda, celular com a prévia à direita */
+  /* Link da bio (leticiacalisto.com/bio): editor à esquerda, celular com a prévia à direita */
   .lb-grade{ display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:28px; align-items:start; }
   @media (max-width:1100px){ .lb-grade{ grid-template-columns:1fr; } .lb-previa{ display:none; } }
   .lb-resumo{ margin:0; font-size:.84rem; color: var(--texto-suave); }
@@ -3125,6 +3125,10 @@
   .lb-lista{ display:flex; flex-direction:column; gap:8px; }
   .lb-secao-rot{ font-size:.7rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color: var(--cinza-claro); margin:12px 0 0; }
   .lb-secao-rot:first-child{ margin-top:0; }
+  .lb-secao-renomear{ font:inherit; letter-spacing:inherit; text-transform:inherit; color:inherit; background:none; border:0; padding:2px 0; cursor:pointer; }
+  .lb-secao-renomear span{ opacity:0; transition:opacity .15s; }
+  .lb-secao-renomear:hover{ color: var(--texto-suave); }
+  .lb-secao-renomear:hover span, .lb-secao-renomear:focus-visible span{ opacity:1; }
   .lb-item{ display:flex; align-items:center; gap:12px; border:1.5px solid var(--borda); border-radius:12px; padding:10px 12px; background: var(--branco); cursor:pointer; transition: border-color .15s, opacity .15s, transform .15s; }
   .lb-item:hover{ border-color: var(--texto-suave); }
   .lb-item.inativo .lb-ic, .lb-item.inativo .lb-txt{ opacity:.45; }
@@ -5870,7 +5874,7 @@
           <p class="lb-resumo" id="lbResumo"></p>
           <div class="acoes-topo-quadro">
             <button type="button" class="lb-btn-sec" id="lbCopiar">Copiar link</button>
-            <a class="lb-btn-sec" href="links/" target="_blank" rel="noopener">Abrir página ↗</a>
+            <a class="lb-btn-sec" href="bio/" target="_blank" rel="noopener">Abrir página ↗</a>
             <button type="button" class="btn-novo-card" id="lbNovo">+ Novo link</button>
           </div>
         </div>
@@ -5885,13 +5889,13 @@
                 <div class="lb-campo"><label for="lbNome">Nome</label><input type="text" id="lbNome" autocomplete="off" placeholder="Letícia Calisto"></div>
                 <div class="lb-campo"><label for="lbFoto">Foto (link da imagem, opcional)</label><input type="url" id="lbFoto" autocomplete="off" placeholder="Vazio = a foto padrão"></div>
                 <div class="lb-campo lb-larga"><label for="lbFrase">Frase</label><textarea id="lbFrase" rows="2" maxlength="200"></textarea>
-                  <p class="lb-dica">A última palavra do nome sai em itálico. Na frase e nos títulos: <code>*palavra*</code> vira itálico e <code>==palavra==</code> ganha marca-texto creme.</p></div>
+                  <p class="lb-dica">O primeiro nome sai em letra grossa e o resto em itálico rosinha. Na frase, nos títulos e nas categorias: <code>*palavra*</code> vira itálico e <code>==palavra==</code> ganha marca-texto.</p></div>
               </div>
             </div>
             <div class="lb-cartao">
               <div class="lb-cartao-topo">
                 <h4>Links</h4>
-                <span class="lb-dica" style="margin:0">Arraste pela alça para mudar a ordem · clique para editar</span>
+                <span class="lb-dica" style="margin:0">Arraste pela alça para mudar a ordem · clique no link para editar título, subtítulo e link · clique na categoria para renomear</span>
               </div>
               <div class="lb-lista" id="lbLista"></div>
             </div>
@@ -7146,7 +7150,7 @@
         <select id="lbCampoEstilo">
           <option value="botao">Botão claro</option><option value="destaque">Destaque (marrom)</option><option value="icone">Bolinha nas redes do topo</option>
         </select></div>
-      <div class="lb-campo lb-larga"><label for="lbCampoSecao">Grupo (título acima do botão, opcional)</label><input type="text" id="lbCampoSecao" list="lbListaSecoes" autocomplete="off" placeholder="Ex: Cursos que eu indico"><datalist id="lbListaSecoes"></datalist></div>
+      <div class="lb-campo lb-larga"><label for="lbCampoSecao">Categoria (título acima do botão, opcional)</label><input type="text" id="lbCampoSecao" list="lbListaSecoes" autocomplete="off" placeholder="Ex: Cursos que eu indico"><datalist id="lbListaSecoes"></datalist></div>
       <label class="lb-check lb-larga"><input type="checkbox" id="lbCampoAtivo" checked> Aparecendo na página</label>
     </div>
     <div class="acoes-modal-quadro">
@@ -28087,11 +28091,11 @@ ${botao}
   });
 
   // ---------------------------------------------------------------
-  // LINK DA BIO: página pública leticiacalisto.com/links
-  // (links/index.html + js/link-bio-setup.sql). Tabelas bio_links e
+  // LINK DA BIO: página pública leticiacalisto.com/bio
+  // (bio/index.html + js/link-bio-setup.sql). Tabelas bio_links e
   // bio_perfil; a página só mostra os links ativos, na ordem daqui.
   // ---------------------------------------------------------------
-  const LB_URL_PUBLICA = "https://www.leticiacalisto.com/links";
+  const LB_URL_PUBLICA = "https://www.leticiacalisto.com/bio";
   const LB_ICONES = {
     portfolio: '<path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3"/><path d="M10 12l4 2.5-4 2.5z" fill="currentColor"/>',
     whatsapp: '<path d="M21 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.5-4.8A8.5 8.5 0 1 1 21 11.6z"/>',
@@ -28132,7 +28136,7 @@ ${botao}
     const ifr = document.getElementById("lbIframe");
     const aba = document.getElementById("painel-cc-linkbio");
     if (!ifr || !aba || aba.hidden) return; // só carrega quando a aba está aberta
-    ifr.src = "links/?previa=1&t=" + Date.now();
+    ifr.src = "bio/?previa=1&t=" + Date.now();
   }
 
   function renderizarLinkBio() {
@@ -28168,7 +28172,11 @@ ${botao}
     let html = "", secaoAnterior = null;
     lbLinks.forEach((l) => {
       const secao = l.estilo === "icone" ? "Redes do topo" : (l.secao || "").trim();
-      if (secao !== secaoAnterior && (secao || secaoAnterior !== null)) html += `<div class="lb-secao-rot">${esc(secao || "Sem grupo")}</div>`;
+      if (secao !== secaoAnterior && (secao || secaoAnterior !== null)) {
+        html += l.estilo !== "icone" && secao
+          ? `<div class="lb-secao-rot"><button type="button" class="lb-secao-renomear" data-lb-secao="${esc(secao)}" title="Renomear esta categoria">${esc(secao.replace(/\*|==/g, ""))} <span aria-hidden="true">✎</span></button></div>`
+          : `<div class="lb-secao-rot">${esc(secao || "Sem categoria")}</div>`;
+      }
       secaoAnterior = secao;
       html += `
         <div class="lb-item${l.ativo ? "" : " inativo"}${l.estilo === "destaque" ? " destaque" : ""}" draggable="true" data-id="${l.id}">
@@ -28231,6 +28239,18 @@ ${botao}
       lbSalvarOrdem([...lbLista.querySelectorAll(".lb-item")].map((el) => el.dataset.id));
     });
     lbLista.addEventListener("click", async (e) => {
+      // Renomeia a categoria em todos os links dela de uma vez (vazio = tira o título)
+      const rotSecao = e.target.closest("[data-lb-secao]");
+      if (rotSecao) {
+        const antiga = rotSecao.dataset.lbSecao;
+        const nova = window.prompt(`Novo nome da categoria "${antiga}"\n(deixe vazio para tirar o título)`, antiga);
+        if (nova === null || nova.trim() === antiga) return;
+        const valor = nova.trim() || null;
+        const r = await Auth.sb.from("bio_links").update({ secao: valor, updated_at: new Date().toISOString() }).eq("secao", antiga);
+        if (r.error) { alert("Não foi possível renomear a categoria."); console.error(r.error); return; }
+        await recarregarLinkBio();
+        return;
+      }
       const chave = e.target.closest("[data-lb-chave]");
       if (chave) {
         const l = lbLinks.find((x) => x.id === chave.dataset.lbChave);

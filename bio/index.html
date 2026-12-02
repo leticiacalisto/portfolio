@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Letícia Calisto | Links</title>
+<meta name="description" content="Portfólio de UGC, cursos que eu indico e contato da Letícia Calisto (@byleticiaacalisto).">
+<meta name="theme-color" content="#4A3226">
+<meta property="og:title" content="Letícia Calisto | Links">
+<meta property="og:description" content="UGC sem enrolação. Portfólio, cursos e contato.">
+<meta property="og:image" content="https://www.leticiacalisto.com/imagens/bio-capa.jpg">
+<link rel="icon" href="../imagens/icone.svg" type="image/svg+xml">
+<link rel="icon" href="../imagens/icone-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../imagens/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Instrument+Serif:ital@1&family=Inter+Tight:wght@500;600;800;900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="../imagens/bio-colagem.webp">
+<style>
+/* Identidade da @byleticiaacalisto (perfil.md, seção Marca):
+   marrom #4A3226, fundo #FAF5EC, creme #EFE3C6, rosinha #E4A2A8,
+   Inter Tight 900 apertada + Instrument Serif itálica + Caveat.
+   Layout "capa de revista": foto no topo inteiro, fundo marrom, botões cremes. */
+:root{
+  --marrom:#4A3226;
+  --marrom-escuro:#3a271d;
+  --marrom-suave:#7a6355;
+  --fundo:#FAF5EC;
+  --creme:#EFE3C6;
+  --rosinha:#E4A2A8;
+  --clarinho:#F6E7E2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden;background:var(--marrom)}
+body{
+  min-height:100vh;
+  background:var(--marrom);
+  color:var(--fundo);
+  font-family:"Inter Tight",system-ui,-apple-system,sans-serif;
+  font-weight:500;
+  -webkit-font-smoothing:antialiased;
+}
+.pagina{position:relative;max-width:480px;margin:0 auto;padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+
+/* ---------- capa: colagem recortada (sem fundo) sobre um fundo clarinho,
+   primeiro nome enorme atrás da cabeça, sobrenome em itálico por cima do braço ---------- */
+/* fundo listrado igual ao do portfólio (leticiacalisto.com): creme #f3eee9 com faixas
+   verticais de 26px. Lá a força é .016; aqui .03 pra aparecer atrás da colagem. */
+.capa{
+  position:relative;aspect-ratio:1213/1296;overflow:hidden;
+  background-color:#f3eee9;
+  background-image:repeating-linear-gradient(90deg,rgba(20,17,13,.03) 0 26px,rgba(20,17,13,0) 26px 52px);
+}
+.capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.capa.foto-inteira{aspect-ratio:auto;height:min(122vw,580px)}
+.capa.foto-inteira img{object-position:50% 40%}
+/* degradê da foto pro marrom, igual à primeira versão */
+.capa::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(180deg,rgba(74,50,38,0) 52%,rgba(74,50,38,.6) 76%,var(--marrom) 99%);
+}
+/* nome inteiro numa linha só, na parte de baixo da foto */
+.nome{
+  position:absolute;left:0;right:0;bottom:10px;z-index:2;text-align:center;white-space:nowrap;
+  font-size:min(12.4vw,58px);line-height:1;
+}
+.nome b{font-weight:900;letter-spacing:-.06em}
+.nome i{font-family:"Instrument Serif",serif;font-weight:400;font-size:1.1em;letter-spacing:-.02em;color:var(--rosinha);margin-left:.12em}
+.arroba{
+  display:inline-block;margin-top:18px;color:var(--creme);
+  font-weight:700;font-size:13px;letter-spacing:.02em;text-decoration:none;
+}
+
+/* ---------- corpo ---------- */
+.corpo{padding:0 24px}
+/* topo centralizado, acompanhando o nome */
+.arroba{display:table;margin-left:auto;margin-right:auto}
+.frase{margin-left:auto;margin-right:auto;text-align:center}
+.redes{justify-content:center}
+.frase{margin-top:8px;font-size:15.5px;line-height:1.45;color:rgba(250,245,236,.82);max-width:36ch}
+.frase em,.frase mark{background:none;color:var(--fundo);font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;font-size:1.16em}
+.redes{display:flex;gap:8px;margin-top:16px}
+.redes:empty{display:none}
+.redes a{
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(250,245,236,.1);color:var(--fundo);text-decoration:none;
+  transition:background .2s,transform .2s;
+}
+.redes a:hover{background:rgba(250,245,236,.2);transform:translateY(-2px)}
+.redes svg{width:20px;height:20px}
+
+.lista{margin-top:24px;display:flex;flex-direction:column;gap:10px}
+.secao{
+  margin:16px 0 0;font-family:"Caveat",cursive;font-weight:700;font-size:26px;line-height:1;color:var(--creme);
+}
+.lista>.secao:first-child{margin-top:0}
+
+.link{
+  display:flex;align-items:center;gap:12px;
+  min-height:66px;padding:12px 12px 12px 22px;border-radius:999px;
+  background:var(--fundo);color:var(--marrom);text-decoration:none;
+  transition:transform .15s ease,box-shadow .15s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.link:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(0,0,0,.45)}
+.link:active{transform:scale(.98)}
+.link-icone{flex:none;width:22px;height:22px;color:var(--marrom)}
+.link-icone svg{width:22px;height:22px;display:block}
+.link-texto{flex:1;min-width:0;text-align:left}
+.link-titulo{display:block;font-weight:800;font-size:16.5px;letter-spacing:-.02em;line-height:1.2}
+.link-titulo em{font-family:"Instrument Serif",serif;font-weight:400;font-style:italic;letter-spacing:0;font-size:1.12em}
+.link-titulo mark{background:linear-gradient(transparent 55%,var(--creme) 55%);color:inherit}
+.link-sub{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--marrom-suave)}
+.link-seta{
+  flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  background:var(--marrom);color:var(--fundo);transition:transform .2s;
+}
+.link-seta svg{width:17px;height:17px}
+.link:hover .link-seta{transform:translateX(2px)}
+
+/* destaque: rosinha */
+.link.destaque{background:var(--rosinha);min-height:76px}
+.link.destaque .link-titulo{font-size:18px;font-weight:900;letter-spacing:-.035em}
+.link.destaque .link-titulo mark{background:linear-gradient(transparent 55%,var(--fundo) 55%)}
+.link.destaque .link-sub{color:var(--marrom);opacity:.78}
+
+.aviso{text-align:center;font-size:14px;color:rgba(250,245,236,.7);padding:20px 0}
+
+.rodape{margin-top:40px;text-align:center;font-size:12.5px;color:rgba(250,245,236,.6);letter-spacing:.01em}
+.rodape b{font-weight:800;color:var(--fundo)}
+.rodape i{font-family:"Caveat",cursive;font-style:normal;font-weight:700;font-size:20px;color:var(--creme);display:block;margin-bottom:4px}
+
+/* entrada suave */
+@keyframes sobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes aparece{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.anima{animation:sobe .5s cubic-bezier(.2,.7,.2,1) both}
+.capa img{animation:aparece .9s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.anima,.capa img{animation:none}.link,.redes a,.link-seta{transition:none}}
+</style>
+</head>
+<body>
+<main class="pagina">
+  <header class="capa" id="capa">
+    <h1 class="nome" id="nome"><b class="anima">Letícia</b><i class="anima" style="animation-delay:.12s">Calisto</i></h1>
+    <img id="foto" src="../imagens/bio-colagem.webp" alt="Letícia piscando, cercada de câmera, luz, celular e microfone" width="1213" height="1296" fetchpriority="high">
+  </header>
+
+  <div class="corpo">
+    <a class="arroba anima" style="animation-delay:.1s" href="https://www.instagram.com/byleticiaacalisto" rel="noopener">@byleticiaacalisto</a>
+    <p class="frase anima" style="animation-delay:.14s" id="frase"></p>
+    <nav class="redes anima" style="animation-delay:.18s" id="redes" aria-label="Redes sociais"></nav>
+    <section class="lista" id="lista" aria-label="Links"></section>
+    <footer class="rodape"><i>com carinho, Lê</i><b>@byleticiaacalisto</b> · UGC sem enrolação</footer>
+  </div>
+</main>
+
+<script>
+(function () {
+  var URL_SB = "https://yqshjfzcoyiqikjnukyb.supabase.co";
+  var CHAVE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlxc2hqZnpjb3lpcWlram51a3liIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5NzIzNDgsImV4cCI6MjEwNDU0ODM0OH0.QBseFaGdtG_6g2c_7EUeGnbhb9_JIa0hBsA2AzGnkp4";
+  var CAB = { apikey: CHAVE, Authorization: "Bearer " + CHAVE };
+
+  var ICONES = {
+    portfolio: '<path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3"/><path d="M10 12l4 2.5-4 2.5z" fill="currentColor"/>',
+    whatsapp: '<path d="M21 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.5-4.8A8.5 8.5 0 1 1 21 11.6z"/><path d="M9 8.6c0 3.4 2.9 6.4 6.4 6.4l1.1-1.6-2-1-1 .8a4.6 4.6 0 0 1-2.4-2.4l.8-1-1-2z"/>',
+    curso: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',
+    instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r=".7" fill="currentColor"/>',
+    tiktok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.2 4.8 4.4"/>',
+    youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.3l5 2.7-5 2.7z" fill="currentColor"/>',
+    email: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+    cupom: '<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z" transform="translate(0 2)"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+    loja: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>'
+  };
+  function svg(nome) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONES[nome] || ICONES.link) + "</svg>";
+  }
+  var SETA = '<span class="link-seta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>';
+
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  // *palavra* vira itálico serifado; ==palavra== vira marca-texto
+  function enfeitar(t) {
+    return esc(t).replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/==([^=]+)==/g, "<mark>$1</mark>");
+  }
+  function urlSegura(u) {
+    return /^(https?:|mailto:|tel:)/i.test(u || "") ? u : "#";
+  }
+
+  // Se o Supabase falhar, a página mostra pelo menos isto
+  var RESERVA = {
+    perfil: { nome: "Letícia Calisto", frase: "UGC Creator. Eu faço vídeos que *vendem* pra marcas e ensino você a fazer também." },
+    links: [
+      { titulo: "Meu portfólio de UGC", subtitulo: "Os vídeos que eu fiz pra marcas", url: "https://leticiacalisto.com", icone: "portfolio", estilo: "destaque" },
+      { titulo: "Fala comigo no WhatsApp", subtitulo: "Pra parcerias e orçamentos", url: "https://wa.me/5548984666886", icone: "whatsapp", estilo: "botao", secao: "Trabalhe comigo" }
+    ]
+  };
+
+  // ?previa=1: a prévia do painel (não conta visita nem clique e não sai da página)
+  var PREVIA = /[?&]previa=1/.test(location.search);
+
+  function contarClique(id) {
+    if (!id || PREVIA) return;
+    try {
+      fetch(URL_SB + "/rest/v1/rpc/bio_clique", {
+        method: "POST", keepalive: true,
+        headers: Object.assign({ "Content-Type": "application/json" }, CAB),
+        body: JSON.stringify({ p_id: id })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function desenhar(perfil, links) {
+    if (perfil.nome) {
+      // primeiro nome em letra grossa; o resto em itálico rosinha
+      var partes = String(perfil.nome).trim().split(/\s+/);
+      var primeiro = partes.shift();
+      document.getElementById("nome").innerHTML = '<b class="anima">' + esc(primeiro) + "</b>" + (partes.length ? '<i class="anima" style="animation-delay:.12s">' + esc(partes.join(" ")) + "</i>" : "");
+    }
+    document.getElementById("frase").innerHTML = enfeitar(perfil.frase || "");
+    // foto trocada pelo painel: se for PNG/WebP/GIF sem fundo, fica igual à colagem; se for foto comum, ocupa a capa toda
+    if (perfil.foto_url) {
+      document.getElementById("foto").src = perfil.foto_url;
+      if (!/\.(png|webp|gif)(\?|$)/i.test(perfil.foto_url)) document.getElementById("capa").classList.add("foto-inteira");
+    }
+
+    var redes = links.filter(function (l) { return l.estilo === "icone"; });
+    var ig = '<a href="https://www.instagram.com/byleticiaacalisto" rel="noopener" aria-label="Instagram">' + svg("instagram") + "</a>";
+    var temIg = redes.some(function (l) { return l.icone === "instagram"; });
+    document.getElementById("redes").innerHTML = (temIg ? "" : ig) + redes.map(function (l) {
+      return '<a href="' + esc(urlSegura(l.url)) + '" rel="noopener" aria-label="' + esc(l.titulo) + '" data-id="' + esc(l.id || "") + '">' + svg(l.icone) + "</a>";
+    }).join("");
+
+    var html = "", secaoAtual = null, n = 0;
+    links.filter(function (l) { return l.estilo !== "icone"; }).forEach(function (l) {
+      var secao = (l.secao || "").trim();
+      if (secao && secao !== secaoAtual) html += '<h2 class="secao anima" style="animation-delay:' + (0.2 + n * 0.05) + 's">' + enfeitar(secao) + "</h2>";
+      secaoAtual = secao || secaoAtual;
+      html += '<a class="link anima' + (l.estilo === "destaque" ? " destaque" : "") + '" style="animation-delay:' + (0.22 + n * 0.05) + 's" href="' + esc(urlSegura(l.url)) + '" rel="noopener" data-id="' + esc(l.id || "") + '">' +
+        '<span class="link-icone">' + svg(l.icone) + "</span>" +
+        '<span class="link-texto"><span class="link-titulo">' + enfeitar(l.titulo) + "</span>" +
+        (l.subtitulo ? '<span class="link-sub">' + esc(l.subtitulo) + "</span>" : "") + "</span>" + SETA + "</a>";
+      n++;
+    });
+    document.getElementById("lista").innerHTML = html || '<p class="aviso">Em breve, novidades por aqui.</p>';
+  }
+
+  document.addEventListener("click", function (e) {
+    if (PREVIA && e.target.closest("a")) { e.preventDefault(); return; }
+    var a = e.target.closest("a[data-id]");
+    if (a) contarClique(a.getAttribute("data-id"));
+  });
+
+  Promise.all([
+    fetch(URL_SB + "/rest/v1/bio_perfil?select=nome,frase,foto_url&id=eq.1", { headers: CAB }).then(function (r) { if (!r.ok) throw r; return r.json(); }),
+    fetch(URL_SB + "/rest/v1/bio_links?select=id,titulo,subtitulo,url,icone,estilo,secao,ordem&ativo=eq.true&order=ordem.asc,created_at.asc", { headers: CAB }).then(function (r) { if (!r.ok) throw r; return r.json(); })
+  ]).then(function (res) {
+    desenhar(res[0][0] || RESERVA.perfil, res[1]);
+  }).catch(function () {
+    desenhar(RESERVA.perfil, RESERVA.links);
+  });
+
+  // visita (uma por aba)
+  try {
+    if (!PREVIA && !sessionStorage.getItem("bio_visitou")) {
+      sessionStorage.setItem("bio_visitou", "1");
+      fetch(URL_SB + "/rest/v1/rpc/bio_visita", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, CAB), body: "{}" }).catch(function () {});
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
