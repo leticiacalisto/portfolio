@@ -7968,6 +7968,7 @@
       try {
         localStorage.setItem("painelAbaAtiva", botao.dataset.tab);
       } catch (erro) {}
+      if (typeof cfgGravar === "function" && cfgPronta) cfgGravar("aba_ativa", botao.dataset.tab);
       fecharMenuMobile();
     });
   });
@@ -26624,12 +26625,13 @@ ${botao}
     const badge = document.getElementById("notifBadge");
     badge.hidden = !naoLidas.length;
     badge.textContent = naoLidas.length > 9 ? "9+" : String(naoLidas.length);
-    // o sino mostra só as 10 últimas; o resto fica na central
-    const lista = todas.slice(0, 10);
+    // o sino mostra só 10: primeiro o que ainda está pendente, depois o que já se resolveu sozinho
+    const resolvidas = new Set(todas.filter((n) => notifResolvida(n, lidas)).map((n) => n.chave));
+    const lista = todas.filter((n) => !resolvidas.has(n.chave)).concat(todas.filter((n) => resolvidas.has(n.chave))).slice(0, 10);
     document.getElementById("notifLista").innerHTML = lista.length
       ? lista
           .map((n, i) => {
-            const lida = lidas.has(n.chave);
+            const lida = lidas.has(n.chave) || resolvidas.has(n.chave);
             return `<button type="button" class="notif-item${lida ? " lida" : ""}" data-notif-i="${i}">
               <span class="notif-icone">${ICONES_NOTIF[n.tipo] || "•"}</span>
               <span class="notif-corpo"><b>${esc(n.titulo)}</b><span>${esc(n.texto || "")}</span></span>
@@ -26676,14 +26678,38 @@ ${botao}
     if ((cfgLer(CFG_NOTIF_RESOLVIDAS, []) || []).includes(n.chave)) return true;
     const d = n.destino || {};
     try {
-      if (n.tipo === "conquista" || n.tipo === "meta" || n.tipo === "roteiro" || n.tipo === "contrato" || n.tipo === "entrega" || n.tipo === "sazonal") return lidas.has(n.chave);
+      const diaDoAviso = n.dia || diaIso(n.em) || hojeIso();
+      // Pedido de ajuste/revisão: resolve sozinho quando você manda a nova versão (ou a marca aprova)
+      if ((n.tipo === "roteiro" || n.tipo === "entrega") && !String(n.chave).endsWith(":aprovado")) {
+        const [, id, versao, status] = String(n.chave).split(":");
+        const lista = n.tipo === "roteiro" ? (roteirosCarregados ? roteirosCache : null) : typeof entregasCarregadas !== "undefined" && entregasCarregadas ? entregasCache : null;
+        if (lista) {
+          const atual = lista.find((x) => String(x.id) === id);
+          if (!atual || Number(atual.versao) > Number(versao) || atual.status !== status) return true;
+        }
+      }
+      if (n.tipo === "conquista" || n.tipo === "meta" || n.tipo === "roteiro" || n.tipo === "contrato" || n.tipo === "entrega" || n.tipo === "sazonal" || n.tipo === "briefing") return lidas.has(n.chave);
+      // Resposta no formulário: resolve quando vira oportunidade (ou quando você abre)
+      if (n.tipo === "lead") {
+        const lead = (leadsCache || []).find((l) => String(l.id) === String(d.id));
+        return lidas.has(n.chave) || !!(lead && lead.oportunidade_id);
+      }
+      // Direito de uso que expirava naquele dia: passou o dia, sai da lista
+      if (n.tipo === "direito") return lidas.has(n.chave) || diaDoAviso < hojeIso();
       if (n.tipo === "followup" && d.tipo === "oportunidade" && oportunidadesCache.length) {
         const op = oportunidadesCache.find((o) => o.id === d.id);
-        return !op || !oportunidadeAberta(op) || !op.proximo_followup || op.proximo_followup > (n.dia || hojeIso());
+        // feito = você registrou contato depois do aviso, a data andou pra frente ou a oportunidade fechou/parou
+        return !op || !oportunidadeAberta(op) || !op.proximo_followup || op.proximo_followup > diaDoAviso || (!!op.ultimo_contato && op.ultimo_contato >= diaDoAviso);
+      }
+      // "Follow-ups pendentes" (o resumo dos que não couberam): resolve quando não sobra nenhum além dos listados
+      if (n.tipo === "followup" && d.tipo === "aba" && oportunidadesCache.length) {
+        if (diaDoAviso < hojeIso()) return true;
+        const hoje = hojeIso();
+        return oportunidadesCache.filter((o) => oportunidadeAberta(o) && o.proximo_followup && o.proximo_followup <= hoje).length <= MAX_FOLLOWUPS_INDIVIDUAIS;
       }
       if (n.tipo === "nutricao" && oportunidadesCache.length) {
         const op = oportunidadesCache.find((o) => o.id === d.id);
-        return !op || oportunidadeAberta(op) || !op.data_retorno || op.data_retorno > (n.dia || hojeIso());
+        return !op || oportunidadeAberta(op) || !op.data_retorno || op.data_retorno > diaDoAviso || (!!op.ultimo_contato && op.ultimo_contato >= diaDoAviso);
       }
       if (n.tipo === "reativacao" && empresasCache.length) {
         const emp = empresasCache.find((e) => e.id === d.id);
@@ -26732,8 +26758,8 @@ ${botao}
     const lidas = new Set(cfgLer(CFG_NOTIF_LIDAS, []) || []);
     const todas = todasNotificacoes();
     const visiveis = todas.filter((n) => {
-      const lida = lidas.has(n.chave);
       const resolvida = notifResolvida(n, lidas);
+      const lida = lidas.has(n.chave) || resolvida;
       if (filtroNotifLeitura === "nao-lidas" && lida) return false;
       if (filtroNotifLeitura === "lidas" && !lida) return false;
       if (filtroNotifSituacao === "pendentes" && resolvida) return false;
@@ -26753,8 +26779,8 @@ ${botao}
         const dia = diaIso(n.em) || hojeIso();
         const cabecalho = dia !== diaAtual ? `<h3 class="notif-dia">${esc(rotuloDiaNotif(dia))}</h3>` : "";
         diaAtual = dia;
-        const lida = lidas.has(n.chave);
         const resolvida = notifResolvida(n, lidas);
+        const lida = lidas.has(n.chave) || resolvida;
         const hora = new Date(n.em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
         return `${cabecalho}<div class="notif-linha${lida ? " lida" : ""}" data-nc-i="${i}" role="button" tabindex="0">
           <span class="notif-icone">${ICONES_NOTIF[n.tipo] || "•"}</span>
@@ -26762,7 +26788,7 @@ ${botao}
             <span class="notif-selos"><span class="notif-selo ${resolvida ? "resolvida" : "pendente"}">${resolvida ? "Resolvida" : "Pendente"}</span><span class="notif-hora">${esc(hora)}</span>${lida ? "" : '<span class="notif-ponto" style="margin:0"></span>'}</span>
           </span>
           <span class="notif-acoes-linha">
-            <button type="button" data-nc-lida="${i}" title="${lida ? "Marcar como não lida" : "Marcar como lida"}">${lida ? "Não lida" : "Lida"}</button>
+            ${resolvida && !lidas.has(n.chave) ? "" : `<button type="button" data-nc-lida="${i}" title="${lida ? "Marcar como não lida" : "Marcar como lida"}">${lida ? "Não lida" : "Lida"}</button>`}
             ${!resolvida || manuais.has(n.chave) ? `<button type="button" data-nc-resolver="${i}" title="${resolvida ? "Reabrir (volta para pendente)" : "Marcar como resolvida"}">${resolvida ? "Reabrir" : "Resolver"}</button>` : ""}
           </span>
         </div>`;
@@ -30757,6 +30783,18 @@ ${videos}`;
     const abaSalva = abaDoLink || localStorage.getItem("painelAbaAtiva");
     const botaoSalvo = abaSalva && abaSalva !== "principal" && [...botoesNav].find((b) => b.dataset.tab === abaSalva);
     if (botaoSalvo) botaoSalvo.click();
+    // Se este navegador perdeu a lembrança (aba nova, app reaberto, outro aparelho), usa a
+    // última página gravada no painel assim que as configurações chegarem
+    else if (!abaDoLink) {
+      const tentar = (n) => {
+        if (!cfgPronta) return n > 0 && setTimeout(() => tentar(n - 1), 500);
+        const daNuvem = cfgLer("aba_ativa", null);
+        const atual = (document.querySelector(".item-nav.ativo") || { dataset: {} }).dataset.tab;
+        const botao = daNuvem && daNuvem !== "principal" && atual === "principal" && [...botoesNav].find((b) => b.dataset.tab === daNuvem);
+        if (botao) botao.click();
+      };
+      tentar(20);
+    }
   } catch (erro) {}
 })();
 </script>
