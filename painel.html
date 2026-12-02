@@ -2796,6 +2796,73 @@
     .grade-op, .grade-op.grade-quatro{ grid-template-columns:repeat(2, minmax(0,1fr)); }
   }
 
+  /* ---- Balões coloridos (tons clarinhos do próprio painel) em Modelos, Prospecção, Precificação e Afiliados.
+     Os quadros continuam brancos; quem ganha cor são os balões: cartões de modelo, pacotes, favoritas, pílulas. ---- */
+  :root{ --p-lilas:#F3EFFA; --p-lilas-txt:#6B5BA8; --p-verde:#EAF5EE; --p-verde-txt:#2D7A4F; --p-amarelo:#FCF3DE; --p-amarelo-txt:#8A6416; --p-rosa:#FDEEEC; --p-rosa-txt:#B5473F; }
+  .tema-marca .prosp-bloco h3 span{ background:var(--p-lilas); color:var(--p-lilas-txt); }
+  /* Precificação */
+  .tema-marca .prec-res-total b{ color:var(--grafite); }
+  .tema-marca .prec-res-linha.prec-desconto b{ color:var(--p-verde-txt); }
+  .tema-marca .prec-pacote{ border:0; border-radius:18px; }
+  .tema-marca .prec-pacote .prosp-campo{ border-color:transparent; }
+  .tema-marca .prec-pacote:nth-child(4n+1){ background:var(--p-lilas); }
+  .tema-marca .prec-pacote:nth-child(4n+2){ background:var(--p-verde); }
+  .tema-marca .prec-pacote:nth-child(4n+3){ background:var(--p-amarelo); }
+  .tema-marca .prec-pacote:nth-child(4n+4){ background:var(--p-rosa); }
+  .tema-marca .prec-pacote:nth-child(4n+1) .prec-pacote-total b{ color:var(--p-lilas-txt); }
+  .tema-marca .prec-pacote:nth-child(4n+2) .prec-pacote-total b{ color:var(--p-verde-txt); }
+  .tema-marca .prec-pacote:nth-child(4n+3) .prec-pacote-total b{ color:var(--p-amarelo-txt); }
+  .tema-marca .prec-pacote:nth-child(4n+4) .prec-pacote-total b{ color:var(--p-rosa-txt); }
+  .tema-marca .prec-pacote-total b{ font-size:1.1rem; margin-left:4px; }
+  /* Modelos: cada sequência com a sua cor nos cartões */
+  .tema-marca .modelo-passo{ border-color:transparent; }
+  .tema-marca .grupo-modelos:nth-child(4n+1) .modelo-passo{ background:var(--p-lilas); }
+  .tema-marca .grupo-modelos:nth-child(4n+2) .modelo-passo{ background:var(--p-verde); }
+  .tema-marca .grupo-modelos:nth-child(4n+3) .modelo-passo{ background:var(--p-amarelo); }
+  .tema-marca .grupo-modelos:nth-child(4n+4) .modelo-passo{ background:var(--p-rosa); }
+  .tema-marca .modelo-passo .num-modelo, .tema-marca .modelo-passo .canal-modelo{ background:rgba(255,255,255,.8); }
+  .tema-marca .grupo-modelos:nth-child(4n+2) :is(.num-modelo, .quando-modelo){ color:var(--p-verde-txt); }
+  .tema-marca .grupo-modelos:nth-child(4n+3) :is(.num-modelo, .quando-modelo){ color:var(--p-amarelo-txt); }
+  .tema-marca .grupo-modelos:nth-child(4n+4) :is(.num-modelo, .quando-modelo){ color:var(--p-rosa-txt); }
+  /* Prospecção: pílulas de situação e números em balão */
+  .tema-marca .cartoes-prosp .cartao-fluxo:nth-child(4n+1){ background:var(--p-lilas); border-color:transparent; }
+  .tema-marca .cartoes-prosp .cartao-fluxo:nth-child(4n+2){ background:var(--p-verde); border-color:transparent; }
+  .tema-marca .cartoes-prosp .cartao-fluxo:nth-child(4n+3){ background:var(--p-amarelo); border-color:transparent; }
+  .tema-marca .cartoes-prosp .cartao-fluxo:nth-child(4n+4){ background:var(--p-rosa); border-color:transparent; }
+  /* Afiliados */
+  .tema-marca .afi-cupom{ background:var(--p-lilas); color:var(--p-lilas-txt); }
+  .afi-col-fav{ width:44px; }
+  .afi-fav{ border:0; background:none; padding:2px 4px; font-size:1.15rem; line-height:1; color:var(--cinza-claro); cursor:pointer; }
+  .afi-fav.ativo{ color:#D9A21B; }
+  .afi-fav:hover{ color:#B7791F; }
+  .afi-favoritos{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; margin:0 0 18px; }
+  .afi-favoritos[hidden]{ display:none; }
+  .afi-balao{ position:relative; display:flex; flex-direction:column; gap:10px; padding:14px 16px; border-radius:18px; cursor:pointer; color:var(--grafite); }
+  .afi-balao:nth-child(4n+1){ background:var(--p-lilas); }
+  .afi-balao:nth-child(4n+2){ background:var(--p-verde); }
+  .afi-balao:nth-child(4n+3){ background:var(--p-amarelo); }
+  .afi-balao:nth-child(4n+4){ background:var(--p-rosa); }
+  .afi-balao-marca{ padding-right:24px; font-family:var(--fonte-impacto); font-size:.98rem; font-weight:600; line-height:1.2; }
+  .afi-balao .afi-fav{ position:absolute; top:10px; right:10px; }
+  .afi-balao-linha{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:.78rem; }
+  .afi-balao .afi-cupom{ background:rgba(255,255,255,.85); color:var(--grafite); }
+  .afi-balao .afi-copiar{ background:rgba(255,255,255,.7); border-color:transparent; }
+  .afi-balao .afi-dominio{ color:inherit; }
+  .afi-balao-obs{ margin:0; font-size:.76rem; line-height:1.4; color:var(--texto-suave); }
+  /* Atalhos */
+  .lista-atalhos{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px 22px; margin:6px 0 4px; }
+  .linha-atalho{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid var(--borda); font-size:.86rem; }
+  .lista-atalhos label.linha-atalho{ display:flex; margin:0; font-weight:500; }
+  .linha-atalho input{ margin-left:auto; flex:none; width:58px; padding:6px 8px; border:1px solid var(--borda); border-radius:10px; text-align:center; font:inherit; font-weight:700; text-transform:none; }
+  .linha-atalho input.conflito{ border-color:#C4453C; background:#FBEDEC; }
+  .linha-atalho kbd, .atalhos-fixos kbd{ display:inline-block; min-width:22px; padding:2px 7px; border-radius:6px; background:var(--p-lilas); border:1px solid #E3D9F8; font-family:inherit; font-size:.78rem; font-weight:700; text-align:center; }
+  .atalhos-fixos{ display:flex; flex-wrap:wrap; gap:8px 18px; margin:14px 0 0; font-size:.82rem; color:var(--texto-suave); }
+  .atalhos-aviso{ min-height:1.2em; margin:8px 0 0; font-size:.8rem; color:#C4453C; }
+  @media (max-width: 640px){ .lista-atalhos{ grid-template-columns:minmax(0,1fr); } }
+
+  /* Digitando: nada anima nem desliza enquanto ela escreve */
+  body.digitando *, body.digitando *::before, body.digitando *::after{ animation:none !important; transition:none !important; }
+
   /* Precificação */
   .prec-grade{ display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:24px; align-items:start; }
   .prec-resumo{ position:sticky; top:90px; }
@@ -4517,6 +4584,9 @@
         <button type="button" class="btn-ferramenta-tabela btn-chave-supadata" id="btnChaveSupadata" title="Chave da Supadata" aria-label="Chave da Supadata" hidden>
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3"/><path d="M17 6l3 3"/><path d="M14.5 8.5l2 2"/></svg>
         </button>
+        <button type="button" class="btn-ferramenta-tabela" id="btnAtalhos" title="Atalhos do teclado" aria-label="Atalhos do teclado">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.2"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></svg>
+        </button>
         <button type="button" class="btn-ferramenta-tabela btn-ocultar-dados" id="btnOcultarDados" title="Ocultar dados sensíveis (valores e e-mails)" aria-label="Ocultar dados sensíveis" aria-pressed="false">
           <svg class="olho-aberto" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
           <svg class="olho-fechado" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.9 9.9 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4"/><path d="M6.6 6.6A16.6 16.6 0 0 0 2 12s4 7 10 7a9.7 9.7 0 0 0 4.4-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
@@ -5331,7 +5401,7 @@
         </div>
       </div>
     </section>
-    <section id="painel-comercial-modelos" class="painel-aba" hidden>
+    <section id="painel-comercial-modelos" class="painel-aba tema-marca" hidden>
       <div class="painel-quadro-secao">
         <div class="topo-quadro" style="justify-content:flex-end;">
           <div class="acoes-topo-quadro">
@@ -5366,7 +5436,7 @@
         <div id="listaModelos"></div>
       </div>
     </section>
-    <section id="painel-comercial-precificacao" class="painel-aba" hidden>
+    <section id="painel-comercial-precificacao" class="painel-aba tema-marca" hidden>
       <div class="painel-quadro-secao prosp prec">
         <div class="prec-grade prec-montar">
           <section class="prosp-bloco">
@@ -5435,7 +5505,7 @@
         </div>
       </div>
     </section>
-    <section id="painel-comercial-disparos" class="painel-aba" hidden>
+    <section id="painel-comercial-disparos" class="painel-aba tema-marca" hidden>
       <div class="painel-quadro-secao prosp">
         <p class="prosp-aviso" id="prospAvisoSql" hidden></p>
 
@@ -5966,7 +6036,7 @@
         </div>
       </div>
     </section>
-    <section id="painel-cc-afiliados" class="painel-aba" hidden>
+    <section id="painel-cc-afiliados" class="painel-aba tema-marca" hidden>
       <div class="painel-quadro-secao">
         <div class="topo-quadro">
           <p class="afi-resumo" id="resumoAfiliados"></p>
@@ -5980,10 +6050,11 @@
             <button type="button" class="btn-novo-card" id="btnNovoAfiliado">+ Novo afiliado</button>
           </div>
         </div>
+        <div class="afi-favoritos" id="afiFavoritos" hidden></div>
         <div class="tabela-cheia-wrap">
           <table class="tabela-contratos tabela-afiliados" id="tabelaAfiliados">
             <thead>
-              <tr><th>Marca</th><th>Cupom</th><th>Link de afiliado</th><th>Observações</th><th>Ativo</th></tr>
+              <tr><th class="afi-col-fav" title="Favoritas">★</th><th>Marca</th><th>Cupom</th><th>Link de afiliado</th><th>Observações</th><th>Ativo</th></tr>
             </thead>
             <tbody id="corpoTabelaAfiliados"></tbody>
           </table>
@@ -7586,6 +7657,27 @@
   </div>
 </div>
 
+<div class="overlay-modal" id="overlayAtalhos" hidden>
+  <div class="modal-quadro modal-largo-limpo">
+    <div class="cabecalho-largo-limpo">
+      <div>
+        <span class="eyebrow-largo-limpo">Teclado</span>
+        <h3>Atalhos do painel</h3>
+      </div>
+    </div>
+    <p class="texto-pequeno">Aperte a tecla fora de um campo de texto para ir direto à página. Letra minúscula = só a tecla; maiúscula = Shift + a tecla. Deixe vazio para não ter atalho.</p>
+    <div class="lista-atalhos" id="listaAtalhos"></div>
+    <p class="atalhos-aviso" id="avisoAtalhos"></p>
+    <div class="atalhos-fixos"><span><kbd>N</kbd> nova campanha</span><span><kbd>V</kbd> alterna a visualização (Kanban, lista…)</span></div>
+    <div class="acoes-modal-quadro">
+      <button type="button" class="btn-cancelar-quadro" id="btnPadraoAtalhos">Voltar ao padrão</button>
+      <span style="flex-grow:1"></span>
+      <button type="button" class="btn-cancelar-quadro" id="btnCancelarAtalhos">Cancelar</button>
+      <button type="button" class="btn-salvar-quadro" id="btnSalvarAtalhos">Salvar atalhos</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay-modal" id="overlayRespostaMarca" hidden>
   <div class="modal-quadro modal-largo-limpo modal-resposta">
     <div class="cabecalho-largo-limpo">
@@ -7706,6 +7798,29 @@
 
 <script>
 (async function () {
+  // ---------------------------------------------------------------
+  // DIGITANDO: enquanto ela escreve em qualquer campo, a tela fica parada.
+  // Sem animação nem transição (body.digitando) e as atualizações
+  // automáticas (visitas, roteiros, briefings, entregas, leads) esperam
+  // alguns segundos sem digitar para redesenhar a tela.
+  // ---------------------------------------------------------------
+  let ultimaDigitacao = 0;
+  function digitandoAgora(ms = 6000) {
+    return Date.now() - ultimaDigitacao < ms;
+  }
+  (function marcarDigitacao() {
+    let soltar = null;
+    const marca = (evento) => {
+      if (!evento.target || !evento.target.closest || !evento.target.closest("input, textarea, select, [contenteditable]")) return;
+      ultimaDigitacao = Date.now();
+      document.body.classList.add("digitando");
+      clearTimeout(soltar);
+      soltar = setTimeout(() => document.body.classList.remove("digitando"), 1500);
+    };
+    document.addEventListener("input", marca, true);
+    document.addEventListener("keydown", marca, true);
+  })();
+
   // ---------------------------------------------------------------
   // GUARDA DE AUTENTICAÇÃO: só continua se houver sessão válida
   // ---------------------------------------------------------------
@@ -21022,7 +21137,7 @@ E me conta: vocês querem renovar o direito de uso desse vídeo ou preferem test
     cadencia: "PROPOSTA",
     toque: null,
     assunto: "Orçamento {{marca}} x Letícia Calisto",
-    ordem: 0,
+    ordem: 59,
     corpo: `Oi, {{contato}}! Tudo bem? 😊
 
 Obrigada por me contar mais sobre o projeto. Montei o orçamento com base no que conversamos:
@@ -24137,16 +24252,75 @@ ${botao}
   // H Início · D Dashboard · T Tarefas · P Produção · C Campanhas · R Resultados · F Fluxo de caixa ·
   // Shift+D DRE da empresa · O Oportunidades · M Marcas · Q Modelos · E Prospecção · S Portfólio ·
   // I Insights · Shift+C Calendário · Shift+T Transcrições · B Brainstorm · A Afiliados
-  const ATALHOS_PAGINAS = {
+  const ATALHOS_PADRAO = {
     h: "principal", d: "gp-dashboard", t: "gp-tarefas", p: "gp-quadro", c: "crm-contratos",
     r: "fin-resultados", f: "fin-fluxo-caixa", D: "@empresa.html",
     o: "comercial-oportunidades", m: "comercial-empresas", q: "comercial-modelos", e: "comercial-disparos", s: "portfolio",
     i: "cc-insights", C: "cc-criacao", T: "cc-roteiros", b: "cc-brainstorm", a: "cc-afiliados",
+    P: "comercial-precificacao",
   };
+  // Os que ela muda na janela de atalhos ficam em painel_config ("atalhos_paginas")
+  const TECLAS_RESERVADAS = ["n", "N", "v", "V"];
+  function atalhosAtuais() {
+    const salvos = cfgLer("atalhos_paginas", null);
+    return salvos && typeof salvos === "object" ? salvos : ATALHOS_PADRAO;
+  }
+  const descreverTecla = (k) => (k && k !== k.toLowerCase() ? "Shift + " + k : k ? k.toUpperCase() : "");
+  const overlayAtalhos = document.getElementById("overlayAtalhos");
+  function paginasDoMenu() {
+    return [...document.querySelectorAll(".nav-sidebar .item-nav")]
+      .map((b) => ({ alvo: b.dataset.tab || (b.dataset.link ? "@" + b.dataset.link : ""), nome: (b.querySelector(".rotulo-item") || b).textContent.trim() }))
+      .filter((p) => p.alvo);
+  }
+  function montarListaAtalhos(mapa) {
+    const porAlvo = {};
+    Object.entries(mapa).forEach(([tecla, alvo]) => (porAlvo[alvo] = tecla));
+    document.getElementById("listaAtalhos").innerHTML = paginasDoMenu()
+      .map((p) => `<label class="linha-atalho"><span>${esc(p.nome)}</span><input type="text" maxlength="1" data-alvo-atalho="${esc(p.alvo)}" value="${esc(porAlvo[p.alvo] || "")}" title="${esc(descreverTecla(porAlvo[p.alvo]) || "Sem atalho")}" autocomplete="off" spellcheck="false"></label>`)
+      .join("");
+    conferirAtalhos();
+  }
+  function lerAtalhosDaJanela() {
+    const mapa = {};
+    document.querySelectorAll("#listaAtalhos [data-alvo-atalho]").forEach((i) => {
+      const k = i.value.trim();
+      if (k) mapa[k] = mapa[k] ? mapa[k] + "|" + i.dataset.alvoAtalho : i.dataset.alvoAtalho;
+    });
+    return mapa;
+  }
+  function conferirAtalhos() {
+    const mapa = lerAtalhosDaJanela();
+    const problemas = [];
+    document.querySelectorAll("#listaAtalhos [data-alvo-atalho]").forEach((i) => {
+      const k = i.value.trim();
+      const ruim = !!k && (String(mapa[k]).includes("|") || TECLAS_RESERVADAS.includes(k));
+      i.classList.toggle("conflito", ruim);
+      i.title = k ? descreverTecla(k) : "Sem atalho";
+      if (ruim) problemas.push(descreverTecla(k));
+    });
+    const aviso = [...new Set(problemas)];
+    document.getElementById("avisoAtalhos").textContent = aviso.length ? "Repetido ou reservado: " + aviso.join(", ") + ". Cada tecla só pode abrir uma página (N e V já têm função)." : "";
+    document.getElementById("btnSalvarAtalhos").disabled = !!aviso.length;
+  }
+  document.getElementById("btnAtalhos").addEventListener("click", () => {
+    montarListaAtalhos(atalhosAtuais());
+    overlayAtalhos.hidden = false;
+  });
+  document.getElementById("listaAtalhos").addEventListener("input", conferirAtalhos);
+  document.getElementById("btnPadraoAtalhos").addEventListener("click", () => montarListaAtalhos(ATALHOS_PADRAO));
+  document.getElementById("btnCancelarAtalhos").addEventListener("click", () => (overlayAtalhos.hidden = true));
+  overlayAtalhos.addEventListener("click", (evento) => {
+    if (evento.target === overlayAtalhos) overlayAtalhos.hidden = true;
+  });
+  document.getElementById("btnSalvarAtalhos").addEventListener("click", async () => {
+    await cfgGravar("atalhos_paginas", lerAtalhosDaJanela());
+    overlayAtalhos.hidden = true;
+    mostrarAviso("Atalhos salvos");
+  });
   document.addEventListener("keydown", (evento) => {
     if (!evento.key || evento.key.length !== 1) return;
     const letra = evento.key.toLowerCase();
-    const aba = ATALHOS_PAGINAS[evento.shiftKey ? letra.toUpperCase() : letra];
+    const aba = atalhosAtuais()[evento.shiftKey ? letra.toUpperCase() : letra];
     if (!aba || evento.ctrlKey || evento.metaKey || evento.altKey) return;
     if ((evento.target.closest && evento.target.closest("input, textarea, select, [contenteditable]")) || document.querySelector(".overlay-modal:not([hidden])")) return;
     const botao = aba.startsWith("@") ? document.querySelector(`.item-nav[data-link="${aba.slice(1)}"]`) : document.querySelector(`.item-nav[data-tab="${aba}"]`);
@@ -25660,7 +25834,7 @@ ${botao}
 
   carregarBriefings().catch((erro) => console.error(erro));
   // Briefing novo chega com a página aberta: confere de tempos em tempos
-  setInterval(() => { if (!document.hidden) carregarBriefings().catch((erro) => console.error(erro)); }, 120000);
+  setInterval(() => { if (!document.hidden && !digitandoAgora()) carregarBriefings().catch((erro) => console.error(erro)); }, 120000);
 
   // ---------------------------------------------------------------
   // ROTEIROS (página pública /roteiro; tabela e funções em
@@ -25888,7 +26062,7 @@ ${botao}
   carregarRoteiros().catch((erro) => console.error(erro));
   // Resposta da marca com a página aberta: confere de tempos em tempos
   // (só com a aba à vista: escondida não gasta tráfego; ao voltar, confere na hora)
-  setInterval(() => { if (!document.hidden) carregarRoteiros().catch((erro) => console.error(erro)); }, 60000);
+  setInterval(() => { if (!document.hidden && !digitandoAgora()) carregarRoteiros().catch((erro) => console.error(erro)); }, 60000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && roteirosCarregados) carregarRoteiros().catch((erro) => console.error(erro));
   });
@@ -26075,7 +26249,7 @@ ${botao}
 
   carregarEntregas().catch((erro) => console.error(erro));
   // Linhas pequenas: confere a cada 2 min com a aba à vista, e ao voltar pra aba
-  setInterval(() => { if (!document.hidden) carregarEntregas().catch((erro) => console.error(erro)); }, 120000);
+  setInterval(() => { if (!document.hidden && !digitandoAgora()) carregarEntregas().catch((erro) => console.error(erro)); }, 120000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && entregasCarregadas) carregarEntregas().catch((erro) => console.error(erro));
   });
@@ -26762,7 +26936,7 @@ ${botao}
     if (dispositivoNotificaAtivo()) inscreverPush().then(renderizarDispositivosNotificacao);
     // novas respostas de formulário chegam com a página aberta: confere de tempos em tempos
     setInterval(async () => {
-      if (document.hidden) return; // aba escondida não gasta tráfego
+      if (document.hidden || digitandoAgora()) return; // aba escondida não gasta tráfego; digitando, espera o próximo
       try {
         leadsCache = await buscarTudo("portfolio_leads");
         await converterLeadsEmOportunidades();
@@ -26799,7 +26973,7 @@ ${botao}
       }
       atualizandoEventos = false;
     }
-    setInterval(() => { if (!document.hidden) atualizarEventosPortfolio(); }, 60000);
+    setInterval(() => { if (!document.hidden && !digitandoAgora()) atualizarEventosPortfolio(); }, 60000);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) atualizarEventosPortfolio();
     });
@@ -28958,20 +29132,48 @@ ${botao}
     renderizarAfiliados();
   }
 
+  // Favoritas: ids em painel_config ("afiliados_favoritos"); aparecem em balões no topo e primeiro na tabela
+  function afiliadoFavorito(id) {
+    return (cfgLer("afiliados_favoritos", []) || []).includes(id);
+  }
+  async function alternarAfiliadoFavorito(id) {
+    const atuais = cfgLer("afiliados_favoritos", []) || [];
+    await cfgGravar("afiliados_favoritos", atuais.includes(id) ? atuais.filter((x) => x !== id) : atuais.concat(id));
+    renderizarAfiliados();
+  }
+  function renderizarFavoritosAfiliados() {
+    const caixa = document.getElementById("afiFavoritos");
+    if (!caixa) return;
+    const favs = afiliadosCache.filter((a) => afiliadoFavorito(a.id)).sort((a, b) => a.marca.localeCompare(b.marca, "pt-BR"));
+    caixa.hidden = !favs.length;
+    caixa.innerHTML = favs
+      .map(
+        (a) => `<div class="afi-balao" data-afi-balao="${a.id}" title="Abrir ${esc(a.marca)}">
+        <button type="button" class="afi-fav ativo" data-afi-fav="${a.id}" title="Tirar das favoritas" aria-label="Tirar das favoritas">★</button>
+        <span class="afi-balao-marca">${esc(a.marca)}</span>
+        ${a.cupom ? `<span class="afi-balao-linha"><span class="afi-cupom">${esc(a.cupom)}</span><button type="button" class="afi-copiar" data-afi-copiar="${esc(a.cupom)}">Copiar cupom</button></span>` : ""}
+        ${a.link ? `<span class="afi-balao-linha"><button type="button" class="afi-copiar" data-afi-copiar="${esc(a.link)}">Copiar link</button><a class="afi-dominio" href="${esc(a.link)}" target="_blank" rel="noopener">abrir ↗</a></span>` : ""}
+        ${a.observacoes ? `<p class="afi-balao-obs">${esc(a.observacoes)}</p>` : ""}
+      </div>`
+      )
+      .join("");
+  }
+
   function renderizarAfiliados() {
     const corpo = document.getElementById("corpoTabelaAfiliados");
     if (!corpo) return;
+    renderizarFavoritosAfiliados();
     if (!afiliadosDisponivel) {
-      corpo.innerHTML = `<tr><td colspan="5" class="texto-vazio">Ainda falta rodar js/afiliados-setup.sql no Supabase.</td></tr>`;
+      corpo.innerHTML = `<tr><td colspan="6" class="texto-vazio">Ainda falta rodar js/afiliados-setup.sql no Supabase.</td></tr>`;
       return;
     }
     if (!afiliadosCache.length) {
-      corpo.innerHTML = `<tr><td colspan="5" class="texto-vazio">Nenhum afiliado cadastrado ainda.</td></tr>`;
+      corpo.innerHTML = `<tr><td colspan="6" class="texto-vazio">Nenhum afiliado cadastrado ainda.</td></tr>`;
       return;
     }
     const ativoAfi = (a) => a.ativo !== false;
     const daVisao = afiliadosCache.filter((a) => (visaoAfiliados === "todos" ? true : visaoAfiliados === "inativos" ? !ativoAfi(a) : ativoAfi(a)));
-    const ordenados = daVisao.sort((a, b) => a.marca.localeCompare(b.marca, "pt-BR"));
+    const ordenados = daVisao.sort((a, b) => afiliadoFavorito(b.id) - afiliadoFavorito(a.id) || a.marca.localeCompare(b.marca, "pt-BR"));
     const busca = normalizarTexto((document.getElementById("campoBuscaAfiliados") || {}).value || "");
     const visiveis = busca ? ordenados.filter((a) => normalizarTexto([a.marca, a.cupom, a.link, a.observacoes].join(" ")).includes(busca)) : ordenados;
     const ativos = afiliadosCache.filter(ativoAfi).length;
@@ -28980,7 +29182,7 @@ ${botao}
     if (resumo) resumo.textContent = `${ativos} ativa${ativos === 1 ? "" : "s"} · ${afiliadosCache.length - ativos} inativa${afiliadosCache.length - ativos === 1 ? "" : "s"} · ${comCupom} cupo${comCupom === 1 ? "m" : "ns"} ativo${comCupom === 1 ? "" : "s"}` + (busca ? ` · mostrando ${visiveis.length}` : "");
     if (!visiveis.length) {
       const motivo = busca ? `Nenhum afiliado com "${esc(busca)}".` : visaoAfiliados === "inativos" ? "Nenhuma parceria inativa." : "Nenhuma parceria ativa.";
-      corpo.innerHTML = `<tr><td colspan="5" class="texto-vazio">${motivo}</td></tr>`;
+      corpo.innerHTML = `<tr><td colspan="6" class="texto-vazio">${motivo}</td></tr>`;
       return;
     }
     const dominio = (url) => {
@@ -28990,7 +29192,8 @@ ${botao}
     corpo.innerHTML = visiveis
       .map(
         (a) => `
-      <tr data-id="${a.id}"${ativoAfi(a) ? "" : ' class="afi-inativo"'}>
+      <tr data-id="${a.id}" class="${ativoAfi(a) ? "" : "afi-inativo"} ${afiliadoFavorito(a.id) ? "afi-favorito" : ""}">
+        <td class="afi-col-fav"><button type="button" class="afi-fav ${afiliadoFavorito(a.id) ? "ativo" : ""}" data-afi-fav="${a.id}" title="${afiliadoFavorito(a.id) ? "Tirar das favoritas" : "Favoritar"}" aria-label="Favoritar">${afiliadoFavorito(a.id) ? "★" : "☆"}</button></td>
         <td class="afi-marca">${esc(a.marca)}</td>
         <td>${a.cupom ? `<span class="afi-celula"><span class="afi-cupom">${esc(a.cupom)}</span><button type="button" class="afi-copiar" data-afi-copiar="${esc(a.cupom)}">Copiar</button></span>` : vazio}</td>
         <td>${a.link ? `<span class="afi-celula"><a class="afi-dominio" href="${esc(a.link)}" target="_blank" rel="noopener" title="${esc(a.link)}">${esc(dominio(a.link))} ↗</a><button type="button" class="afi-copiar" data-afi-copiar="${esc(a.link)}">Copiar link</button></span>` : vazio}</td>
@@ -29056,6 +29259,8 @@ ${botao}
   if (corpoTabelaAfiliados) {
     corpoTabelaAfiliados.addEventListener("click", async (evento) => {
       if (evento.target.closest("a") || evento.target.closest(".chave-liga")) return;
+      const fav = evento.target.closest("[data-afi-fav]");
+      if (fav) return alternarAfiliadoFavorito(fav.dataset.afiFav);
       const copiar = evento.target.closest("[data-afi-copiar]");
       if (copiar) {
         const texto = copiar.dataset.afiCopiar;
@@ -29073,6 +29278,31 @@ ${botao}
       const linha = evento.target.closest("tr[data-id]");
       if (!linha) return;
       const a = afiliadosCache.find((x) => x.id === linha.dataset.id);
+      if (a) abrirAfiliado(a);
+    });
+  }
+
+  // Balões das favoritas: copiar, desfavoritar ou abrir
+  const caixaFavoritosAfiliados = document.getElementById("afiFavoritos");
+  if (caixaFavoritosAfiliados) {
+    caixaFavoritosAfiliados.addEventListener("click", async (evento) => {
+      if (evento.target.closest("a")) return;
+      const fav = evento.target.closest("[data-afi-fav]");
+      if (fav) return alternarAfiliadoFavorito(fav.dataset.afiFav);
+      const copiar = evento.target.closest("[data-afi-copiar]");
+      if (copiar) {
+        const rotulo = copiar.textContent;
+        try {
+          await navigator.clipboard.writeText(copiar.dataset.afiCopiar);
+          copiar.textContent = "Copiado ✓";
+          setTimeout(() => (copiar.textContent = rotulo), 1600);
+        } catch (e) {
+          window.prompt("Copie:", copiar.dataset.afiCopiar);
+        }
+        return;
+      }
+      const balao = evento.target.closest("[data-afi-balao]");
+      const a = balao && afiliadosCache.find((x) => x.id === balao.dataset.afiBalao);
       if (a) abrirAfiliado(a);
     });
   }
