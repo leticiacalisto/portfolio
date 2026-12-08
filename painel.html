@@ -693,7 +693,6 @@
   .filtros-arquivadas{ display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:10px; margin-bottom:8px; }
   .btn-ver-arquivadas{ display:block; width:100%; padding:8px; border:1px dashed var(--borda); border-radius:12px; background:none; font:inherit; font-size:.74rem; font-weight:600; color: var(--texto-suave); cursor:pointer; }
   .btn-ver-arquivadas:hover{ border-style:solid; color: var(--grafite); }
-  .nota-titulo-funil{ margin-left:6px; font-family: var(--fonte-sans); font-size:.78rem; font-weight:500; color: var(--texto-suave); }
 
   /* Edição inline nas tabelas de Marcas/Campanhas */
   .celula-nome-clicavel{ cursor:pointer; }
@@ -2361,10 +2360,28 @@
   .reputacao-periodo{ margin-left:auto; font-size:.68rem; line-height:1.4; color: var(--cinza-menu); text-align:right; }
   .dash-funis{ display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-top:0; }
   .dash-funis .cartao{ margin-bottom:0; }
-  .etapa-funil{ margin:0 auto 6px; padding:13px 34px; border-radius:0; clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 22px 100%); color: var(--grafite); display:flex; justify-content:space-between; gap:10px; font-size:.85rem; font-weight:600; min-width:150px; transition: width .3s ease; }
-  .etapa-funil .qtd{ font-weight:700; }
-  .conversao-funil{ text-align:center; font-size:.72rem; color: var(--cinza-menu); margin:-2px 0 6px; }
-  #dashFunilTotais{ margin-top:20px; }
+  /* funil: as fatias se encaixam e afinam até o Fechado; o número é o da coluna em Oportunidades */
+  .dash-prospeccao .cartao h2{ margin-bottom:4px; }
+  #dashFunilNota{ margin-top:6px; }
+  .topo-funil{ display:flex; align-items:center; justify-content:space-between; gap:10px 14px; flex-wrap:wrap; }
+  .funil{ display:flex; flex-direction:column; gap:4px; max-width:520px; margin:18px auto 0; }
+  .etapa-funil{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; width:100%; height:62px; padding:0; border:none; font:inherit; line-height:1.15; text-align:center; cursor:pointer; transition: filter .15s ease; }
+  .etapa-funil:hover, .etapa-funil:focus-visible{ filter: brightness(.94) saturate(1.1); outline:none; }
+  .etapa-funil .qtd{ font-family: var(--fonte-impacto); font-size:1.25rem; font-weight:700; }
+  .etapa-funil .nome{ font-size:.76rem; font-weight:600; }
+  .fora-funil{ display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:18px; font-size:.78rem; color: var(--texto-suave); }
+  .fora-funil button{ border:none; border-radius:999px; padding:6px 13px; background:#F4F2F7; font:inherit; font-weight:600; color: var(--grafite); cursor:pointer; }
+  .fora-funil button:hover{ background:#E9E3F6; }
+  .linhas-captacao{ margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+  .linha-captacao{ border-radius:14px; padding:14px 18px; }
+  .linha-captacao .nome{ font-size:.92rem; font-weight:700; color: var(--grafite); }
+  .linha-captacao .nome small{ margin-left:6px; font-size:.76rem; font-weight:500; color: var(--texto-suave); }
+  .numeros-captacao{ display:grid; grid-template-columns: .8fr 1fr .8fr 1.4fr; gap:10px; margin-top:10px; }
+  .numeros-captacao b{ display:block; font-size:1.12rem; font-weight:700; white-space:nowrap; }
+  .numeros-captacao span{ font-size:.72rem; color: var(--texto-suave); }
+  .linha-captacao.total{ background: var(--grafite); }
+  .linha-captacao.total :is(.nome, b, span){ color:#fff; }
+  #dashFunilIndicadores{ margin-top:18px; }
 
   /* ---- Dashboard: mesmo visual do Início (sem contornos, tons suaves, sombra leve) ---- */
   #painel-gp-dashboard .nav-mes-dash button{ border:none; background:#F3F0F9; }
@@ -2388,12 +2405,12 @@
   #painel-gp-dashboard #dashReputacao{ background:#FAF8FD; border-radius:18px; padding:20px 24px; }
   #painel-gp-dashboard .termometro span{ height:8px; }
   #painel-gp-dashboard .btn-mais-detalhes-campanha{ margin-top:4px; }
-  /* funis: a largura de cada barra segue o número (tudo zero = barras iguais, alinhadas) */
-  #painel-gp-dashboard .etapa-funil{ clip-path:none; border-radius:12px; padding:13px 20px; min-width:170px; }
-  #painel-gp-dashboard .conversao-funil{ margin:0 0 6px; }
   @media (max-width: 1100px){
     .grade-marcadores{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dash-duas-colunas, .dash-funis{ grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px){
+    .numeros-captacao{ grid-template-columns: 1fr 1fr; }
   }
 
   /* ================= MENU PRINCIPAL ================= */
@@ -4909,26 +4926,33 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
         Prospecção
       </h3>
-      <div class="dash-funis">
-        <div class="cartao"><h2>Funil Inbound</h2><div id="dashFunilInbound"></div></div>
-        <div class="cartao"><h2>Funil Outbound <small class="nota-titulo-funil">com as reativações</small></h2><div id="dashFunilOutbound"></div></div>
+      <div class="dash-funis dash-prospeccao">
+        <div class="cartao">
+          <div class="topo-funil">
+            <h2>Funil de oportunidades</h2>
+            <div class="alternador-visualizacao alternador-mini" id="filtroFunil">
+              <button type="button" class="btn-alternador ativo" data-funil="todas">Todas</button>
+              <button type="button" class="btn-alternador" data-funil="inbound">Inbound</button>
+              <button type="button" class="btn-alternador" data-funil="outbound" title="Com as reativações de clientes antigos">Outbound</button>
+            </div>
+          </div>
+          <p class="texto-pequeno" id="dashFunilNota"></p>
+          <div id="dashFunil"></div>
+        </div>
+        <div class="cartao">
+          <h2>De onde vêm as marcas</h2>
+          <p class="texto-pequeno" id="dashCaptacaoNota"></p>
+          <div id="dashCaptacao"></div>
+        </div>
       </div>
-      <div class="grade-marcadores grade-3" id="dashFunilTotais"></div>
-      <div class="grade-marcadores grade-3" id="dashFunilIndicadores" style="margin-top:18px;"></div>
-      <div class="dash-funis" style="margin-top:18px;">
-        <div class="cartao"><h2>Resposta por origem</h2><div id="dashRespostaOrigem"></div></div>
-        <div class="cartao"><h2>Receita por captação</h2><div id="dashReceitaCaptacao"></div></div>
-      </div>
-      <div class="dash-funis" style="margin-top:18px; grid-template-columns:1fr;">
-        <div class="cartao"><h2>Tempo médio em cada etapa</h2><div id="dashTempoEtapa"></div></div>
-      </div>
+      <div class="grade-marcadores" id="dashFunilIndicadores"></div>
       <button type="button" class="btn-mais-detalhes-campanha" data-dash-detalhes="prosp" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-        Mais detalhes
+        Ver mês a mês
       </button>
       <div class="dash-detalhes" data-dash-painel="prosp" hidden>
         <div class="topo-detalhes-dash">
-          <span class="texto-pequeno">Clique nos marcadores acima para ver o gráfico de cada um.</span>
+          <span class="texto-pequeno">Quantas marcas novas entraram em Oportunidades em cada mês.</span>
           <div class="alternador-visualizacao alternador-mini" data-dash-periodos="prosp">
             <button type="button" class="btn-alternador" data-dash-periodo="3">3 meses</button>
             <button type="button" class="btn-alternador ativo" data-dash-periodo="6">6 meses</button>
@@ -29014,14 +29038,14 @@ ${botao}
   // ---------------------------------------------------------------
   // DASHBOARD: marcadores do mês corrente (comparados com a média dos
   // meses anteriores), financeiro, tempo por fase, reputação de prazos
-  // e funis Inbound/Outbound. Tudo calculado dos caches já carregados.
+  // e o funil de Oportunidades. Tudo calculado dos caches já carregados.
   // ---------------------------------------------------------------
   const MESES_CURTOS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
   const rotuloMesCurto = (m) => MESES_CURTOS[Number(m.slice(5, 7)) - 1] + "/" + m.slice(2, 4);
   // "Mais detalhes": um por bloco (desempenho geral e prospecção), cada um com seus marcadores selecionados e período
   const dashGrupos = {
     geral: { aberto: false, sel: new Set(["marcas"]), periodo: "6" },
-    prosp: { aberto: false, sel: new Set(["inbound"]), periodo: "6" },
+    prosp: { aberto: false, sel: new Set(["inbound", "outbound", "reativacao"]), periodo: "6" },
   };
   const GRUPO_DO_MARCADOR = { marcas: "geral", campanhas: "geral", videos: "geral", si: "geral", inbound: "prosp", outbound: "prosp", reativacao: "prosp" };
 
@@ -29200,22 +29224,87 @@ ${botao}
       </div>`;
   }
 
-  // ---- funis (oportunidades entradas no mês corrente) ----
-  function htmlFunil(etapas, vazioNota) {
-    if (vazioNota) return `<p class="alerta-vazio">${esc(vazioNota)}</p>`;
-    const base = etapas[0].valor;
-    return etapas
-      .map((e, i) => {
-        // a largura segue o número: a 1ª etapa ocupa tudo e as outras são proporcionais a ela
-        // (com um mínimo pra caber o texto). Tudo zerado: barras iguais, alinhadas.
-        const largura = base > 0 ? Math.max(40, (e.valor / base) * 100) : 100;
-        const anterior = i ? etapas[i - 1].valor : 0;
-        const conv = i && anterior ? `<div class="conversao-funil">${Math.round((e.valor / anterior) * 100)}% da etapa anterior</div>` : "";
-        const corBase = degradeNaPosicao(i, etapas.length);
-        return `${conv}<div class="etapa-funil" style="width:${largura}%; background:${corBase}; color:${textoSobreCor(corBase)}"><span>${esc(e.nome)}</span><span class="qtd">${e.valor}</span></div>`;
-      })
-      .join("");
+  // ---- funil: o quadro de Oportunidades visto de longe ----
+  // Mês atual: cada fatia tem o mesmo número da coluna do quadro. Mês passado: como o
+  // quadro estava no último dia do mês, pelo histórico (oportunidades_eventos).
+  let filtroFunil = "todas";
+  const noFiltroFunil = (o) => filtroFunil === "todas" || (filtroFunil === "inbound" ? o.captacao === "Inbound" : o.captacao === "Outbound" || o.captacao === "Reativação");
+
+  // { idDaOportunidade: [eventos de etapa, do mais antigo ao mais novo] }
+  function etapasPorOportunidade() {
+    const porOp = {};
+    eventosOportunidadeCache.filter((e) => e.tipo === "etapa").forEach((e) => (porOp[e.oportunidade_id] = porOp[e.oportunidade_id] || []).push(e));
+    Object.values(porOp).forEach((lista) => lista.sort((a, b) => new Date(a.created_at) - new Date(b.created_at)));
+    return porOp;
   }
+  // em que coluna a oportunidade estava naquele mês ("" = em nenhuma)
+  function colunaNoMes(o, mes, historico) {
+    if (mes >= hojeIso().slice(0, 7)) return opEstaArquivada(o) ? "" : o.etapa_id;
+    if (foiGanha(o) && o.data_fechamento && o.data_fechamento.slice(0, 7) <= mes) return o.data_fechamento.startsWith(mes) ? o.etapa_id : "";
+    const ultimo = (historico[o.id] || []).filter((e) => diaLocalDe(e.created_at).slice(0, 7) <= mes).pop();
+    const etapa = ultimo && etapaOportunidade(ultimo.etapa_id);
+    if (!etapa) return "";
+    // fechado, em espera e perdido ficam no quadro só no mês em que aconteceram
+    return etapa.tipo === "aberta" || diaLocalDe(ultimo.created_at).startsWith(mes) ? etapa.id : "";
+  }
+
+  function renderizarFunis(agora) {
+    const alvo = document.getElementById("dashFunil");
+    const nota = document.getElementById("dashFunilNota");
+    const mesAtual = hojeIso().slice(0, 7);
+    const historico = etapasPorOportunidade();
+    const inicio = eventosOportunidadeCache.reduce((m, e) => (!m || e.created_at < m ? e.created_at : m), "");
+    const mesInicio = inicio ? diaLocalDe(inicio).slice(0, 7) : mesAtual;
+    if (!oportunidadesDisponivel || !etapasOportunidadeCache.length) {
+      nota.textContent = "";
+      alvo.innerHTML = `<p class="alerta-vazio">Oportunidades indisponível no momento.</p>`;
+    } else if (agora < mesAtual && agora < mesInicio) {
+      nota.textContent = "";
+      alvo.innerHTML = `<p class="alerta-vazio">O histórico de Oportunidades começa em ${esc(nomeDoMes(mesInicio).toLowerCase())}.</p>`;
+    } else {
+      nota.textContent = agora === mesAtual ? "Quantas marcas estão em cada coluna de Oportunidades agora. Fechado conta as deste mês." : "Como Oportunidades estava no fim do mês. Fechado conta as daquele mês.";
+      const porEtapa = {};
+      oportunidadesCache.filter(noFiltroFunil).forEach((o) => {
+        const id = colunaNoMes(o, agora, historico);
+        if (id) (porEtapa[id] = porEtapa[id] || []).push(o);
+      });
+      const doFunil = etapasOportunidadeCache.filter((e) => e.tipo !== "perdida");
+      const fora = etapasOportunidadeCache.filter((e) => e.tipo === "perdida");
+      const qtd = (e) => (porEtapa[e.id] || []).length;
+      doFunil.concat(fora).forEach((e) =>
+        definirListaCartao("funil-" + e.id, {
+          titulo: e.nome,
+          sub: capitalizar(nomeDoMes(agora)),
+          itens: (porEtapa[e.id] || []).map((o) => ({
+            nome: nomeEmpresa(o.empresa_id),
+            info: [o.captacao, o.origem_lead].filter(Boolean).join(" · "),
+            valor: o.valor_estimado != null ? Number(o.valor_estimado) || 0 : undefined,
+            destino: { tipo: "oportunidade", id: o.id },
+          })),
+        })
+      );
+      // a silhueta é fixa (100% em cima, 38% embaixo): quem informa é o número
+      const recuo = (i) => ((i / doFunil.length) * 62) / 2;
+      alvo.innerHTML =
+        `<div class="funil">${doFunil
+          .map((e, i) => {
+            const cor = degradeNaPosicao(i, doFunil.length);
+            const [a, b] = [recuo(i), recuo(i + 1)];
+            return `<button type="button" class="etapa-funil" data-lista-cartao="funil-${e.id}" title="Ver as marcas" style="background:${cor}; color:${textoSobreCor(cor)}; clip-path:polygon(${a}% 0, ${100 - a}% 0, ${100 - b}% 100%, ${b}% 100%)"><span class="qtd">${qtd(e)}</span><span class="nome">${esc(e.nome)}</span></button>`;
+          })
+          .join("")}</div>` +
+        (fora.length ? `<div class="fora-funil"><span>Saíram do funil no mês:</span>${fora.map((e) => `<button type="button" data-lista-cartao="funil-${e.id}" title="Ver as marcas">${esc(e.nome)}: ${qtd(e)}</button>`).join("")}</div>` : "");
+    }
+    renderizarCaptacao(agora, historico);
+    renderizarIndicadoresFunil(agora);
+  }
+  document.getElementById("filtroFunil").addEventListener("click", (evento) => {
+    const botao = evento.target.closest("[data-funil]");
+    if (!botao) return;
+    filtroFunil = botao.dataset.funil;
+    document.querySelectorAll("#filtroFunil .btn-alternador").forEach((b) => b.classList.toggle("ativo", b === botao));
+    renderizarDashboard();
+  });
 
   function etapaAlvoFunil(regex) {
     return etapasOportunidadeCache
@@ -29240,54 +29329,64 @@ ${botao}
   };
 
   // ---- indicadores do funil (usam o estado atual + o histórico em oportunidades_eventos) ----
-  const alvoAbordado = () => etapaAlvoFunil(/^abordad/);
   const alvoQualificacao = () => etapaAlvoFunil(/^qualifica/);
   const alvoProposta = () => etapaAlvoFunil(/^propost/);
-  const alvoNegociacaoFunil = () => etapaAlvoFunil(/negocia/);
   // perdida com motivo diferente de "sem resposta" = a marca respondeu em algum momento
   const perdidaComResposta = (o) => foiPerdida(o) && !!o.motivo_perda && o.motivo_perda !== "sem_resposta";
-  const foiAbordada = (o) => alcancouEtapa(o, alvoAbordado()) || (o.toque_n || 0) > 0 || (foiPerdida(o) && !!o.ultimo_contato);
-  const respondeu = (o) => alcancouEtapa(o, alvoQualificacao()) || perdidaComResposta(o);
   const chegouNaProposta = (o) => alcancouEtapa(o, alvoProposta()) || !!o.proposta_enviada_em;
   const pct = (parte, total) => (total ? Math.round((parte / total) * 100) + "%" : "—");
 
-  function renderizarFunis(agora, s) {
-    const avisoSql = !captacaoDisponivel ? "Falta rodar js/dashboard-setup.sql no Supabase para marcar Inbound/Outbound nas oportunidades." : "";
-    const doMes = (tipo) => oportunidadesDoTipo(tipo).filter((o) => o.data.startsWith(agora));
+  // dia em que a marca respondeu = primeira vez que passou de Abordado
+  function diaDaResposta(o, historico) {
+    const alvo = alvoQualificacao();
+    const ev = (historico[o.id] || []).find((e) => {
+      const etapa = etapaOportunidade(e.etapa_id);
+      return etapa && (etapa.tipo === "ganha" || (etapa.tipo === "aberta" && alvo && etapa.ordem >= alvo.ordem));
+    });
+    if (ev) return diaLocalDe(ev.created_at);
+    return perdidaComResposta(o) ? diaDaConclusaoOp(o) : "";
+  }
 
-    const inbound = doMes("Inbound");
-    document.getElementById("dashFunilInbound").innerHTML = htmlFunil(
-      [
-        { nome: "Entraram", valor: inbound.length, cor: PALETA_BALOES[0].suave },
-        { nome: "Receberam proposta", valor: inbound.filter(chegouNaProposta).length, cor: PALETA_BALOES[1].suave },
-        { nome: "Foram para negociação", valor: inbound.filter((o) => alcancouEtapa(o, alvoNegociacaoFunil())).length, cor: PALETA_BALOES[2].suave },
-        { nome: "Fechadas", valor: inbound.filter(foiGanha).length, cor: PALETA_BALOES[3].suave },
-      ],
-      avisoSql
-    );
-
-    // reativar cliente antigo também é ela indo atrás: entra no mesmo funil
-    const outbound = doMes("Outbound").concat(doMes("Reativação"));
-    document.getElementById("dashFunilOutbound").innerHTML = htmlFunil(
-      [
-        { nome: "Entraram", valor: outbound.length, cor: PALETA_BALOES[0].suave },
-        { nome: "Abordadas", valor: outbound.filter(foiAbordada).length, cor: PALETA_BALOES[1].suave },
-        { nome: "Responderam", valor: outbound.filter(respondeu).length, cor: PALETA_BALOES[2].suave },
-        { nome: "Receberam proposta", valor: outbound.filter(chegouNaProposta).length, cor: PALETA_BALOES[3].suave },
-        { nome: "Fecharam", valor: outbound.filter(foiGanha).length, cor: PALETA_BALOES[4] ? PALETA_BALOES[4].suave : PALETA_BALOES[3].suave },
-      ],
-      avisoSql
-    );
-
-    const bloco = (id, rotulo, tipo) => {
-      const valores = valoresPorMes(id, s);
-      const total = oportunidadesDoTipo(tipo).length;
-      return htmlBlocoMarcador({ id, rotulo, st: estatisticasMes(valores, agora), nota: `total geral: ${formatarNumero(total)}` });
-    };
-    document.getElementById("dashFunilTotais").innerHTML =
-      bloco("inbound", "Total de inbound", "Inbound") + bloco("outbound", "Total de outbound", "Outbound") + bloco("reativacao", "Total de reativação", "Reativação");
-
-    renderizarIndicadoresFunil(agora);
+  // De onde vêm as marcas: o que aconteceu no mês, separado por quem procurou quem
+  function renderizarCaptacao(agora, historico) {
+    const valor = {};
+    contratosCache
+      .filter((k) => (k.data_assinatura || "").startsWith(agora) && (k.moeda || "BRL") === "BRL")
+      .forEach((k) => {
+        const op = k.oportunidade_id ? oportunidadesCache.find((o) => o.id === k.oportunidade_id) : null;
+        const chave = op && op.captacao ? op.captacao : "fora";
+        valor[chave] = (valor[chave] || 0) + (Number(k.valor) || 0);
+      });
+    const grupos = [
+      ["Inbound", "a marca me procurou"],
+      ["Outbound", "eu procurei a marca"],
+      ["Reativação", "chamei um cliente antigo"],
+    ].map(([tipo, explica]) => {
+      const ops = oportunidadesCache.filter((o) => o.captacao === tipo);
+      return {
+        tipo,
+        explica,
+        novas: ops.filter((o) => (o.data_entrada || "").startsWith(agora)).length,
+        // quem procurou primeiro foi a marca: não existe "respondeu"
+        responderam: tipo === "Inbound" ? null : ops.filter((o) => diaDaResposta(o, historico).startsWith(agora)).length,
+        fecharam: ops.filter((o) => foiGanha(o) && diaDaConclusaoOp(o).startsWith(agora)).length,
+        valor: valor[tipo] || 0,
+      };
+    });
+    const soma = (campo) => grupos.reduce((t, g) => t + (g[campo] || 0), 0);
+    const linha = (g, estilo, classe) => `<div class="linha-captacao ${classe || ""}" style="${estilo || ""}">
+        <div class="nome">${esc(g.tipo)}${g.explica ? `<small>${esc(g.explica)}</small>` : ""}</div>
+        <div class="numeros-captacao">
+          <div><b>${g.novas}</b><span>${g.novas === 1 ? "entrou" : "entraram"}</span></div>
+          <div>${g.responderam == null ? "" : `<b>${g.responderam}</b><span>${g.responderam === 1 ? "respondeu" : "responderam"}</span>`}</div>
+          <div><b>${g.fecharam}</b><span>${g.fecharam === 1 ? "fechou" : "fecharam"}</span></div>
+          <div><b>${formatarMoeda(g.valor)}</b><span>em campanhas</span></div>
+        </div>
+      </div>`;
+    document.getElementById("dashCaptacaoNota").textContent = "Tudo o que aconteceu em " + nomeDoMes(agora).toLowerCase() + ", mesmo com marcas que entraram antes.";
+    document.getElementById("dashCaptacao").innerHTML =
+      `<div class="linhas-captacao">${grupos.map((g, i) => linha(g, `background:${PALETA_BALOES[i].suave}`)).join("")}${linha({ tipo: "Total", novas: soma("novas"), responderam: soma("responderam"), fecharam: soma("fecharam"), valor: soma("valor") }, "", "total")}</div>` +
+      (valor.fora ? `<p class="texto-pequeno" style="margin:12px 0 0;">Mais ${formatarMoeda(valor.fora)} em campanhas que não passaram por Oportunidades. Campanhas em dólar não entram nessas somas.</p>` : "");
   }
 
   const cartaoIndicador = (rotulo, valor, nota) =>
@@ -29295,97 +29394,23 @@ ${botao}
 
   function renderizarIndicadoresFunil(agora) {
     const hoje = hojeIso();
-    const abertas = oportunidadesCache.filter(oportunidadeAberta);
-
-    // taxa de fechamento = fechadas ÷ propostas enviadas (geral e no mês)
     const comProposta = oportunidadesCache.filter(chegouNaProposta);
     const fechadas = comProposta.filter(foiGanha);
-    const propostasMes = oportunidadesCache.filter((o) => (o.proposta_enviada_em || "").startsWith(agora)).length;
-    const fechadasMes = oportunidadesCache.filter((o) => foiGanha(o) && (o.data_fechamento || "").startsWith(agora)).length;
-
-    // follow-ups: feitos no mês (histórico) e atrasados agora
-    const atrasados = abertas.filter((o) => o.proximo_followup && o.proximo_followup < hoje).length;
+    // mediana: uma marca que demorou meses não distorce o número
+    const dias = fechadas
+      .filter((o) => o.data_entrada && o.data_fechamento && o.data_fechamento >= o.data_entrada)
+      .map((o) => Math.round((new Date(o.data_fechamento) - new Date(o.data_entrada)) / 86400000))
+      .sort((a, b) => a - b);
+    const meio = dias.length ? Math.round((dias[Math.floor((dias.length - 1) / 2)] + dias[Math.floor(dias.length / 2)]) / 2) : null;
     const feitos = eventosOportunidadeCache.filter((e) => e.tipo === "contato" && diaLocalDe(e.created_at).startsWith(agora)).length;
-    const inicioHistorico = eventosOportunidadeCache.reduce((m, e) => (!m || e.created_at < m ? e.created_at : m), "");
+    const atrasados = oportunidadesCache.filter((o) => oportunidadeAberta(o) && o.proximo_followup && o.proximo_followup < hoje).length;
+    const emDias = (n) => n + (n === 1 ? " dia" : " dias");
 
     document.getElementById("dashFunilIndicadores").innerHTML =
-      cartaoIndicador("Taxa de fechamento", pct(fechadas.length, comProposta.length), `${fechadas.length} de ${comProposta.length} propostas · no mês: ${fechadasMes} fechadas, ${propostasMes} propostas`) +
-      cartaoIndicador(
-        "Follow-ups feitos no mês",
-        eventosOportunidadeDisponivel ? String(feitos) : "—",
-        eventosOportunidadeDisponivel ? `contados desde ${formatarDataBr(diaLocalDe(inicioHistorico || new Date().toISOString()))}` : "falta rodar js/crm-funil-4-setup.sql"
-      ) +
-      cartaoIndicador("Follow-ups atrasados", String(atrasados), atrasados ? "abertos com a data vencida" : "nenhum atrasado");
-
-    // resposta por origem = chegaram a Qualificação ÷ abordadas
-    const origens = {};
-    oportunidadesCache
-      .filter((o) => o.captacao !== "Inbound" && foiAbordada(o))
-      .forEach((o) => {
-        const nome = o.origem_lead || "Sem origem";
-        const g = (origens[nome] = origens[nome] || { abordadas: 0, responderam: 0, abordadasMes: 0, responderamMes: 0 });
-        const doMes = (o.data_entrada || "").startsWith(agora);
-        g.abordadas++;
-        if (respondeu(o)) g.responderam++;
-        if (doMes) {
-          g.abordadasMes++;
-          if (respondeu(o)) g.responderamMes++;
-        }
-      });
-    const linhasOrigem = Object.keys(origens)
-      .sort((a, b) => origens[b].abordadas - origens[a].abordadas)
-      .map((nome) => {
-        const g = origens[nome];
-        return `<tr><td>${esc(nome)}</td><td>${g.abordadasMes}</td><td>${g.responderamMes}</td><td><b>${pct(g.responderamMes, g.abordadasMes)}</b></td><td>${pct(g.responderam, g.abordadas)} <span class="texto-pequeno">(${g.responderam}/${g.abordadas})</span></td></tr>`;
-      })
-      .join("");
-    document.getElementById("dashRespostaOrigem").innerHTML = linhasOrigem
-      ? `<table class="tabela-contratos"><thead><tr><th>Origem</th><th>Abordadas (mês)</th><th>Responderam (mês)</th><th>Taxa (mês)</th><th>Taxa geral</th></tr></thead><tbody>${linhasOrigem}</tbody></table>`
-      : `<p class="alerta-vazio">Nenhuma oportunidade abordada ainda.</p>`;
-
-    // receita por captação: valor das campanhas pelo mês da assinatura, ligadas à oportunidade de origem
-    const porCaptacao = { Inbound: 0, Outbound: 0, Reativação: 0, "Sem origem": 0 };
-    const totalCaptacao = { Inbound: 0, Outbound: 0, Reativação: 0, "Sem origem": 0 };
-    contratosCache
-      .filter((k) => k.data_assinatura && (k.moeda || "BRL") === "BRL")
-      .forEach((k) => {
-        const op = k.oportunidade_id ? oportunidadesCache.find((o) => o.id === k.oportunidade_id) : null;
-        const chave = op && op.captacao ? op.captacao : "Sem origem";
-        const valor = Number(k.valor) || 0;
-        totalCaptacao[chave] += valor;
-        if (k.data_assinatura.startsWith(agora)) porCaptacao[chave] += valor;
-      });
-    document.getElementById("dashReceitaCaptacao").innerHTML = `<table class="tabela-contratos"><thead><tr><th>Captação</th><th>No mês</th><th>Total</th></tr></thead><tbody>${Object.keys(porCaptacao)
-      .map((c) => `<tr><td>${esc(c)}</td><td><b>${formatarMoeda(porCaptacao[c])}</b></td><td>${formatarMoeda(totalCaptacao[c])}</td></tr>`)
-      .join("")}</tbody></table><p class="texto-pequeno">"Sem origem" = campanhas que não vieram de uma oportunidade do funil.</p>`;
-
-    // tempo médio em cada etapa (só estadias que já terminaram)
-    const alvoTempo = document.getElementById("dashTempoEtapa");
-    if (!eventosOportunidadeDisponivel) {
-      alvoTempo.innerHTML = `<p class="alerta-vazio">Falta rodar js/crm-funil-4-setup.sql no Supabase.</p>`;
-      return;
-    }
-    const porOp = {};
-    eventosOportunidadeCache
-      .filter((e) => e.tipo === "etapa")
-      .forEach((e) => (porOp[e.oportunidade_id] = porOp[e.oportunidade_id] || []).push(e));
-    const soma = {};
-    const qtd = {};
-    Object.values(porOp).forEach((lista) => {
-      lista.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
-      for (let i = 0; i < lista.length - 1; i++) {
-        const dias = (new Date(lista[i + 1].created_at) - new Date(lista[i].created_at)) / 86400000;
-        const id = lista[i].etapa_id;
-        if (!id || dias < 0) continue;
-        soma[id] = (soma[id] || 0) + dias;
-        qtd[id] = (qtd[id] || 0) + 1;
-      }
-    });
-    const linhasTempo = etapasOportunidadeCache
-      .filter((e) => e.tipo === "aberta")
-      .map((e) => `<tr><td>${esc(e.nome)}</td><td><b>${qtd[e.id] ? (Math.round((soma[e.id] / qtd[e.id]) * 10) / 10).toString().replace(".", ",") + " dias" : "—"}</b></td><td>${qtd[e.id] || 0}</td></tr>`)
-      .join("");
-    alvoTempo.innerHTML = `<table class="tabela-contratos"><thead><tr><th>Etapa</th><th>Tempo médio</th><th>Passagens medidas</th></tr></thead><tbody>${linhasTempo}</tbody></table><p class="texto-pequeno">O histórico começa quando o SQL da fase 7 foi rodado; os números ficam mais confiáveis com o tempo.</p>`;
+      cartaoIndicador("Propostas que fecham", pct(fechadas.length, comProposta.length), `${fechadas.length} de ${comProposta.length} desde o começo`) +
+      cartaoIndicador("Tempo até fechar", meio == null ? "—" : emDias(meio), meio == null ? "nenhuma fechada ainda" : `metade das marcas fecha em até ${emDias(meio)}`) +
+      cartaoIndicador("Mensagens enviadas", eventosOportunidadeDisponivel ? String(feitos) : "—", `abordagens e follow-ups do mês`) +
+      cartaoIndicador("Follow-ups atrasados", String(atrasados), atrasados ? "pra mandar hoje" : "tudo em dia hoje");
   }
 
   // Mês exibido no Dashboard ("AAAA-MM"); null = mês atual. Todos os
@@ -29464,7 +29489,7 @@ ${botao}
       htmlBlocoMarcador({ rotulo: "Lucro", fmt: formatarMoeda, st: estatisticasMes(valoresPorMes("lucro", s), agora), nota: `total: ${formatarMoeda(somaTotal("lucro"))}` });
 
     renderizarReputacao();
-    renderizarFunis(agora, s);
+    renderizarFunis(agora);
   }
 
   const trocarMesDashboard = (chave) => {
@@ -29487,7 +29512,7 @@ ${botao}
       renderizarDashboard();
     });
   });
-  ["dashMarcadores", "dashFunilTotais"].forEach((idContainer) => {
+  ["dashMarcadores"].forEach((idContainer) => {
     document.getElementById(idContainer).addEventListener("click", (evento) => {
       const cartao = evento.target.closest("[data-marcador]");
       if (!cartao) return;
