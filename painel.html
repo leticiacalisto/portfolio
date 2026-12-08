@@ -688,6 +688,12 @@
     flex-shrink:0;
   }
   .btn-restaurar-arquivado:hover{ border-color: var(--coral); color: var(--grafite); }
+  .botoes-arquivado{ display:flex; gap:8px; flex-shrink:0; }
+  .mes-arquivado{ margin:16px 6px 4px; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color: var(--texto-suave); }
+  .filtros-arquivadas{ display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:10px; margin-bottom:8px; }
+  .btn-ver-arquivadas{ display:block; width:100%; padding:8px; border:1px dashed var(--borda); border-radius:12px; background:none; font:inherit; font-size:.74rem; font-weight:600; color: var(--texto-suave); cursor:pointer; }
+  .btn-ver-arquivadas:hover{ border-style:solid; color: var(--grafite); }
+  .nota-titulo-funil{ margin-left:6px; font-family: var(--fonte-sans); font-size:.78rem; font-weight:500; color: var(--texto-suave); }
 
   /* Edição inline nas tabelas de Marcas/Campanhas */
   .celula-nome-clicavel{ cursor:pointer; }
@@ -2831,6 +2837,11 @@
   .prec-tabelas .prosp-bloco h3::before{ content:""; width:7px; height:7px; border-radius:50%; background:var(--a-forte); }
   .prec-tabelas .prosp-lembrete{ margin:0 0 12px; font-weight:500; }
   .prec-intro{ margin:0 0 14px; }
+  .prec-botoes-pacotes{ display:flex; flex-wrap:wrap; gap:8px; }
+  .prec-msg-previa{ margin:0; padding:18px 20px; border-radius:18px; background:#FAF7FF; font-family:inherit; font-size:.88rem; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .modal-quadro.modal-imagem-prec{ max-width:620px; }
+  .previa-imagem-prec{ height:62vh; overflow-y:auto; border-radius:16px; background:var(--creme); text-align:center; }
+  .previa-imagem-prec img{ display:block; width:min(100%, 460px); margin:0 auto; }
   /* linhas em balão */
   .prec .prec-linha:not(.prec-linha-pacote), .prec .prec-tab-linha{ background:color-mix(in srgb, var(--a-fundo-1, #FAF7FF) 40%, var(--a-fundo-2, #EFE8FC)); border-radius:14px; padding:6px 6px 6px 8px; margin-bottom:6px; }
   .prec .prec-linha:not(.prec-linha-pacote) .prosp-campo, .prec .prec-tab-linha .prosp-campo{ border-color:transparent; background:rgba(255,255,255,.85); padding-top:7px; padding-bottom:7px; }
@@ -2909,8 +2920,9 @@
   .atalhos-aviso{ min-height:1.2em; margin:8px 0 0; font-size:.8rem; color:#C4453C; }
   @media (max-width: 640px){ .lista-atalhos{ grid-template-columns:minmax(0,1fr); } }
 
-  /* Digitando: nada anima nem desliza enquanto ela escreve */
-  body.digitando *, body.digitando *::before, body.digitando *::after{ animation:none !important; transition:none !important; }
+  /* Digitando: nada desliza enquanto ela escreve. Nunca pôr animation:none aqui: quando a classe sai,
+     o navegador recomeça a animação de entrada da janela aberta e a tela pisca. */
+  body.digitando *, body.digitando *::before, body.digitando *::after{ transition:none !important; }
 
   /* Precificação */
   .prec-grade{ display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:24px; align-items:start; }
@@ -3174,6 +3186,8 @@
     background: var(--grafite); color: var(--branco); padding:10px 18px; border-radius:999px;
     font-size:.85rem; font-weight:600; box-shadow:0 6px 20px rgba(0,0,0,.2);
   }
+
+  .aviso-copiado .btn-aviso{ margin-left:14px; padding:0; border:0; background:none; font:inherit; font-weight:700; color:#D6C6FA; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 
   @media (max-width: 1000px){
     .principal-grade{ grid-template-columns: 1fr; }
@@ -4897,7 +4911,7 @@
       </h3>
       <div class="dash-funis">
         <div class="cartao"><h2>Funil Inbound</h2><div id="dashFunilInbound"></div></div>
-        <div class="cartao"><h2>Funil Outbound</h2><div id="dashFunilOutbound"></div></div>
+        <div class="cartao"><h2>Funil Outbound <small class="nota-titulo-funil">com as reativações</small></h2><div id="dashFunilOutbound"></div></div>
       </div>
       <div class="grade-marcadores grade-3" id="dashFunilTotais"></div>
       <div class="grade-marcadores grade-3" id="dashFunilIndicadores" style="margin-top:18px;"></div>
@@ -5432,6 +5446,9 @@
                 <input type="text" id="campoBuscaOp" class="input-busca-tabela-marcas" placeholder="Buscar..." autocomplete="off" hidden>
               </div>
             </div>
+            <button type="button" class="btn-ferramenta-tabela" id="btnOpsArquivadas" title="Arquivados" aria-label="Arquivados">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1.2"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5"/><path d="M10 12.5h4"/></svg>
+            </button>
             <button type="button" class="btn-ferramenta-tabela" id="btnEtapasOportunidade" title="Etapas do funil" aria-label="Etapas do funil">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7"/><circle cx="14" cy="6" r="2"/><path d="M18 6h2"/><path d="M4 12h2"/><circle cx="9" cy="12" r="2"/><path d="M13 12h7"/><path d="M4 18h10"/><circle cx="17" cy="18" r="2"/></svg>
             </button>
@@ -5499,6 +5516,7 @@
             <button type="button" class="btn-alternador ativo" data-vis-prec="montar">Montar orçamento</button>
             <button type="button" class="btn-alternador" data-vis-prec="tabela">Tabela de preços</button>
             <button type="button" class="btn-alternador" data-vis-prec="pacotes">Pacotes prontos</button>
+            <button type="button" class="btn-alternador" data-vis-prec="mensagem">Mensagem</button>
           </div>
           <span class="prec-salvo" id="precSalvo"></span>
         </div>
@@ -5539,6 +5557,7 @@
             <p class="prosp-dica" id="precEstadoEnvio"></p>
             <div class="prosp-botoes">
               <button type="button" class="btn-acao-op principal" id="precVerMensagem">Ver mensagem</button>
+              <button type="button" class="btn-acao-op" id="precImagem">Gerar imagem</button>
               <button type="button" class="btn-acao-op" id="precSalvarOp">Salvar na oportunidade</button>
               <button type="button" class="prosp-link" id="precLimpar">Começar de novo</button>
             </div>
@@ -5573,9 +5592,39 @@
         <div class="prec-vis prec-tabelas-pacotes" data-prec-vis="pacotes" hidden>
           <div class="prec-cab-pacotes">
             <p class="prosp-dica">Combos prontos pra começar o orçamento com um clique. O valor já sai com o direito de uso e o desconto do pacote.</p>
-            <button type="button" class="btn-acao-op principal" id="precAddPacote">+ Novo pacote</button>
+            <div class="prec-botoes-pacotes">
+              <button type="button" class="btn-acao-op" id="precImagemPacotes" title="Uma imagem com todos os pacotes. O segundo da lista sai como recomendado">Gerar imagem dos pacotes</button>
+              <button type="button" class="btn-acao-op principal" id="precAddPacote">+ Novo pacote</button>
+            </div>
           </div>
           <div id="precTabPacotes" class="prec-pacotes"></div>
+        </div>
+
+        <div class="prec-vis" data-prec-vis="mensagem" hidden>
+          <div class="prec-grade">
+            <section class="prosp-bloco">
+              <h3>Mensagem padrão do orçamento</h3>
+              <p class="prosp-lembrete">Vale para todos os próximos orçamentos. As palavras entre {{ }} são trocadas sozinhas pelos dados de cada um.</p>
+              <div class="prosp-linha-dupla">
+                <div><label class="prosp-rotulo" for="precMsgMarcador">Símbolo no começo do item</label><input type="text" id="precMsgMarcador" class="prosp-campo" maxlength="4" autocomplete="off"></div>
+                <div><label class="prosp-rotulo" for="precMsgSeparador">Entre o item e o valor</label><input type="text" id="precMsgSeparador" class="prosp-campo" maxlength="4" autocomplete="off"></div>
+              </div>
+              <label class="prosp-rotulo" for="precMsgAssunto">Assunto <small>(quando for por e-mail)</small></label>
+              <input type="text" id="precMsgAssunto" class="prosp-campo" autocomplete="off">
+              <label class="prosp-rotulo" for="precMsgCorpo">Texto</label>
+              <textarea id="precMsgCorpo" class="prosp-campo" rows="17"></textarea>
+              <p class="prosp-dica" id="precMsgPalavras"></p>
+              <div class="prosp-botoes">
+                <button type="button" class="btn-acao-op principal" id="precMsgSalvar">Salvar mensagem padrão</button>
+                <button type="button" class="prosp-link" id="precMsgOriginal">Voltar ao texto original</button>
+              </div>
+            </section>
+            <aside class="prosp-bloco">
+              <h3>Como fica</h3>
+              <p class="prosp-lembrete" id="precMsgExemplo"></p>
+              <pre class="prec-msg-previa" id="precMsgPrevia"></pre>
+            </aside>
+          </div>
         </div>
       </div>
     </section>
@@ -6722,6 +6771,39 @@
   </div>
 </div>
 
+<!-- ===================== MODAL: IMAGEM DO ORÇAMENTO / DOS PACOTES ===================== -->
+<div class="overlay-modal" id="overlayImagemPrec" hidden>
+  <div class="modal-quadro modal-imagem-prec">
+    <h3 id="tituloImagemPrec">Imagem</h3>
+    <div class="previa-imagem-prec"><img id="previaImagemPrec" alt=""></div>
+    <p class="texto-pequeno">A imagem é feita na hora e não fica guardada no painel.</p>
+    <div class="acoes-modal-quadro">
+      <button type="button" class="btn-acao-op" id="btnFecharImagemPrec">Fechar</button>
+      <span style="flex-grow:1"></span>
+      <button type="button" class="btn-acao-op" id="btnCopiarImagemPrec">Copiar imagem</button>
+      <button type="button" class="btn-acao-op" id="btnCompartilharImagemPrec">Compartilhar</button>
+      <button type="button" class="btn-acao-op principal" id="btnBaixarImagemPrec">Baixar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: OPORTUNIDADES ARQUIVADAS ===================== -->
+<div class="overlay-modal" id="overlayOpsArquivadas" hidden>
+  <div class="modal-quadro modal-quadro-grande">
+    <h3>Oportunidades arquivadas</h3>
+    <p class="texto-pequeno" style="margin:-8px 0 14px;">O que fechou, ficou em espera ou foi perdido em meses anteriores sai do quadro sozinho e fica aqui. "Reativar" devolve a marca para Abordado.</p>
+    <div class="filtros-arquivadas">
+      <input type="text" id="buscaOpsArquivadas" placeholder="Buscar marca..." autocomplete="off" aria-label="Buscar marca">
+      <select id="etapaOpsArquivadas" aria-label="Etapa"></select>
+    </div>
+    <div id="listaOpsArquivadas" class="tabela-scroll" style="height:50vh; overflow-y:auto;"></div>
+    <div class="acoes-modal-quadro">
+      <span style="flex-grow:1"></span>
+      <button type="button" class="btn-salvar-quadro" id="btnFecharOpsArquivadas">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===================== MODAL: CARDS ARQUIVADOS (Produção) ===================== -->
 <div class="overlay-modal" id="overlayModalArquivados" hidden>
   <div class="modal-quadro modal-quadro-grande">
@@ -7536,6 +7618,7 @@
           <button type="button" class="btn-acao-op" data-acao-modal="perdido">Mover para Perdido</button>
           <button type="button" class="btn-acao-op" data-acao-modal="respondeu">A marca respondeu</button>
           <button type="button" class="btn-acao-op" data-acao-modal="proposta">Enviar orçamento</button>
+          <button type="button" class="btn-acao-op link" data-acao-modal="desfazer" title="Marcou como enviada sem querer? Volta uma mensagem">↶ Desfazer último envio</button>
         </div>
       </aside>
       <form id="formOportunidade">
@@ -7874,7 +7957,7 @@
 (async function () {
   // ---------------------------------------------------------------
   // DIGITANDO: enquanto ela escreve em qualquer campo, a tela fica parada.
-  // Sem animação nem transição (body.digitando) e as atualizações
+  // Sem transição (body.digitando) e as atualizações
   // automáticas (visitas, roteiros, briefings, entregas, leads) esperam
   // alguns segundos sem digitar para redesenhar a tela.
   // ---------------------------------------------------------------
@@ -19172,7 +19255,7 @@
     fora_do_perfil: { rotulo: "Fora do perfil", retornoDias: null },
   };
   const ORIGENS_POR_CAPTACAO = {
-    Inbound: ["E-mail", "Direct Instagram", "TikTok", "Formulário portfólio", "Indicação"],
+    Inbound: ["WhatsApp", "E-mail", "Direct Instagram", "TikTok", "Formulário portfólio", "Indicação"],
     Outbound: ["DM personalizada", "DM pedir e-mail", "Disparo de e-mail"],
     Reativação: ["Cliente antigo"],
   };
@@ -19421,6 +19504,147 @@
     return patch;
   }
 
+  // Saiu um e-mail pela Prospecção: a sequência anda até a mensagem que foi mandada
+  // ("passo" é o código do modelo, ex.: EM-3), e não sempre para a primeira.
+  function planejarEmailProspeccao(op, passo) {
+    const hoje = hojeIso();
+    const etapa = etapaOportunidade(op.etapa_id);
+    const lista = etapaPorNomeOportunidade("lista");
+    const abordado = etapaPorNomeOportunidade("abordado");
+    if (passo && passo === modeloDoProximoPasso(op)) return planejarRegistroContato(op);
+    // já em conversa (Qualificação em diante): só conta o contato, não volta para a prospecção
+    if (etapa && abordado && etapa.ordem > abordado.ordem) return { ultimo_contato: hoje };
+    const atual = cadenciaDaOportunidade(op);
+    const feitos = op.toque_n || 0;
+    const chave = CADENCIAS.EMAIL_SEQ.modelos.includes(passo)
+      ? "EMAIL_SEQ"
+      : CADENCIAS[atual].modelos.includes(passo) || (op.cadencia && CADENCIAS[atual].abre && (feitos || atual === "REATIVACAO"))
+        ? atual
+        : "EMAIL_SEQ";
+    const cad = CADENCIAS[chave];
+    const jaFeitos = chave === atual ? feitos : 0;
+    let n = cad.modelos.indexOf(passo) + 1; // 0 = e-mail avulso, sem lugar na sequência
+    // avulso, ou um modelo que já tinha saído antes: conta como mais uma mensagem
+    // (se o contato já foi marcado hoje à mão, não conta duas vezes)
+    if (!n) n = jaFeitos + 1;
+    else if (n <= jaFeitos) n = op.ultimo_contato === hoje ? jaFeitos : jaFeitos + 1;
+    const patch = { ultimo_contato: hoje, ...agendarProximoToque(chave, Math.min(n, cad.toques.length), hoje) };
+    if (lista && abordado && etapa && etapa.id === lista.id) patch.etapa_id = abordado.id;
+    return patch;
+  }
+
+  // ---------------------------------------------------------------
+  // DESFAZER ENVIO: antes de marcar uma mensagem como enviada, guarda como a
+  // oportunidade estava (painel_config "desfazer_envios", até 5 por marca).
+  // Marcações antigas, sem registro guardado, voltam uma mensagem pela sequência.
+  // ---------------------------------------------------------------
+  const CHAVE_DESFAZER = "desfazer_envios";
+  const estadoEnvio = (o) => [o.etapa_id || "", o.cadencia || "", o.toque_n || 0, o.ultimo_contato || ""].join("|");
+  function pilhaDesfazer(op) {
+    try {
+      const pilha = (cfgLer(CHAVE_DESFAZER, {}) || {})[op.id] || [];
+      // mudou depois por outro caminho (arrastou, trocou a sequência): o registro não serve mais
+      return pilha.length && pilha[0].depois === estadoEnvio(op) ? pilha : [];
+    } catch (erro) {
+      return []; // a configuração ainda não carregou
+    }
+  }
+  function guardarDesfazer(itens) {
+    const mapa = { ...(cfgLer(CHAVE_DESFAZER, {}) || {}) };
+    itens.forEach(({ op, patch }) => {
+      const antes = {};
+      Object.keys(patch).forEach((k) => {
+        if (k !== "updated_at" && k !== "orcamento") antes[k] = op[k] === undefined ? null : op[k];
+      });
+      const novo = { ...op, ...patch };
+      const registro = { em: new Date().toISOString(), antes, depois: estadoEnvio(novo) };
+      // o banco anota sozinho (gatilho) mudança de etapa e contato: ao desfazer, essa anotação sai junto
+      registro.evento =
+        novo.etapa_id !== op.etapa_id ||
+        (novo.toque_n || 0) > (op.toque_n || 0) ||
+        (String(novo.cadencia || "").startsWith("QUALIF") && !op.proximo_followup && !!novo.proximo_followup);
+      if (patch.orcamento) registro.orcamento_enviado_antes = (op.orcamento && op.orcamento.enviado_em) || null;
+      mapa[op.id] = [registro].concat(pilhaDesfazer(op)).slice(0, 5);
+    });
+    const recentes = Object.keys(mapa).sort((a, b) => String(mapa[b][0].em).localeCompare(String(mapa[a][0].em))).slice(0, 150);
+    return cfgGravar(CHAVE_DESFAZER, Object.fromEntries(recentes.map((id) => [id, mapa[id]])));
+  }
+
+  function planejarDesfazerEnvio(op) {
+    const etapa = op && etapaOportunidade(op.etapa_id);
+    if (!etapa || etapa.tipo !== "aberta") return null;
+    const registro = pilhaDesfazer(op)[0];
+    if (registro) {
+      const patch = { ...registro.antes };
+      if ("orcamento_enviado_antes" in registro && op.orcamento) {
+        patch.orcamento = { ...op.orcamento, enviado_em: registro.orcamento_enviado_antes };
+        if (!patch.orcamento.enviado_em) delete patch.orcamento.enviado_em;
+      }
+      return { patch, registro, evento: registro.evento };
+    }
+    const n = op.toque_n || 0;
+    if (!n || !CADENCIAS[op.cadencia]) return null;
+    const eventos = eventosOportunidadeCache
+      .filter((e) => e.oportunidade_id === op.id)
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    const contatos = eventos.filter((e) => e.tipo === "contato");
+    const ultimo = contatos[0] && contatos[0].toque_n === n ? contatos[0] : null;
+    const anterior = ultimo && contatos[1] ? diaLocalDe(contatos[1].created_at) : null;
+    const hoje = hojeIso();
+    const patch = agendarProximoToque(op.cadencia, n - 1, anterior || hoje);
+    if (!anterior) patch.proximo_followup = hoje;
+    patch.ultimo_contato = anterior || (n > 1 ? op.ultimo_contato : null);
+    // a marcação também tinha mudado a etapa (Lista → Abordado): volta junto
+    const mudanca = ultimo && eventos.find((e) => e.tipo === "etapa" && e.created_at === ultimo.created_at && e.etapa_id === op.etapa_id);
+    if (mudanca && etapaOportunidade(mudanca.etapa_anterior_id)) patch.etapa_id = mudanca.etapa_anterior_id;
+    return { patch, registro: null, evento: !!ultimo && eventos[0].created_at === ultimo.created_at };
+  }
+
+  async function desfazerEnvio(opId, semPerguntar) {
+    const op = oportunidadesCache.find((o) => o.id === opId);
+    const plano = op && planejarDesfazerEnvio(op);
+    if (!plano) return mostrarAviso("Não tem envio para desfazer nessa marca");
+    const proxima = modeloDoProximoPasso({ ...op, ...plano.patch });
+    if (
+      !semPerguntar &&
+      !confirm("Desfazer o último envio marcado para " + nomeEmpresa(op.empresa_id) + "?" + (proxima ? '\n\nA próxima mensagem volta a ser "' + nomeCurtoModelo(proxima) + '".' : ""))
+    ) return;
+    try {
+      let ultimoEvento = null;
+      if (eventosOportunidadeDisponivel) {
+        const { data } = await Auth.sb.from("oportunidades_eventos").select("created_at").eq("oportunidade_id", op.id).order("created_at", { ascending: false }).limit(1);
+        ultimoEvento = data && data[0] ? data[0].created_at : null;
+      }
+      const { error } = await Auth.sb.from("oportunidades").update({ ...plano.patch, updated_at: new Date().toISOString() }).eq("id", op.id);
+      if (error) throw error;
+      if (ultimoEvento) {
+        // tira do histórico o envio errado (e a volta), para não contar no Dashboard
+        const apagar = Auth.sb.from("oportunidades_eventos").delete().eq("oportunidade_id", op.id);
+        const { error: erroEventos } = await (plano.evento ? apagar.gte("created_at", ultimoEvento) : apagar.gt("created_at", ultimoEvento));
+        if (erroEventos) console.error("Desfazer: histórico não limpo", erroEventos);
+      }
+      if (plano.registro) {
+        const mapa = { ...(cfgLer(CHAVE_DESFAZER, {}) || {}) };
+        mapa[op.id] = (mapa[op.id] || []).slice(1);
+        if (!mapa[op.id].length) delete mapa[op.id];
+        await cfgGravar(CHAVE_DESFAZER, mapa);
+      }
+      await recarregarOportunidades();
+      mostrarAviso("Envio desfeito");
+    } catch (erro) {
+      console.error(erro);
+      alert("Não foi possível desfazer o envio.");
+    }
+  }
+
+  // Marca a mensagem como enviada, guardando o estado de antes, e já oferece o Desfazer
+  async function registrarEnvio(op, patch) {
+    const guardado = guardarDesfazer([{ op, patch }]);
+    await salvarPatchOportunidade(op, patch);
+    await guardado;
+    mostrarAvisoComBotao("Marcado como enviado: " + nomeEmpresa(op.empresa_id), "Desfazer", () => desfazerEnvio(op.id, true));
+  }
+
   async function salvarPatchOportunidade(op, patch) {
     const { error } = await Auth.sb
       .from("oportunidades")
@@ -19636,7 +19860,7 @@
   async function executarAcaoOportunidade(op, acao) {
     try {
       if (acao === "contato") {
-        await salvarPatchOportunidade(op, planejarRegistroContato(op));
+        await registrarEnvio(op, planejarRegistroContato(op));
       } else if (acao === "respondeu") {
         abrirRespostaMarca(op);
       } else if (acao === "proposta") {
@@ -19644,7 +19868,11 @@
         if (op.orcamento && op.orcamento.linhas) abrirUsarModelo("ORC-1", op, { enviarOrcamento: true });
         else abrirPrecificacaoParaOportunidade(op);
       } else if (acao === "proposta_enviada") {
-        await salvarPatchOportunidade(op, planejarPropostaEnviada(op));
+        await registrarEnvio(op, planejarPropostaEnviada(op));
+      } else if (acao === "desfazer") {
+        await desfazerEnvio(op.id);
+      } else if (acao === "reativar") {
+        await reativarOportunidade(op);
       } else if (acao === "modelo") {
         abrirUsarModelo(modeloDoProximoPasso(op), op);
       } else if (acao === "perdido") {
@@ -19953,8 +20181,105 @@
     return null;
   }
 
+  // ---- Arquivadas: Fechado, Em espera e Perdido mostram só o mês corrente (igual à Produção).
+  // Nada é gravado: vale a data em que a oportunidade fechou ou entrou na etapa.
+  function diaDaConclusaoOp(o) {
+    const etapa = etapaOportunidade(o.etapa_id);
+    if (!etapa || etapa.tipo === "aberta") return "";
+    if (etapa.tipo === "ganha" && o.data_fechamento) return o.data_fechamento;
+    const entrada = eventosOportunidadeCache
+      .filter((e) => e.oportunidade_id === o.id && e.tipo === "etapa" && e.etapa_id === o.etapa_id)
+      .reduce((maior, e) => (String(e.created_at) > maior ? String(e.created_at) : maior), "");
+    return entrada ? diaLocalDe(entrada) : o.ultimo_contato || (o.updated_at ? diaLocalDe(o.updated_at) : "");
+  }
+  function opEstaArquivada(o) {
+    const dia = diaDaConclusaoOp(o);
+    return !!dia && dia.slice(0, 7) < hojeIso().slice(0, 7);
+  }
+
+  function renderizarOpsArquivadas() {
+    const busca = semAcentoOp(document.getElementById("buscaOpsArquivadas").value);
+    const etapaId = document.getElementById("etapaOpsArquivadas").value;
+    const todas = oportunidadesCache.filter(opEstaArquivada);
+    const lista = todas
+      .filter((o) => (!etapaId || o.etapa_id === etapaId) && (!busca || semAcentoOp(nomeEmpresa(o.empresa_id)).includes(busca)))
+      .sort((a, b) => diaDaConclusaoOp(b).localeCompare(diaDaConclusaoOp(a)));
+    const alvo = document.getElementById("listaOpsArquivadas");
+    if (!lista.length) {
+      alvo.innerHTML = `<p class="texto-vazio">${todas.length ? "Nenhuma marca com esse filtro." : "Nada arquivado ainda."}</p>`;
+      return;
+    }
+    let mesAtual = "";
+    alvo.innerHTML = lista
+      .map((o) => {
+        const etapa = etapaOportunidade(o.etapa_id);
+        const dia = diaDaConclusaoOp(o);
+        const mes = dia.slice(0, 7);
+        const titulo = mes !== mesAtual ? `<p class="mes-arquivado">${esc(capitalizar(nomeDoMes(mes)))}</p>` : "";
+        mesAtual = mes;
+        const motivo = etapa.tipo === "perdida" && MOTIVOS_PERDA[o.motivo_perda] ? MOTIVOS_PERDA[o.motivo_perda].rotulo : "";
+        const meta = [etapa.nome + " em " + formatarDataBr(dia), o.valor_estimado != null ? formatarMoeda(o.valor_estimado) : "", motivo, o.data_retorno ? "voltar a chamar em " + formatarDataBr(o.data_retorno) : ""].filter(Boolean).join(" · ");
+        return `${titulo}<div class="linha-arquivado">
+          <div class="info-arquivado"><span class="titulo-arquivado">${esc(nomeEmpresa(o.empresa_id))}</span><span class="meta-arquivado">${esc(meta)}</span></div>
+          <div class="botoes-arquivado">
+            <button type="button" class="btn-restaurar-arquivado" data-op-arq="abrir" data-id="${o.id}">Abrir</button>
+            ${etapa.tipo === "perdida" ? `<button type="button" class="btn-restaurar-arquivado" data-op-arq="reativar" data-id="${o.id}">Reativar</button>` : ""}
+          </div>
+        </div>`;
+      })
+      .join("");
+  }
+  function abrirOpsArquivadas(etapaId) {
+    document.getElementById("buscaOpsArquivadas").value = "";
+    document.getElementById("etapaOpsArquivadas").innerHTML =
+      '<option value="">Todas as etapas</option>' + etapasOportunidadeCache.filter((e) => e.tipo !== "aberta").map((e) => `<option value="${e.id}">${esc(e.nome)}</option>`).join("");
+    document.getElementById("etapaOpsArquivadas").value = etapaId || "";
+    renderizarOpsArquivadas();
+    document.getElementById("overlayOpsArquivadas").hidden = false;
+  }
+  (function ligarOpsArquivadas() {
+    const overlay = document.getElementById("overlayOpsArquivadas");
+    document.getElementById("btnOpsArquivadas").addEventListener("click", () => abrirOpsArquivadas());
+    document.getElementById("btnFecharOpsArquivadas").addEventListener("click", () => (overlay.hidden = true));
+    document.getElementById("buscaOpsArquivadas").addEventListener("input", renderizarOpsArquivadas);
+    document.getElementById("etapaOpsArquivadas").addEventListener("change", renderizarOpsArquivadas);
+    overlay.addEventListener("click", (evento) => {
+      if (evento.target === overlay) overlay.hidden = true;
+    });
+    document.getElementById("listaOpsArquivadas").addEventListener(
+      "click",
+      comFila("acao-oportunidade", async (evento) => {
+        const botao = evento.target.closest("[data-op-arq]");
+        const op = botao && oportunidadesCache.find((o) => o.id === botao.dataset.id);
+        if (!op) return;
+        if (botao.dataset.opArq === "reativar") return reativarOportunidade(op);
+        overlay.hidden = true;
+        abrirModalOportunidade(op);
+      })
+    );
+  })();
+
+  // Marca em espera (ou perdida) volta para Abordado com uma sequência nova, começando hoje
+  async function reativarOportunidade(op) {
+    const abordado = etapaPorNomeOportunidade("abordado");
+    if (!abordado) return alert("Não achei a etapa Abordado no funil.");
+    const aberta = oportunidadesCache.find((o) => o.empresa_id === op.empresa_id && o.id !== op.id && oportunidadeAberta(o));
+    if (aberta && !confirm(nomeEmpresa(op.empresa_id) + " já tem outra oportunidade aberta. Reativar esta também?")) return;
+    const empresa = empresasCache.find((e) => e.id === op.empresa_id);
+    const jaFoiCliente = contratosCache.some((k) => k.empresa_id === op.empresa_id);
+    const chave = jaFoiCliente ? "REATIVACAO" : canalPorEmail(op) ? "EMAIL_SEQ" : empresa && empresa.porte === "grande" ? "OUT_GRANDE" : "OUT_PEQUENA";
+    try {
+      await salvarPatchOportunidade(op, { etapa_id: abordado.id, motivo_perda: null, data_retorno: null, ...agendarProximoToque(chave, 0, hojeIso()) });
+      if (!document.getElementById("overlayOpsArquivadas").hidden) renderizarOpsArquivadas();
+      mostrarAviso(nomeEmpresa(op.empresa_id) + " voltou para Abordado");
+    } catch (erro) {
+      console.error(erro);
+      alert("Não foi possível reativar a marca.");
+    }
+  }
+
   function listaFiltradaOportunidades() {
-    const todas = oportunidadesCache;
+    const todas = oportunidadesCache.filter((o) => !opEstaArquivada(o));
     const hoje = new Date().toISOString().slice(0, 10);
     const aberta = (o) => {
       const etapa = etapaOportunidade(o.etapa_id);
@@ -19997,12 +20322,16 @@
 
   // Botões do cartão: no máximo dois de ação e um atalho de texto embaixo
   function botoesAcaoCardOportunidade(o, etapa) {
-    if (!etapa || etapa.tipo !== "aberta") return "";
+    if (!etapa) return "";
     const nome = semAcentoOp(etapa.nome);
     const botao = (acao, texto, classe) =>
       `<button type="button" class="btn-acao-op${classe ? " " + classe : ""}" data-acao-op="${acao}" data-id="${o.id}">${texto}</button>`;
+    if (etapa.tipo === "perdida") return `<div class="atalho-card-op">${botao("reativar", "Reativar →", "link")}</div>`;
+    if (etapa.tipo !== "aberta") return "";
+    // no cartão, só para envio recente; na janela da oportunidade aparece sempre
+    const desfazer = o.ultimo_contato && o.ultimo_contato >= somarDiasIso(hojeIso(), -7) && planejarDesfazerEnvio(o) ? botao("desfazer", "↶ Desfazer envio", "link") : "";
     if (cadenciaEncerrada(o)) {
-      return `<div class="acoes-card-op">${botao("perdido", "Mover para Perdido", "principal")}${botao("respondeu", "Respondeu")}</div>`;
+      return `<div class="acoes-card-op">${botao("perdido", "Mover para Perdido", "principal")}${botao("respondeu", "Respondeu")}</div>${desfazer ? `<div class="atalho-card-op">${desfazer}</div>` : ""}`;
     }
     const codigo = modeloDoProximoPasso(o);
     const principal = codigo ? botao("modelo", "Ver mensagem", "principal") : botao("contato", "Já mandei mensagem", "principal");
@@ -20010,6 +20339,7 @@
     if (codigo) atalhos.push(botao("contato", "Já enviei ✓", "link"));
     if (nome.startsWith("qualifica")) atalhos.push(botao("proposta", "Enviar orçamento →", "link"));
     atalhos.push(botao("respondeu", "Respondeu →", "link"));
+    if (desfazer) atalhos.push(desfazer);
     return `<div class="acoes-card-op">${principal}</div>${atalhos.length ? `<div class="atalho-card-op">${atalhos.join("")}</div>` : ""}`;
   }
 
@@ -20057,7 +20387,9 @@
     const wrap = document.getElementById("quadroOportunidadesWrap");
     wrap.innerHTML = etapasOportunidadeCache
       .map((etapa) => {
-        const cards = oportunidadesCache.filter((o) => o.etapa_id === etapa.id);
+        const daEtapa = oportunidadesCache.filter((o) => o.etapa_id === etapa.id);
+        const cards = daEtapa.filter((o) => !opEstaArquivada(o));
+        const nArquivadas = daEtapa.length - cards.length;
 
         const corpo = cards.length
           ? cards
@@ -20090,7 +20422,8 @@
                 </div>`;
               })
               .join("")
-          : `<p class="texto-vazio">Vazio</p>`;
+          : `<p class="texto-vazio">${nArquivadas ? "Nada neste mês" : "Vazio"}</p>`;
+        const verArquivadas = nArquivadas ? `<button type="button" class="btn-ver-arquivadas" data-arquivadas-etapa="${etapa.id}">Ver ${nArquivadas} de meses anteriores</button>` : "";
 
         return `
           <div class="coluna-quadro" data-etapa="${etapa.id}">
@@ -20100,7 +20433,7 @@
               <span class="contagem-coluna">${cards.length}</span>
               <button type="button" class="btn-add-coluna" data-etapa-add="${etapa.id}" title="Nova oportunidade em ${etapa.nome}">+</button>
             </h3>
-            <div class="lista-cards-coluna">${corpo}</div>
+            <div class="lista-cards-coluna">${corpo}${verArquivadas}</div>
           </div>`;
       })
       .join("");
@@ -20209,7 +20542,10 @@
       dados.data_fechamento = new Date().toISOString().slice(0, 10);
     }
     const viraGanha = !!novaEtapa && novaEtapa.tipo === "ganha" && (!etapaAnterior || etapaAnterior.tipo !== "ganha") && !op.projeto_id;
+    // arrastou para Abordado ou Proposta enviada: conta como envio, então também dá pra desfazer
+    const contouEnvio = !!dados.ultimo_contato && !nomeNova.startsWith("qualifica");
     try {
+      if (contouEnvio) guardarDesfazer([{ op, patch: dados }]);
       await Auth.sb.from("oportunidades").update(dados).eq("id", id);
       await recarregarOportunidades();
       avisarSaidaDeFechado(op, etapaAnterior, novaEtapa);
@@ -20220,6 +20556,7 @@
   }
 
   function ligarEventosOportunidades() {
+    document.querySelectorAll("#quadroOportunidadesWrap [data-arquivadas-etapa]").forEach((b) => b.addEventListener("click", () => abrirOpsArquivadas(b.dataset.arquivadasEtapa)));
     document.querySelectorAll("#quadroOportunidadesWrap [data-etapa-add]").forEach((elemento) => {
       elemento.addEventListener("click", (evento) => {
         evento.stopPropagation();
@@ -20284,6 +20621,8 @@
       return;
     }
 
+    const nArquivadas = oportunidadesCache.filter(opEstaArquivada).length;
+    document.getElementById("btnOpsArquivadas").title = "Arquivados" + (nArquivadas ? ` (${nArquivadas})` : "");
     if (visaoOportunidadeAtual === "kanban") {
       wrapKanban.hidden = false;
       wrapLista.hidden = true;
@@ -20925,6 +21264,7 @@
     mostrar("contato", !s.encerrada);
     mostrar("perdido", s.encerrada);
     mostrar("respondeu", true);
+    mostrar("desfazer", !!planejarDesfazerEnvio(op));
     mostrar("proposta", nomeEtapa.startsWith("qualifica"));
     barra.querySelector('[data-acao-modal="contato"]').textContent = s.codigo ? "Já enviei" : "Já mandei mensagem";
     barra.querySelector('[data-acao-modal="contato"]').classList.toggle("principal", !s.codigo && !s.encerrada);
@@ -21684,7 +22024,9 @@ Me mande a planilha pronta pra baixar.` }
     const ehPrompt = modelo.canal === "ia";
     document.getElementById("btnWhatsappUsarModelo").hidden = ehPrompt;
     document.getElementById("btnEmailUsarModelo").hidden = ehPrompt;
-    document.getElementById("btnEditarUsarModelo").hidden = !ehPrompt;
+    const ehOrcamento = modelo.codigo === MODELO_ORCAMENTO.codigo;
+    document.getElementById("btnEditarUsarModelo").hidden = !ehPrompt && !ehOrcamento;
+    document.getElementById("btnEditarUsarModelo").textContent = ehOrcamento ? "Editar o padrão" : "Editar o modelo";
     // aberta por cima da janela da oportunidade: mostra o caminho de volta
     const veioDaOportunidade = !!op && !overlayModalOportunidade.hidden;
     const voltar = document.getElementById("btnVoltarUsarModelo");
@@ -21712,6 +22054,10 @@ Me mande a planilha pronta pra baixar.` }
   document.getElementById("btnEditarUsarModelo").addEventListener("click", () => {
     const m = usoModelo && usoModelo.modelo;
     fecharUsarModelo();
+    if (m && m.codigo === MODELO_ORCAMENTO.codigo) {
+      if (!overlayModalOportunidade.hidden) fecharModalOportunidade();
+      return precAbrirMensagemPadrao();
+    }
     if (m) abrirEditorModelo(m);
   });
   document.getElementById("btnEnviadaUsarModelo").addEventListener(
@@ -22166,11 +22512,25 @@ ${botao}
   }
 
   function prospEscreverFrame(frame, html) {
+    if (frame._html === html) return;
+    // já tem uma prévia aberta: troca só o conteúdo, sem recarregar o quadro (recarregar pisca a cada pausa)
+    try {
+      const doc = frame.contentDocument;
+      if (frame._html && frame._pronto && doc && doc.body) {
+        doc.documentElement.innerHTML = new DOMParser().parseFromString(html, "text/html").documentElement.innerHTML;
+        frame._html = html;
+        frame.style.height = Math.max(260, doc.body.scrollHeight + 4) + "px";
+        return;
+      }
+    } catch (erro) {}
+    frame._html = html;
+    frame._pronto = false;
     frame.srcdoc = html;
     frame.onload = () => {
       try {
         const doc = frame.contentDocument;
         frame.style.height = Math.max(260, doc.documentElement.scrollHeight + 4) + "px";
+        frame._pronto = true;
       } catch (erro) {}
     };
   }
@@ -22256,7 +22616,7 @@ ${botao}
         try {
           const { error } = await Auth.sb.from("disparo_envios").update({ status: "enviado", enviado_em: new Date().toISOString() }).eq("id", v.id);
           if (error) throw error;
-          await prospRegistrarNoFunil([{ empresa, op: v.oportunidade_id ? op : null }]);
+          await prospRegistrarNoFunil([{ empresa, op: v.oportunidade_id ? op : null, passo: v.passo }]);
           await prospFecharDisparoSeAcabou(v.disparo_id);
           await recarregarDisparos();
         } catch (erro) {
@@ -22659,7 +23019,7 @@ ${botao}
               const jaContava = anterior === "enviado" || anterior === "respondeu";
               if (!jaContava && (nova === "enviado" || nova === "respondeu") && empresa) {
                 const op = envio.oportunidade_id ? oportunidadesCache.find((o) => o.id === envio.oportunidade_id) || null : null;
-                await prospRegistrarNoFunil([{ empresa, op }]);
+                await prospRegistrarNoFunil([{ empresa, op, passo: envio.passo }]);
               }
               if (nova === "respondeu" && empresa) {
                 const op = oportunidadesCache.find((o) => o.empresa_id === empresa.id && oportunidadeAberta(o));
@@ -22720,39 +23080,53 @@ ${botao}
   }
 
   // ---------- funil: o e-mail saiu ----------
-  // Primeiro e-mail: a marca entra (ou atualiza) no funil como Outbound, em Abordado, com a sequência de e-mail.
-  // Follow-up: a oportunidade avança um toque na sequência.
+  // Marca sem oportunidade: entra no funil como Outbound, em Abordado. Marca que já está no funil:
+  // a sequência anda até o e-mail que saiu. Marca em espera: o e-mail reativa a mesma oportunidade.
+  // itens: [{ empresa, op, passo }] (passo = código do modelo usado, ex.: EM-3)
   async function prospRegistrarNoFunil(itens) {
     if (!itens.length || !captacaoDisponivel) return;
     const hoje = hojeIso();
     const abordado = etapaPorNomeOportunidade("abordado");
-    for (const { empresa, op } of itens) {
+    const espera = etapaEmEspera();
+    const desfazer = [];
+    const falhas = [];
+    for (const { empresa, op, passo } of itens) {
       try {
-        if (op) {
-          const { error } = await Auth.sb.from("oportunidades").update({ ...planejarRegistroContato(op), updated_at: new Date().toISOString() }).eq("id", op.id);
-          if (error) throw error;
-          continue;
-        }
-        if (!abordado) continue;
-        const cadencia = { ultimo_contato: hoje, ...agendarProximoToque("EMAIL_SEQ", 1, hoje) };
-        const existente = oportunidadesCache.find((o) => o.empresa_id === empresa.id && oportunidadeAberta(o));
+        const aberta =
+          (op && oportunidadesCache.find((o) => o.id === op.id && oportunidadeAberta(o))) ||
+          oportunidadesCache.find((o) => o.empresa_id === empresa.id && oportunidadeAberta(o));
+        const parada = !aberta && espera && abordado ? oportunidadesCache.find((o) => o.empresa_id === empresa.id && o.etapa_id === espera.id) : null;
+        const existente = aberta || parada;
         if (existente) {
-          const { error } = await Auth.sb.from("oportunidades").update({ ...cadencia, origem_lead: "Disparo de e-mail", updated_at: new Date().toISOString() }).eq("id", existente.id);
+          let patch;
+          if (parada) {
+            const doZero = { ...parada, etapa_id: abordado.id, cadencia: null, toque_n: 0, modelo_sugerido: null, proximo_followup: null, ultimo_contato: null };
+            patch = { ...planejarEmailProspeccao(doZero, passo), etapa_id: abordado.id, motivo_perda: null, data_retorno: null };
+          } else patch = planejarEmailProspeccao(existente, passo);
+          if (!existente.origem_lead || (existente.captacao === "Outbound" && patch.cadencia === "EMAIL_SEQ")) patch.origem_lead = "Disparo de e-mail";
+          const { error } = await Auth.sb.from("oportunidades").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", existente.id);
           if (error) throw error;
-        } else {
+          desfazer.push({ op: { ...existente }, patch });
+          Object.assign(existente, patch); // a mesma marca pode aparecer de novo no lote
+        } else if (abordado) {
+          const toque = Math.max(1, CADENCIAS.EMAIL_SEQ.modelos.indexOf(passo) + 1);
           const { data, error } = await Auth.sb
             .from("oportunidades")
-            .insert({ empresa_id: empresa.id, contato: empresa.contato_principal || null, canal_contato: "E-mail", captacao: "Outbound", origem_lead: "Disparo de e-mail", etapa_id: abordado.id, data_entrada: hoje, ...cadencia })
+            .insert({ empresa_id: empresa.id, contato: empresa.contato_principal || null, canal_contato: "E-mail", captacao: "Outbound", origem_lead: "Disparo de e-mail", etapa_id: abordado.id, data_entrada: hoje, ultimo_contato: hoje, ...agendarProximoToque("EMAIL_SEQ", toque, hoje) })
             .select()
             .single();
           if (error) throw error;
           if (data) oportunidadesCache.push(data); // evita criar duas se a mesma marca aparecer de novo no lote
         }
       } catch (erro) {
+        falhas.push(empresa.nome);
         console.error("Funil: não registrou " + empresa.nome, erro);
       }
     }
+    if (desfazer.length) await guardarDesfazer(desfazer);
     await recarregarOportunidades();
+    if (falhas.length) alert("O e-mail saiu, mas não consegui atualizar a sequência em Oportunidades de: " + falhas.join(", ") + ".");
+    else mostrarAviso(itens.length === 1 ? "Sequência atualizada em Oportunidades" : "Sequência de " + itens.length + " marcas atualizada em Oportunidades");
   }
 
   // ---------- Edge Function ----------
@@ -22972,7 +23346,7 @@ ${botao}
         }
         await Auth.sb.from("disparos").update({ status: cotaAcabou || faltaram > 0 ? "interrompido" : "concluido" }).eq("id", disparo.id);
       }
-      await prospRegistrarNoFunil(saiu.map((x) => ({ empresa: x.empresa, op: x.op })));
+      await prospRegistrarNoFunil(saiu.map((x) => ({ empresa: x.empresa, op: x.op, passo: r.modelo })));
     } catch (erro) {
       console.error(erro);
     }
@@ -24613,6 +24987,21 @@ ${botao}
     aviso.hidden = false;
     clearTimeout(temporizadorAviso);
     temporizadorAviso = setTimeout(() => (aviso.hidden = true), 2200);
+  }
+  function mostrarAvisoComBotao(texto, rotulo, aoClicar) {
+    const aviso = document.getElementById("avisoCopiado");
+    mostrarAviso(texto);
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "btn-aviso";
+    botao.textContent = rotulo;
+    botao.addEventListener("click", () => {
+      aviso.hidden = true;
+      aoClicar();
+    });
+    aviso.appendChild(botao);
+    clearTimeout(temporizadorAviso);
+    temporizadorAviso = setTimeout(() => (aviso.hidden = true), 9000);
   }
   async function copiarTextoSalvo(texto, mensagem) {
     try {
@@ -27293,6 +27682,8 @@ ${botao}
     const negociacao = oportunidadesCache.filter((o) => idsNegociacao.has(o.etapa_id));
     const ganhas = oportunidadesCache.filter((o) => tipoDe(o) === "ganha");
     const perdidas = oportunidadesCache.filter(ehPerdidaDeVerdade);
+    const ganhasMes = ganhas.filter((o) => !opEstaArquivada(o));
+    const perdidasMes = perdidas.filter((o) => !opEstaArquivada(o));
     const atrasadas = abertas.filter((o) => o.proximo_followup && o.proximo_followup < hoje);
     const valorDe = (o) => (o.valor_estimado != null ? Number(o.valor_estimado) || 0 : undefined);
     const soma = (lista) => lista.reduce((s, o) => s + (valorDe(o) || 0), 0);
@@ -27313,8 +27704,8 @@ ${botao}
     el.innerHTML =
       balao("kanban", "previsto", "Abertas", formatarNumero(abertas.length), `${formatarMoeda(soma(abertas))} estimados`) +
       balao("negociacao", "acumulado", "Em negociação", formatarNumero(negociacao.length), `${formatarMoeda(soma(negociacao))} estimados`) +
-      balao("fechadas", "entradas", "Fechadas", formatarNumero(ganhas.length), `${formatarMoeda(soma(ganhas))} fechados`) +
-      balao("perdidas", "saidas", "Perdidas", formatarNumero(perdidas.length), "Total geral") +
+      balao("fechadas", "entradas", "Fechadas", formatarNumero(ganhasMes.length), `${formatarMoeda(soma(ganhasMes))} este mês · ${formatarNumero(ganhas.length)} no total`) +
+      balao("perdidas", "saidas", "Perdidas", formatarNumero(perdidasMes.length), `Este mês · ${formatarNumero(perdidas.length)} no total`) +
       balao("atrasados", "pendente", "Follow-ups atrasados", formatarNumero(atrasadas.length), atrasadas.length ? "Precisam de retorno" : "Tudo em dia");
   }
 
@@ -27703,14 +28094,23 @@ ${botao}
   function precTextoOrcamento(orc) {
     const c = precCalcular(orc);
     const detalhar = orc.detalhar !== false;
-    const valor = (n) => (detalhar ? " — " + formatarMoeda(n) : "");
-    const linhas = c.linhas.map((l) => "• " + precNum(l.qtd) + "x " + l.nome + valor(precNum(l.qtd) * precNum(l.preco)));
-    if (orc.uso_rotulo && (c.uso > 0 || orc.uso_meses)) linhas.push("• Direito de uso: " + orc.uso_rotulo + (c.uso > 0 ? valor(c.uso) : ""));
-    else if (orc.uso_rotulo) linhas.push("• Uso: " + orc.uso_rotulo);
-    if (c.excl > 0) linhas.push("• Exclusividade no segmento: " + orc.excl_rotulo + valor(c.excl));
-    if (c.urg > 0) linhas.push("• Entrega expressa" + valor(c.urg));
-    if (c.desconto > 0) linhas.push("• Desconto de " + precNum(orc.desconto_pct) + "%" + (detalhar ? " — -" + formatarMoeda(c.desconto) : ""));
+    const { marcador, separador } = precFormatoMensagem();
+    const ini = marcador ? marcador + " " : "";
+    // dois-pontos e vírgula colam na palavra; traço, seta e o resto ficam com espaço dos dois lados
+    const sep = (/^[:;,.]/.test(separador) || !separador ? separador : " " + separador) + " ";
+    const linha = (nome, valor) => ini + nome + (detalhar && valor ? sep + valor : "");
+    const comPrazo = (nome, rotulo, n) => (detalhar && n > 0 ? linha(nome + " (" + rotulo + ")", formatarMoeda(n)) : ini + nome + ": " + rotulo);
+    const linhas = c.linhas.map((l) => linha(precNum(l.qtd) + "x " + l.nome, formatarMoeda(precNum(l.qtd) * precNum(l.preco))));
+    if (orc.uso_rotulo) linhas.push(comPrazo(c.uso > 0 || orc.uso_meses ? "Direito de uso" : "Uso", orc.uso_rotulo, c.uso));
+    if (c.excl > 0) linhas.push(comPrazo("Exclusividade no segmento", orc.excl_rotulo, c.excl));
+    if (c.urg > 0) linhas.push(linha("Entrega expressa", formatarMoeda(c.urg)));
+    if (c.desconto > 0) linhas.push(linha("Desconto de " + precNum(orc.desconto_pct) + "%", "-" + formatarMoeda(c.desconto)));
     return linhas.join("\n");
+  }
+  // Como cada item sai na lista: o símbolo do começo e o que vai entre o item e o valor (aba Mensagem)
+  function precFormatoMensagem() {
+    const t = precTabela || cfgLer(PREC_CHAVE, null) || {};
+    return { marcador: t.msg_marcador == null ? "•" : String(t.msg_marcador).trim(), separador: t.msg_separador == null ? ":" : String(t.msg_separador).trim() };
   }
 
   // Variáveis do orçamento para os modelos (ORC-1, PROP-2...)
@@ -27836,6 +28236,7 @@ ${botao}
     document.getElementById("precSalvarOp").disabled = !precOpId || !c.linhas.length;
     document.getElementById("precSalvarOp").textContent = op && op.orcamento && op.orcamento.linhas ? "Atualizar na oportunidade" : "Salvar na oportunidade";
     document.getElementById("precVerMensagem").disabled = !c.linhas.length;
+    document.getElementById("precImagem").disabled = !c.linhas.length;
     precRenderCartoes(c);
   }
 
@@ -28043,7 +28444,7 @@ ${botao}
     precRenderPacotes();
   }
 
-  function precValorPacote(p) {
+  function precOrcDoPacote(p) {
     const orc = { ...precNovoOrcamento(), desconto_pct: precNum(p.desconto_pct) };
     const uso = precTabela.usos.find((u) => u.id === p.uso_id);
     if (uso) Object.assign(orc, { uso_rotulo: uso.rotulo, uso_pct: precNum(uso.pct) });
@@ -28051,7 +28452,10 @@ ${botao}
       const it = precItem(pi.item_id);
       return it ? { nome: it.nome, categoria: it.categoria, qtd: precNum(pi.qtd), preco: it.preco } : null;
     }).filter(Boolean);
-    return precCalcular(orc).total;
+    return orc;
+  }
+  function precValorPacote(p) {
+    return precCalcular(precOrcDoPacote(p)).total;
   }
 
   function precRenderPacotes() {
@@ -28092,6 +28496,7 @@ ${botao}
     if (!b) return;
     document.querySelectorAll("#alternadorPrec .btn-alternador").forEach((x) => x.classList.toggle("ativo", x === b));
     document.querySelectorAll("#painel-comercial-precificacao [data-prec-vis]").forEach((v) => (v.hidden = v.dataset.precVis !== b.dataset.visPrec));
+    if (b.dataset.visPrec === "mensagem") precAbrirMensagem();
   });
   // tabela: itens, usos e exclusividades
   precTela.addEventListener("input", (e) => {
@@ -28213,6 +28618,367 @@ ${botao}
   }
   if (!precTela.hidden) precAbrirTela();
 
+  // ---------- tela: mensagem padrão (é o modelo ORC-1, o mesmo da aba Modelos) ----------
+  const precMsg = (id) => document.getElementById("precMsg" + id);
+  async function precAbrirMensagem() {
+    if (!modelosCache.length) await recarregarModelos();
+    const m = modeloPorCodigo(MODELO_ORCAMENTO.codigo) || MODELO_ORCAMENTO;
+    const f = precFormatoMensagem();
+    precMsg("Marcador").value = f.marcador;
+    precMsg("Separador").value = f.separador;
+    precMsg("Assunto").value = m.assunto || "";
+    precMsg("Corpo").value = m.corpo || "";
+    precMsg("Palavras").textContent = "Palavras que funcionam aqui: {{marca}}, {{contato}}, {{orcamento}}, {{valor_total}}, {{prazo_entrega}}, {{pagamento}}, {{validade}}, {{direito_uso}}, {{link_portfolio}}.";
+    precPreviaMensagem();
+  }
+  function precPreviaMensagem() {
+    const op = precOpId ? oportunidadesCache.find((o) => o.id === precOpId) : null;
+    const pacote = precTabela.pacotes[1] || precTabela.pacotes[0];
+    const temItens = precOrc && precOrc.linhas.length;
+    const orc = temItens ? precOrc : pacote ? precOrcDoPacote(pacote) : precNovoOrcamento();
+    const empresa = (op && empresasCache.find((e) => e.id === op.empresa_id)) || { nome: "Marca Exemplo", contato_principal: "Ana" };
+    precMsg("Exemplo").textContent = temItens ? "Com o orçamento que está em Montar orçamento." : pacote ? "Exemplo com o " + (pacote.nome || "segundo pacote") + "." : "Exemplo sem itens.";
+    precMsg("Previa").textContent = preencherModelo(precMsg("Corpo").value, { ...variaveisDoModelo(empresa, null), ...variaveisDoOrcamento({ orcamento: orc }) });
+  }
+  function precAbrirMensagemPadrao() {
+    const nav = document.querySelector('.item-nav[data-tab="comercial-precificacao"]');
+    if (nav && precTela.hidden) nav.click();
+    if (!precTabela) precAbrirTela();
+    document.querySelector('#alternadorPrec [data-vis-prec="mensagem"]').click();
+  }
+  ["Marcador", "Separador"].forEach((id) =>
+    precMsg(id).addEventListener("input", () => {
+      precTabela["msg_" + id.toLowerCase()] = precMsg(id).value;
+      precGravarTabela();
+      precPreviaMensagem();
+    })
+  );
+  precMsg("Corpo").addEventListener("input", precPreviaMensagem);
+  precMsg("Original").addEventListener("click", () => {
+    if (!confirm("Trocar o texto pelo original do painel? Só vale depois de salvar.")) return;
+    precMsg("Assunto").value = MODELO_ORCAMENTO.assunto;
+    precMsg("Corpo").value = MODELO_ORCAMENTO.corpo;
+    precPreviaMensagem();
+  });
+  precMsg("Salvar").addEventListener(
+    "click",
+    comFila("prec-msg", async () => {
+      const corpo = precMsg("Corpo").value;
+      if (!corpo.includes("{{orcamento}}") && !confirm("O texto está sem {{orcamento}}: a lista de itens não vai aparecer na mensagem. Salvar mesmo assim?")) return;
+      try {
+        const { data, error } = await Auth.sb
+          .from("crm_modelos")
+          .update({ assunto: precMsg("Assunto").value.trim() || null, corpo, updated_at: new Date().toISOString() })
+          .eq("codigo", MODELO_ORCAMENTO.codigo)
+          .select();
+        if (error) throw error;
+        if (!data || !data.length) throw new Error("modelo ORC-1 não encontrado");
+        await recarregarModelos();
+        mostrarAviso("Mensagem padrão salva");
+      } catch (erro) {
+        console.error(erro);
+        alert("Não foi possível salvar a mensagem.");
+      }
+    })
+  );
+
+  // ---------------------------------------------------------------
+  // IMAGEM DO ORÇAMENTO E DOS PACOTES: desenhada no navegador (canvas), com a
+  // identidade dela (marrom, creme e rosinha). Não vai para o banco nem para o
+  // Storage: existe só enquanto a janela está aberta, então não acumula nada.
+  // ---------------------------------------------------------------
+  const IMG_COR = { marrom: "#4A3226", creme: "#FAF5EC", rosa: "#E4A2A8", bege: "#EFE3C6", branco: "#FFFFFF", suave: "#8A7566", linha: "#E6DAC9" };
+  const IMG_L = 1080;
+  const IMG_M = 72; // margem
+  const imgFonte = (peso, tam) => `${peso} ${tam}px "Inter Tight", Arial, sans-serif`;
+  const imgSerifa = (tam) => `italic 400 ${tam}px "Instrument Serif", Georgia, serif`;
+  let imgRecursos = null;
+  let imgAtual = null; // { blob, url, nome }
+
+  function imgCarregarRecursos() {
+    if (!imgRecursos) {
+      imgRecursos = (async () => {
+        await new Promise((pronto) => {
+          const link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter+Tight:wght@500;600;700;800&display=swap";
+          link.onload = link.onerror = pronto;
+          document.head.appendChild(link);
+        });
+        await Promise.all([500, 600, 700, 800].map((p) => document.fonts.load(imgFonte(p, 40), "Orçamento")).concat(document.fonts.load(imgSerifa(40), "Letícia"))).catch(() => {});
+        const foto = new Image();
+        foto.src = "imagens/bio-foto.jpg";
+        await foto.decode().catch(() => {});
+        return foto.naturalWidth ? foto : null;
+      })();
+    }
+    return imgRecursos;
+  }
+  function imgQuebrar(ctx, texto, largura) {
+    const linhas = [];
+    let atual = "";
+    String(texto || "").split(/\s+/).forEach((palavra) => {
+      const teste = atual ? atual + " " + palavra : palavra;
+      if (atual && ctx.measureText(teste).width > largura) {
+        linhas.push(atual);
+        atual = palavra;
+      } else atual = teste;
+    });
+    if (atual) linhas.push(atual);
+    return linhas;
+  }
+  function imgTexto(ctx, texto, x, y, fonte, cor, alinhar) {
+    ctx.font = fonte;
+    ctx.fillStyle = cor;
+    ctx.textAlign = alinhar || "left";
+    ctx.fillText(texto, x, y);
+  }
+  function imgCaixa(ctx, x, y, l, a, raio, cor) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, l, a, raio);
+    ctx.fillStyle = cor;
+    ctx.fill();
+  }
+  // Topo marrom com a foto; devolve o y onde o conteúdo começa
+  function imgTopo(ctx, foto, rotulo, titulo) {
+    const ladoFoto = 190;
+    const larguraTexto = IMG_L - IMG_M * 2 - (foto ? ladoFoto + 44 : 0);
+    let tam = 78;
+    let linhas;
+    do {
+      ctx.font = imgFonte(800, tam);
+      linhas = imgQuebrar(ctx, titulo, larguraTexto);
+      tam -= 4;
+    } while (tam > 40 && (linhas.length > 2 || linhas.some((l) => ctx.measureText(l).width > larguraTexto)));
+    tam += 4;
+    const altura = Math.max(330, 206 + linhas.length * tam * 1.04 + 66);
+    ctx.fillStyle = IMG_COR.marrom;
+    ctx.fillRect(0, 0, IMG_L, altura);
+    let y = (altura - (34 + linhas.length * tam * 1.04 + 66)) / 2 + 26;
+    ctx.letterSpacing = "5px";
+    imgTexto(ctx, rotulo.toUpperCase(), IMG_M, y, imgFonte(700, 25), IMG_COR.rosa);
+    ctx.letterSpacing = "0px";
+    y += 20;
+    linhas.forEach((l) => {
+      y += tam * 1.04;
+      imgTexto(ctx, l, IMG_M, y, imgFonte(800, tam), IMG_COR.creme);
+    });
+    imgTexto(ctx, "por Letícia Calisto", IMG_M, y + 60, imgSerifa(46), IMG_COR.bege);
+    if (foto) {
+      const cx = IMG_L - IMG_M - ladoFoto / 2;
+      const cy = altura / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, ladoFoto / 2, 0, Math.PI * 2);
+      ctx.clip();
+      const lado = foto.naturalWidth * 0.82; // recorte quadrado no rosto
+      ctx.drawImage(foto, foto.naturalWidth * 0.07, foto.naturalHeight * 0.1, lado, lado, cx - ladoFoto / 2, cy - ladoFoto / 2, ladoFoto, ladoFoto);
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(cx, cy, ladoFoto / 2 + 3, 0, Math.PI * 2);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = IMG_COR.rosa;
+      ctx.stroke();
+    }
+    return altura;
+  }
+  // Entrega / Pagamento / Validade, lado a lado
+  function imgInfos(ctx, infos, y) {
+    const vao = 24;
+    const largura = (IMG_L - IMG_M * 2 - vao * (infos.length - 1)) / infos.length;
+    ctx.font = imgFonte(600, 28);
+    const quebradas = infos.map((i) => imgQuebrar(ctx, i[1], largura));
+    infos.forEach((info, k) => {
+      const x = IMG_M + k * (largura + vao);
+      imgTexto(ctx, info[0], x, y + 24, imgFonte(600, 23), IMG_COR.suave);
+      quebradas[k].forEach((l, n) => imgTexto(ctx, l, x, y + 64 + n * 36, imgFonte(600, 28), IMG_COR.marrom));
+    });
+    return y + 64 + Math.max(...quebradas.map((q) => q.length)) * 36;
+  }
+  function imgRodape(ctx, y) {
+    ctx.fillStyle = IMG_COR.linha;
+    ctx.fillRect(IMG_M, y, IMG_L - IMG_M * 2, 2);
+    imgTexto(ctx, "leticiacalisto.com", IMG_M, y + 52, imgFonte(600, 26), IMG_COR.marrom);
+    imgTexto(ctx, "@byleticiaacalisto", IMG_L - IMG_M, y + 52, imgFonte(600, 26), IMG_COR.marrom, "right");
+    return y + 96;
+  }
+
+  function imgDesenharOrcamento(ctx, foto, { orc, marca }) {
+    const c = precCalcular(orc);
+    const detalhar = orc.detalhar !== false;
+    const direita = IMG_L - IMG_M;
+    let y = imgTopo(ctx, foto, "Orçamento", marca || "Vídeos UGC") + 34;
+    const linha = (qtd, nome, valor, corValor) => {
+      const x = IMG_M + (qtd ? 84 : 0);
+      ctx.font = imgFonte(700, 32);
+      const larguraValor = valor ? ctx.measureText(valor).width + 40 : 0;
+      ctx.font = imgFonte(600, 32);
+      const partes = imgQuebrar(ctx, nome, direita - x - larguraValor);
+      const altura = Math.max(92, partes.length * 42 + 46);
+      const base = y + altura / 2 + 11 - ((partes.length - 1) * 42) / 2;
+      if (qtd) {
+        imgCaixa(ctx, IMG_M, y + altura / 2 - 29, 62, 58, 18, IMG_COR.rosa);
+        imgTexto(ctx, qtd, IMG_M + 31, y + altura / 2 + 10, imgFonte(800, 28), IMG_COR.marrom, "center");
+      }
+      partes.forEach((p, n) => imgTexto(ctx, p, x, base + n * 42, imgFonte(600, 32), IMG_COR.marrom));
+      if (valor) imgTexto(ctx, valor, direita, y + altura / 2 + 11, imgFonte(700, 32), corValor || IMG_COR.marrom, "right");
+      y += altura;
+      ctx.fillStyle = IMG_COR.linha;
+      ctx.fillRect(IMG_M, y, direita - IMG_M, 2);
+    };
+    const v = (n) => (detalhar ? formatarMoeda(n) : "");
+    c.linhas.forEach((l) => linha(precNum(l.qtd) + "x", l.nome, v(precNum(l.qtd) * precNum(l.preco))));
+    if (orc.uso_rotulo) linha("", "Direito de uso: " + orc.uso_rotulo, c.uso > 0 ? v(c.uso) : detalhar && orc.uso_meses ? "Incluso" : "");
+    if (c.excl > 0) linha("", "Exclusividade no segmento: " + orc.excl_rotulo, v(c.excl));
+    if (c.urg > 0) linha("", "Entrega expressa", v(c.urg));
+    if (c.desconto > 0) linha("", "Desconto de " + precNum(orc.desconto_pct) + "%", detalhar ? "-" + formatarMoeda(c.desconto) : "", "#A8505A");
+    y += 40;
+    imgCaixa(ctx, IMG_M, y, direita - IMG_M, 150, 34, IMG_COR.rosa);
+    imgTexto(ctx, "Investimento total", IMG_M + 40, y + 88, imgSerifa(46), IMG_COR.marrom);
+    imgTexto(ctx, formatarMoeda(c.total), direita - 40, y + 95, imgFonte(800, 60), IMG_COR.marrom, "right");
+    y += 150 + 40;
+    const infos = [];
+    if (orc.prazo_dias) infos.push(["Entrega", orc.prazo_dias + (precNum(orc.prazo_dias) === 1 ? " dia útil" : " dias úteis")]);
+    if (orc.pagamento) infos.push(["Pagamento", orc.pagamento]);
+    if (orc.validade_ate) infos.push(["Válido até", formatarDataBr(orc.validade_ate)]);
+    if (infos.length) y = imgInfos(ctx, infos, y) + 20;
+    return imgRodape(ctx, y + 16);
+  }
+
+  function imgDesenharPacotes(ctx, foto) {
+    const direita = IMG_L - IMG_M;
+    const largura = direita - IMG_M;
+    let y = imgTopo(ctx, foto, "Pacotes", "Vídeos UGC pra sua marca") + 48;
+    const pacotes = precTabela.pacotes.filter((p) => (p.itens || []).length);
+    const recomendado = pacotes.length > 1 ? pacotes[1] : null;
+    pacotes.forEach((p, i) => {
+      const destaque = p === recomendado;
+      const orc = precOrcDoPacote(p);
+      const c = precCalcular(orc);
+      const cor = destaque ? IMG_COR.creme : IMG_COR.marrom;
+      const corSuave = destaque ? IMG_COR.bege : IMG_COR.suave;
+      const x = IMG_M + 44;
+      const larguraTexto = 480;
+      ctx.font = imgFonte(500, 29);
+      const itens = c.linhas.map((l) => precNum(l.qtd) + "x " + l.nome).concat(orc.uso_rotulo ? ["Uso: " + orc.uso_rotulo] : []);
+      const blocos = itens.map((t) => imgQuebrar(ctx, t, larguraTexto - 34));
+      const nItens = blocos.reduce((n, b) => n + b.length, 0);
+      ctx.font = imgFonte(800, 44);
+      const nome = imgQuebrar(ctx, p.nome || "Pacote " + (i + 1), larguraTexto);
+      const topo = destaque ? 92 : 44;
+      const altura = Math.max(topo + nome.length * 48 + 22 + nItens * 42 + 36, topo + 190);
+      imgCaixa(ctx, IMG_M, y, largura, altura, 38, destaque ? IMG_COR.marrom : IMG_COR.branco);
+      if (destaque) {
+        ctx.font = imgFonte(700, 24);
+        const l = ctx.measureText("Recomendado").width + 48;
+        imgCaixa(ctx, x, y + 34, l, 46, 23, IMG_COR.rosa);
+        imgTexto(ctx, "Recomendado", x + l / 2, y + 65, imgFonte(700, 24), IMG_COR.marrom, "center");
+      }
+      let yt = y + topo;
+      nome.forEach((l) => imgTexto(ctx, l, x, (yt += 48), imgFonte(800, 44), cor));
+      yt += 22;
+      blocos.forEach((b) =>
+        b.forEach((l, k) => {
+          yt += 42;
+          if (!k) {
+            ctx.beginPath();
+            ctx.arc(x + 7, yt - 10, 6, 0, Math.PI * 2);
+            ctx.fillStyle = IMG_COR.rosa;
+            ctx.fill();
+          }
+          imgTexto(ctx, l, x + 34, yt, imgFonte(500, 29), cor);
+        })
+      );
+      // preço à direita, centralizado na altura do cartão
+      const xp = direita - 44;
+      const meio = y + altura / 2;
+      const temDesconto = c.desconto > 0;
+      if (temDesconto) {
+        const cheio = formatarMoeda(c.total + c.desconto);
+        imgTexto(ctx, cheio, xp, meio - 44, imgFonte(500, 29), corSuave, "right");
+        const l = ctx.measureText(cheio).width;
+        ctx.fillRect(xp - l, meio - 54, l, 2.5);
+      }
+      imgTexto(ctx, formatarMoeda(c.total), xp, meio + 18, imgFonte(800, 56), destaque ? IMG_COR.rosa : IMG_COR.marrom, "right");
+      if (temDesconto) imgTexto(ctx, precNum(p.desconto_pct) + "% de desconto", xp, meio + 66, imgSerifa(36), corSuave, "right");
+      y += altura + 26;
+    });
+    y += 16;
+    const infos = [];
+    if (precTabela.prazo_padrao) infos.push(["Entrega", precTabela.prazo_padrao + " dias úteis"]);
+    if (precTabela.pagamento) infos.push(["Pagamento", precTabela.pagamento]);
+    if (infos.length) y = imgInfos(ctx, infos, y) + 20;
+    return imgRodape(ctx, y + 16);
+  }
+
+  async function precGerarImagem(tipo, dados) {
+    try {
+      const foto = await imgCarregarRecursos();
+      const desenhar = (ctx) => (tipo === "pacotes" ? imgDesenharPacotes(ctx, foto) : imgDesenharOrcamento(ctx, foto, dados));
+      // desenha uma vez só para medir a altura, depois para valer
+      const tela = document.createElement("canvas");
+      tela.width = IMG_L;
+      tela.height = 10;
+      const altura = Math.ceil(desenhar(tela.getContext("2d")));
+      tela.height = altura;
+      const ctx = tela.getContext("2d");
+      ctx.fillStyle = IMG_COR.creme;
+      ctx.fillRect(0, 0, IMG_L, altura);
+      desenhar(ctx);
+      const blob = await new Promise((ok) => tela.toBlob(ok, "image/png"));
+      if (!blob) throw new Error("imagem vazia");
+      const nomeArquivo = tipo === "pacotes" ? "pacotes-leticia-calisto" : "orcamento-" + (normalizarTexto((dados && dados.marca) || "leticia-calisto").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "marca");
+      fecharImagemPrec();
+      imgAtual = { blob, url: URL.createObjectURL(blob), arquivo: new File([blob], nomeArquivo + ".png", { type: "image/png" }) };
+      document.getElementById("tituloImagemPrec").textContent = tipo === "pacotes" ? "Imagem dos pacotes" : "Imagem do orçamento";
+      document.getElementById("previaImagemPrec").src = imgAtual.url;
+      document.getElementById("btnCompartilharImagemPrec").hidden = !(navigator.canShare && navigator.canShare({ files: [imgAtual.arquivo] }));
+      document.getElementById("overlayImagemPrec").hidden = false;
+    } catch (erro) {
+      console.error(erro);
+      alert("Não foi possível gerar a imagem.");
+    }
+  }
+  function fecharImagemPrec() {
+    document.getElementById("overlayImagemPrec").hidden = true;
+    document.getElementById("previaImagemPrec").removeAttribute("src");
+    if (imgAtual) URL.revokeObjectURL(imgAtual.url);
+    imgAtual = null;
+  }
+  document.getElementById("btnFecharImagemPrec").addEventListener("click", fecharImagemPrec);
+  document.getElementById("overlayImagemPrec").addEventListener("click", (e) => {
+    if (e.target.id === "overlayImagemPrec") fecharImagemPrec();
+  });
+  document.getElementById("btnBaixarImagemPrec").addEventListener("click", () => {
+    if (!imgAtual) return;
+    const a = document.createElement("a");
+    a.href = imgAtual.url;
+    a.download = imgAtual.arquivo.name;
+    a.click();
+  });
+  document.getElementById("btnCopiarImagemPrec").addEventListener("click", async () => {
+    if (!imgAtual) return;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": imgAtual.blob })]);
+      mostrarAviso("Imagem copiada: é só colar na conversa");
+    } catch (erro) {
+      console.error(erro);
+      mostrarAviso("Este navegador não deixou copiar. Use Baixar");
+    }
+  });
+  document.getElementById("btnCompartilharImagemPrec").addEventListener("click", () => {
+    if (imgAtual) navigator.share({ files: [imgAtual.arquivo] }).catch(() => {}); // fechou sem escolher: tudo bem
+  });
+  document.getElementById("precImagem").addEventListener("click", () => {
+    precLerForm();
+    const op = precOpId ? oportunidadesCache.find((o) => o.id === precOpId) : null;
+    precGerarImagem("orcamento", { orc: precOrc, marca: op ? nomeEmpresa(op.empresa_id) : "" });
+  });
+  document.getElementById("precImagemPacotes").addEventListener("click", () => {
+    if (!precTabela.pacotes.some((p) => (p.itens || []).length)) return alert("Crie pelo menos um pacote com itens.");
+    precGerarImagem("pacotes");
+  });
+
   // ---------- orçamento dentro da janela da oportunidade ----------
   function renderizarOrcamentoNaOportunidade(op) {
     const bloco = document.getElementById("blocoOrcamentoOp");
@@ -28231,11 +28997,13 @@ ${botao}
         <div class="orc-op-botoes">
           <button type="button" class="btn-acao-op" data-orc-op="montar">Editar orçamento</button>
           <button type="button" class="btn-acao-op" data-orc-op="mensagem">Ver mensagem do orçamento</button>
+          <button type="button" class="btn-acao-op" data-orc-op="imagem">Gerar imagem</button>
         </div>`;
     }
     bloco.querySelectorAll("[data-orc-op]").forEach((b) =>
       b.addEventListener("click", () => {
         const atual = oportunidadesCache.find((o) => o.id === op.id) || op;
+        if (b.dataset.orcOp === "imagem") return precGerarImagem("orcamento", { orc: atual.orcamento, marca: nomeEmpresa(atual.empresa_id) });
         if (b.dataset.orcOp === "mensagem") return abrirUsarModelo("ORC-1", atual, { enviarOrcamento: !atual.orcamento.enviado_em });
         fecharModalOportunidade();
         abrirPrecificacaoParaOportunidade(atual);
@@ -28498,7 +29266,8 @@ ${botao}
       avisoSql
     );
 
-    const outbound = doMes("Outbound");
+    // reativar cliente antigo também é ela indo atrás: entra no mesmo funil
+    const outbound = doMes("Outbound").concat(doMes("Reativação"));
     document.getElementById("dashFunilOutbound").innerHTML = htmlFunil(
       [
         { nome: "Entraram", valor: outbound.length, cor: PALETA_BALOES[0].suave },
