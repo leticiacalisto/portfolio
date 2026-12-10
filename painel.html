@@ -11861,6 +11861,9 @@
   function statusCampanha(contrato) {
     const cards = quadroCache.filter((c) => c.contrato_id === contrato.id);
     const final = colunaFinal();
+    const quitada = Number(contrato.valor || 0) > 0 && recebidoDaCampanha(contrato) >= Number(contrato.valor || 0) - 0.005;
+    // "Aguardando pagamento" marcado à mão vira Fechada sozinho quando o pagamento completa
+    if (contrato.status_manual === "aguardando_pagamento" && quitada) return "finalizadas";
     if (STATUS_CAMPANHA_VALIDOS.includes(contrato.status_manual)) return contrato.status_manual; // definido à mão
     const emProducao = !cards.length || cards.some((c) => !final || !cardEntregue(c));
     if (emProducao) return "em_producao";
