@@ -4425,6 +4425,131 @@
     .ins-meta-corpo{ grid-column:1 / -1; order:3; }
   }
 
+  /* ---- Linha editorial: Calendário + Planejador (dados em painel_config "linha_editorial") ---- */
+  .le-vistas{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+  .le-vistas-dica{ margin:0; font-size:.8rem; color:var(--texto-suave); }
+  .le-plan{ display:flex; flex-direction:column; gap:20px; }
+  .le-plan .cartao{ margin:0; border:none; box-shadow:0 6px 28px rgba(90,70,140,.07); }
+  .le-plan .cartao h2{ margin-bottom:6px; }
+  .le-sub{ margin:0 0 18px; font-size:.82rem; line-height:1.5; color:var(--texto-suave); }
+  .le-topo{ display:grid; grid-template-columns:minmax(260px, 340px) 1fr; gap:20px; align-items:stretch; }
+  .le-freq{ background:linear-gradient(135deg, #FFFCFE, #F6F1FF) !important; display:flex; flex-direction:column; }
+  .le-freq-rotulo{ font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--p-lilas-txt); }
+  .le-stepper{ display:flex; align-items:center; gap:14px; margin:10px 0 6px; }
+  .le-stepper button{ width:40px; height:40px; border-radius:12px; border:1.5px solid var(--borda); background:#fff; font:inherit; font-size:1.3rem; font-weight:600; color:var(--grafite); cursor:pointer; }
+  .le-stepper button:hover:not(:disabled){ border-color:var(--p-lilas-txt); color:var(--p-lilas-txt); }
+  .le-stepper button:disabled{ opacity:.35; cursor:default; }
+  .le-stepper b{ font-family:var(--fonte-impacto); font-size:2.6rem; font-weight:700; line-height:1; letter-spacing:-.03em; min-width:56px; text-align:center; color:var(--grafite); }
+  .le-stepper span{ font-size:.86rem; line-height:1.3; color:var(--texto-suave); }
+  .le-freq p{ margin:6px 0 0; font-size:.8rem; line-height:1.5; color:var(--texto-suave); }
+  .le-resumo{ display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:14px; }
+  .le-pilula{ display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; background:#fff; font-size:.74rem; font-weight:700; color:var(--texto-suave); border:1px solid var(--borda); }
+  .le-alerta{ border-radius:16px; padding:16px 18px; display:flex; gap:14px; align-items:flex-start; }
+  .le-alerta.ok{ background:var(--p-verde); color:var(--p-verde-txt); }
+  .le-alerta.atencao{ background:var(--p-amarelo); color:var(--p-amarelo-txt); }
+  .le-alerta-icone{ flex:0 0 34px; height:34px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.7); font-size:1rem; }
+  .le-alerta h3{ margin:0 0 3px; font-family:var(--fonte-impacto); font-size:.98rem; font-weight:600; color:inherit; }
+  .le-alerta p{ margin:0; font-size:.83rem; line-height:1.5; color:var(--texto-suave); }
+  .le-alerta p b{ color:var(--grafite); }
+  .le-alerta .btn-hoje-cal{ margin:8px 0 0; }
+  .le-semana-grade{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:10px; }
+  .le-dia{ background:#FAF9FB; border-radius:14px; padding:10px 8px 8px; min-height:180px; display:flex; flex-direction:column; gap:7px; transition:background .15s ease, box-shadow .15s ease; }
+  .le-dia.hoje{ box-shadow:inset 0 0 0 1.5px var(--p-lilas-txt); }
+  .le-dia.sobre{ background:var(--p-lilas); }
+  .le-dia-cab{ display:flex; align-items:baseline; justify-content:space-between; padding:0 4px 2px; }
+  .le-dia-cab b{ font-family:var(--fonte-impacto); font-size:.86rem; font-weight:600; color:var(--grafite); }
+  .le-dia-cab small{ font-size:.66rem; color:var(--cinza-claro); font-weight:700; }
+  .le-slot{ position:relative; text-align:left; border:none; border-radius:12px; padding:9px 10px 9px 12px; background:var(--et-fundo); color:var(--et-forte); font:inherit; cursor:grab; box-shadow:inset 3px 0 0 var(--et-forte); transition:transform .15s var(--ease-mov), box-shadow .15s ease; }
+  .le-slot:hover{ transform:translateY(-1px); box-shadow:inset 3px 0 0 var(--et-forte), 0 4px 12px rgba(20,17,13,.08); }
+  .le-slot.arrastando{ opacity:.4; }
+  .le-slot-nome{ display:block; font-size:.78rem; font-weight:700; line-height:1.25; }
+  .le-slot-info{ display:flex; align-items:center; gap:5px; margin-top:3px; font-size:.68rem; font-weight:600; opacity:.85; }
+  .le-slot-tema{ display:block; margin-top:5px; font-size:.66rem; line-height:1.35; color:var(--texto-suave); }
+  .le-slot-n{ position:absolute; top:6px; right:7px; min-width:16px; height:16px; padding:0 4px; border-radius:99px; background:rgba(255,255,255,.85); font-size:.6rem; font-weight:800; display:grid; place-items:center; color:var(--et-forte); }
+  .le-slot-publi{ border:1.5px dashed #E7C9C5; border-radius:12px; padding:7px 9px; font-size:.68rem; font-weight:600; line-height:1.35; color:var(--p-rosa-txt); background:rgba(253,238,236,.5); }
+  .le-add-slot{ margin-top:auto; border:1.5px dashed var(--borda); background:transparent; border-radius:10px; padding:6px; font:inherit; font-size:.72rem; font-weight:600; color:var(--cinza-claro); cursor:pointer; }
+  .le-add-slot:hover{ color:var(--p-lilas-txt); border-color:var(--p-lilas-txt); }
+  .le-duas{ display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
+  .le-prio{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .le-prio li{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:12px; background:#FAF9FB; }
+  .le-prio li.fora{ opacity:.45; }
+  .le-prio-n{ flex:0 0 24px; height:24px; border-radius:8px; background:#fff; display:grid; place-items:center; font-size:.72rem; font-weight:800; color:var(--grafite); border:1px solid var(--borda); }
+  .le-prio-txt{ flex:1; min-width:0; font-size:.8rem; color:var(--texto-suave); }
+  .le-prio-txt .bs-tag{ margin-right:6px; }
+  .le-prio-mover{ display:flex; gap:4px; }
+  .le-prio-mover button{ width:26px; height:26px; border-radius:8px; border:1px solid var(--borda); background:#fff; cursor:pointer; font-size:.75rem; color:var(--texto-suave); }
+  .le-prio-mover button:disabled{ opacity:.3; cursor:default; }
+  .le-corte{ display:flex; align-items:center; gap:10px; margin:4px 0; font-size:.68rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--p-rosa-txt); }
+  .le-corte::before, .le-corte::after{ content:""; flex:1; border-top:1.5px dashed #E7C9C5; }
+  .le-eq-barra{ display:flex; height:12px; border-radius:99px; overflow:hidden; background:#F1EFF3; margin:4px 0 6px; }
+  .le-eq-barra span{ display:block; height:100%; background:var(--et-forte); }
+  .le-eq-rotulo{ display:flex; justify-content:space-between; font-size:.68rem; font-weight:700; color:var(--cinza-claro); text-transform:uppercase; letter-spacing:.05em; }
+  .le-eq-linhas{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+  .le-eq-linha{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 10px; align-items:center; padding:10px 12px; border-radius:12px; background:#FAF9FB; }
+  .le-eq-nome{ display:flex; align-items:center; gap:8px; font-size:.84rem; font-weight:700; color:var(--grafite); }
+  .le-eq-nome i{ width:10px; height:10px; border-radius:50%; background:var(--et-forte); }
+  .le-eq-num{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.74rem; color:var(--texto-suave); }
+  .le-eq-num b{ color:var(--grafite); }
+  .le-eq-mini{ grid-column:1 / -1; position:relative; height:6px; border-radius:99px; background:#ECEAEF; }
+  .le-eq-mini span{ position:absolute; left:0; top:0; bottom:0; border-radius:99px; background:var(--et-forte); }
+  .le-eq-mini em{ position:absolute; top:-3px; width:2px; height:12px; background:var(--grafite); border-radius:2px; }
+  .le-status{ padding:3px 9px; border-radius:99px; font-size:.68rem; font-weight:800; white-space:nowrap; }
+  .le-status.ok{ background:var(--p-verde); color:var(--p-verde-txt); }
+  .le-status.pouca{ background:var(--p-amarelo); color:var(--p-amarelo-txt); }
+  .le-status.acabando{ background:var(--p-rosa); color:var(--p-rosa-txt); }
+  .le-status.sobrando{ background:var(--p-lilas); color:var(--p-lilas-txt); }
+  .le-status.fora{ background:#F1EFF3; color:var(--texto-suave); }
+  .le-ets{ display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:14px; }
+  .le-et{ border-radius:16px; padding:14px 16px; background:var(--et-fundo); display:flex; flex-direction:column; gap:8px; }
+  .le-et-topo{ display:flex; align-items:center; gap:8px; }
+  .le-et input.le-et-nome{ flex:1; min-width:0; font:inherit; font-family:var(--fonte-impacto); font-size:1rem; font-weight:600; color:var(--et-forte); background:transparent; border:1.5px solid transparent; border-radius:8px; padding:3px 6px; }
+  .le-et input.le-et-nome:hover, .le-et input.le-et-nome:focus{ background:rgba(255,255,255,.7); border-color:rgba(255,255,255,.9); outline:none; }
+  .le-et-tipo{ font-size:.64rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--et-forte); opacity:.75; white-space:nowrap; }
+  .le-et label{ font-size:.66rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--et-forte); opacity:.8; margin-top:2px; }
+  .le-et input[type=text], .le-et textarea{ width:100%; box-sizing:border-box; font:inherit; font-size:.8rem; line-height:1.45; color:var(--grafite); background:rgba(255,255,255,.75); border:1px solid rgba(255,255,255,.9); border-radius:10px; padding:7px 9px; resize:vertical; }
+  .le-et input[type=text]:focus, .le-et textarea:focus{ outline:none; border-color:var(--et-forte); background:#fff; }
+  .le-rodizio{ display:grid; grid-template-columns:auto 1fr; gap:5px 8px; align-items:center; }
+  .le-rodizio span{ font-size:.68rem; font-weight:800; color:var(--et-forte); }
+  .le-et-rodape{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px; }
+  .le-cores{ display:flex; gap:5px; }
+  .le-cores button{ width:18px; height:18px; border-radius:50%; border:2px solid #fff; cursor:pointer; padding:0; box-shadow:0 0 0 1px var(--borda); }
+  .le-cores button.ligada{ box-shadow:0 0 0 2px var(--grafite); }
+  .le-et-rodape small{ font-size:.7rem; color:var(--texto-suave); }
+  .le-link{ background:none; border:none; padding:0; font:inherit; font-size:.72rem; font-weight:700; color:var(--texto-suave); cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+  .le-link:hover{ color:var(--vermelho-erro); }
+  .le-nova-et{ display:flex; gap:8px; margin-top:14px; }
+  .le-nova-et input{ max-width:280px; }
+  .le-publi-linha{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; font-size:.84rem; color:var(--texto-suave); }
+  .le-dias-sel{ display:flex; gap:5px; }
+  .le-dias-sel button{ font:inherit; font-size:.74rem; font-weight:700; padding:6px 10px; border-radius:9px; border:1.5px solid var(--borda); background:#fff; color:var(--texto-suave); cursor:pointer; }
+  .le-dias-sel button.ligada{ background:var(--grafite); border-color:var(--grafite); color:#fff; }
+  .le-publi-linha input, .le-publi-linha select{ font:inherit; font-size:.82rem; padding:6px 9px; border:1.5px solid var(--borda); border-radius:9px; background:#fff; color:var(--grafite); }
+  .le-rodape{ display:flex; justify-content:flex-end; gap:10px; }
+  .le-salvo{ font-size:.74rem; color:var(--cinza-claro); align-self:center; margin-right:auto; }
+  .le-vaga-lista{ display:flex; flex-direction:column; gap:8px; margin:6px 0 4px; max-height:46vh; overflow:auto; }
+  .le-vaga-ideia{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:#FAF9FB; }
+  .le-vaga-ideia div{ flex:1; min-width:0; font-size:.86rem; font-weight:600; color:var(--grafite); }
+  .le-vaga-ideia small{ display:block; font-weight:400; font-size:.74rem; color:var(--texto-suave); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .le-vaga-ideia .btn-novo-card{ padding:7px 12px; font-size:.76rem; }
+  .le-vaga-tema{ margin:-8px 0 14px; padding:9px 12px; border-radius:12px; background:var(--et-fundo); color:var(--et-forte); font-size:.8rem; font-weight:600; }
+  .vaga-cal{ display:block; width:100%; margin-top:4px; text-align:left; border:1.5px dashed var(--et-forte); border-radius:8px; padding:3px 7px; background:transparent; color:var(--et-forte); font:inherit; font-size:.68rem; font-weight:700; line-height:1.3; cursor:pointer; opacity:.7; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vaga-cal:hover{ opacity:1; background:var(--et-fundo); }
+  .le-legenda-vaga{ display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+  .le-legenda-vaga input{ margin:0; accent-color:var(--grafite); }
+  .le-legenda-vaga i{ width:14px; height:10px; border-radius:3px; border:1.5px dashed var(--p-lilas-txt); }
+  .bs-equilibrio{ margin:0 0 14px; padding:16px 18px; border-radius:16px; background:#fff; box-shadow:0 6px 28px rgba(90,70,140,.07); }
+  .bs-equilibrio-cab{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .bs-equilibrio-cab h3{ margin:0; font-family:var(--fonte-impacto); font-size:.98rem; font-weight:600; color:var(--grafite); }
+  .bs-equilibrio-cab .le-link:hover{ color:var(--grafite); }
+  .bs-eq-legenda{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:8px; font-size:.76rem; color:var(--texto-suave); }
+  .bs-eq-legenda span{ display:inline-flex; align-items:center; gap:6px; }
+  .bs-eq-legenda i{ width:9px; height:9px; border-radius:50%; background:var(--et-forte); }
+  .bs-eq-legenda b{ color:var(--grafite); }
+  .bs-eq-aviso{ margin:10px 0 0; padding:9px 12px; border-radius:12px; background:var(--p-amarelo); color:var(--p-amarelo-txt); font-size:.8rem; line-height:1.45; }
+  .bs-eq-aviso.ok{ background:var(--p-verde); color:var(--p-verde-txt); }
+  @media (max-width: 1100px){ .le-semana-grade{ grid-template-columns:repeat(4, minmax(0, 1fr)); } .le-duas, .le-topo{ grid-template-columns:1fr; } }
+  @media (max-width: 640px){ .le-semana-grade{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+
   /* ---- Brainstorm (banco de ideias; dados em painel_config "brainstorm_ideias") ---- */
   .bs-cartoes{ grid-template-columns:repeat(4, 1fr); margin-bottom:18px; }
   .bs-cartoes .cartao-fluxo{ border:none; border-radius:16px; background:linear-gradient(135deg, var(--a-fundo-1), var(--a-fundo-2)); }
@@ -4584,7 +4709,7 @@
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><line x1="14" y1="7" x2="17" y2="10"/>
         </svg>
-        <span class="rotulo-item">Calendário</span>
+        <span class="rotulo-item">Linha editorial</span>
       </button>
       <button class="item-nav item-pagina" data-tab="cc-roteiros">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -6079,7 +6204,15 @@
       <button type="button" class="btn-hoje-cal ins-restaurar" id="insRestaurar" hidden>Mostrar pautas descartadas</button>
     </section>
     <section id="painel-cc-criacao" class="painel-aba" hidden>
-      <div class="painel-quadro-secao">
+      <div class="le-vistas">
+        <div class="alternador-visualizacao" id="leAlternador">
+          <button type="button" class="btn-alternador ativo" data-le-vista="calendario">Calendário</button>
+          <button type="button" class="btn-alternador" data-le-vista="planejador">Planejador</button>
+        </div>
+        <p class="le-vistas-dica" id="leVistasDica">Os posts do mês e as vagas da tua linha editorial.</p>
+      </div>
+      <div id="lePlanejador" class="le-plan" hidden></div>
+      <div class="painel-quadro-secao" id="leCalendario">
         <div class="cartoes-fluxo" id="cartoesCalendario" style="grid-template-columns: repeat(4, 1fr); margin-bottom:18px;"></div>
         <div class="topo-quadro" id="topoCalendario">
           <div class="alternador-visualizacao alternador-mini" id="alternadorCalEditorial">
@@ -6099,7 +6232,8 @@
         <div class="legenda-cal">
           <span><i class="tipo-post"></i>Post</span>
           <span><i class="tipo-publipost"></i>Publipost</span>
-          <span class="dica-cal">Arraste um post para outro dia para mudar a data de publicação.</span>
+          <label class="le-legenda-vaga"><input type="checkbox" id="leMostrarVagas" checked><i></i>Vagas da linha editorial</label>
+          <span class="dica-cal">Arraste um post para outro dia para mudar a data. Clique numa vaga para puxar uma ideia do Brainstorm.</span>
         </div>
         <div id="calendarioEditorial"></div>
         <div id="semDataCalendario"></div>
@@ -6162,6 +6296,7 @@
         </div>
         <input type="search" id="bsBusca" class="bs-campo bs-busca" autocomplete="off" placeholder="Buscar nas ideias">
       </div>
+      <div class="bs-equilibrio" id="bsEquilibrio" hidden></div>
       <div class="rot-chips" id="bsFiltros"></div>
       <p class="ins-dica" id="bsDicaLixeira" hidden>O que está na lixeira some sozinho 30 dias depois de descartado. Até lá, dá pra restaurar.</p>
       <div class="bs-grade" id="bsGrade"></div>
@@ -8047,7 +8182,7 @@
     "comercial-disparos": "Prospecção",
     "crm-contratos": "Campanhas",
     "cc-insights": "Insights",
-    "cc-criacao": "Calendário editorial",
+    "cc-criacao": "Linha editorial",
     "cc-roteiros": "Transcrições",
     "cc-brainstorm": "Brainstorm",
     "cc-afiliados": "Afiliados",
@@ -23749,6 +23884,7 @@ ${botao}
         celulas += `<div class="dia-cal${fora ? " fora" : ""}${iso === hoje ? " hoje" : ""}" data-dia-cal="${iso}">
           <span class="num-dia-cal">${d.getDate()}</span>
           ${posts.map((p) => htmlPostCal(p)).join("")}
+          ${window.linhaEditorial ? window.linhaEditorial.htmlVagas(iso, posts.filter((p) => p.tipo === "post").length) : ""}
         </div>`;
       }
       area.innerHTML = `<div class="grade-cal">${celulas}</div>`;
@@ -31649,6 +31785,13 @@ ${videos}`;
       if (card) abrirModalCard(card);
       return !!card;
     },
+    // usados pela Linha editorial (vaga do calendário que vira post numa data)
+    async definirDataPost(id, dataIso) {
+      await mudarDataPublicacao(id, dataIso);
+    },
+    renderizarCalendario() {
+      renderizarCalendarioEditorial();
+    },
     aplicarSeguidoresAuto,
     aviso: mostrarAviso,
   };
@@ -31977,6 +32120,7 @@ ${videos}`;
       return '<div class="cartao-alerta ins-pauta ' + (tipo === "continuidade" ? "alerta-rosa" : "alerta-lilas") + '" style="--i:' + i + '">' +
         "<h3>" + (tipo === "continuidade" ? "Continuidade" : "Radar externo") + "</h3>" +
         '<div class="ins-origem"><span>' + esc(o.fonte) + (o.referencia ? " · " + esc(o.referencia) : "") + "</span>" + (o.performance ? '<span class="ins-perf">' + esc(o.performance) + "</span>" : "") + "</div>" +
+        (p.etiqueta || p.dia ? '<div class="bs-tags">' + (p.etiqueta ? '<span class="bs-tag" style="' + ((window.linhaEditorial && window.linhaEditorial.corDe(p.etiqueta)) || "") + '">#' + esc(p.etiqueta) + "</span>" : "") + (p.dia ? '<span class="bs-tag" style="--et-fundo:rgba(255,255,255,.8);--et-forte:var(--texto-suave)">' + esc(p.dia) + "</span>" : "") + "</div>" : "") +
         "<h4>" + esc(p.titulo) + "</h4>" +
         "<p>" + esc(p.angulo) + "</p>" +
         (p.porqueAgora ? "<p><b>Por que agora:</b> " + esc(p.porqueAgora) + "</p>" : "") +
@@ -32053,6 +32197,578 @@ ${videos}`;
 </script>
 <script>
 // =====================================================================
+// LINHA EDITORIAL (aba Linha editorial: Calendário + Planejador).
+// Guarda tudo em painel_config, chave "linha_editorial" (JSON, sem SQL novo):
+//   { versao, frequencia, etiquetas:[{ id, nome, cor, tipo:"serie"|"derivado"|"publi",
+//     descricao, publico, chamada, rodizio:[sem1, sem2, sem3, sem4] }],
+//     slots:[{ id, etiquetaId, dia (0 dom a 6 sáb), hora "12:00", formato }] (EM ORDEM
+//     DE PRIORIDADE: com frequência N, entram os N primeiros), publi:{ dias, hora,
+//     umaACada }, mostrarNoCalendario, migradoBrainstorm, atualizadoEm }
+// As etiquetas são as MESMAS do Brainstorm (as ideias guardam o nome): renomear
+// ou apagar aqui repassa pra lá. O radar diário lê esta chave pela função
+// central_ler_linha (js/linha-editorial-setup.sql) pra sugerir pauta onde falta ideia.
+// =====================================================================
+(function () {
+  const aba = document.getElementById("painel-cc-criacao");
+  const area = document.getElementById("lePlanejador");
+  if (!aba || !area) return;
+
+  const CHAVE = "linha_editorial";
+  const CHAVE_LOCAL = "painelLinhaEditorial";
+  const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  const DIAS_LONGOS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  const ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0];
+  const FORMATOS = { reel: "Reel", carrossel: "Carrossel", "reel-ou-carrossel": "Reel ou carrossel" };
+  const ICONE_FORMATO = { reel: "▶", carrossel: "▤", "reel-ou-carrossel": "▶▤" };
+  const CORES = [
+    ["#E3F0FD", "#1F6CB0"], ["#EFE8FC", "#6B46C1"], ["#FFEADF", "#C2491D"], ["#E4F7EC", "#1B7A45"],
+    ["#FDEBF4", "#C2367F"], ["#FFF4D2", "#9A6B00"], ["#EEF0F1", "#4A443C"], ["#E2F5F4", "#16756F"],
+  ];
+  const MAX_SLOTS = 21;
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  const novoId = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  const agora = () => new Date().toISOString();
+  const hojeIso = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const dataDe = (iso) => { const [a, m, d] = iso.split("-").map(Number); return new Date(a, m - 1, d); };
+  const semanaDoMes = (d) => Math.min(4, Math.ceil(d.getDate() / 7));
+  const horaCurta = (h) => String(h || "").replace(/^0/, "").replace(":00", "h").replace(":", "h");
+
+  // de-para das etiquetas antigas do Brainstorm (uma vez só, ao criar a linha)
+  const MAPA_ANTIGAS = {
+    "ensinar ugc": "UGC do zero", "bate papo com sua amiga ugc": "UGC do zero", "bate-papo com a sua amiga ugc": "UGC do zero",
+    "bastidor pra marcas": "Vitrine pra marca", "falar com marcas": "Vitrine pra marca",
+    "ia": "Meu Sistema", "ap da le": "AP da Lê", "humor de bastidor": "Vida de criadora", "publi": "Publi",
+    "reel": null, "carrossel": null,
+  };
+
+  function padrao() {
+    const et = (id, nome, cor, tipo, descricao, publico, chamada, rodizio) => ({ id, nome, cor, tipo, descricao, publico, chamada, rodizio });
+    const etiquetas = [
+      et("meu-sistema", "Meu Sistema", 0, "serie", "Como eu organizo o meu negócio de UGC com IA. Vende o meu produto e mostra pras marcas de tech que eu entendo de IA e app.", "Criadora + marca tech", "Comenta SISTEMA (lista de espera)",
+        ["Tour por uma parte do sistema (CRM, painel, contrato)", "Tutorial: como eu fiz X com o Claude", "Novidade de IA ou de ferramenta", "Número do mês tirado do painel"]),
+      et("ugc-do-zero", "UGC do zero", 1, "serie", "Ensinar UGC. É o que mais salva e o que traz criadora nova.", "Criadora", "Salva pra quando for fazer",
+        ["Começar (perfil, portfólio, nicho)", "Fechar marca (abordagem, plataforma, prospecção)", "Preço e dinheiro (cobrar, contrato, direito de uso)", "Produção (gravar, editar, roteiro)"]),
+      et("ap-da-le", "AP da Lê", 2, "serie", "A reforma do apê vista por uma criadora. Vitrine pras marcas de casa e parceria pra obra.", "Marca de casa + público geral", "Me segue pro próximo episódio",
+        ["Cômodo da vez: office com closet", "Cômodo da vez: quarto", "Cômodo da vez: varanda", "Mesa de jantar e decoração"]),
+      et("vitrine", "Vitrine pra marca", 3, "serie", "Fazer a marca me achar e topar pagar mais.", "Marca", "Portfólio no link da bio",
+        ["Case com número (views, vendas, CTR)", "Processo criativo (briefing, roteiro, entrega)", "Antes e depois (roteiro, gancho, edição)", "Como a marca pode usar meu conteúdo"]),
+      et("vida", "Vida de criadora", 4, "serie", "Leveza, identificação e alcance. No carrossel, tutorial leve e passo a passo.", "Criadora + geral", "Pergunta concreta (nunca \"o que você acha?\")",
+        ["Humor, meme de 6 s", "Opinião sobre o mercado", "Novidade de rede social", "Tendência ou bastidor do dia"]),
+      et("derivado", "Derivado", 6, "derivado", "O melhor Reel da semana virando lista ou passo a passo. Não precisa de ideia nova.", "Quem salvou o Reel", "Salva", ["", "", "", ""]),
+      et("publi", "Publi", 5, "publi", "Post extra de contrato, encaixado no universo de criadora.", "Público da marca", "A que a marca pediu", ["", "", "", ""]),
+    ];
+    const s = (etiquetaId, dia, hora, formato) => ({ id: novoId(), etiquetaId, dia, hora, formato });
+    const slots = [
+      s("meu-sistema", 1, "12:00", "reel"), s("ugc-do-zero", 2, "12:00", "reel"), s("ap-da-le", 3, "12:00", "reel"),
+      s("vitrine", 4, "12:00", "reel-ou-carrossel"), s("vida", 5, "12:00", "reel"), s("ugc-do-zero", 2, "18:00", "carrossel"),
+      s("meu-sistema", 1, "18:00", "carrossel"), s("vida", 5, "18:00", "carrossel"), s("derivado", 6, "12:00", "carrossel"),
+    ];
+    return { versao: 1, frequencia: 9, etiquetas, slots, publi: { dias: [3, 4], hora: "18:00", umaACada: 4 }, mostrarNoCalendario: true, criadaEm: agora(), atualizadoEm: agora() };
+  }
+
+  let linha = null;
+  let carregando = null;
+  let remotoOk = true;
+  let vista = "calendario";
+  let ultimoSalvo = null;
+
+  // ---------- dados ----------
+  function lerLocal() { try { return JSON.parse(localStorage.getItem(CHAVE_LOCAL) || "null"); } catch (e) { return null; } }
+  function carregar(forcar) {
+    if (carregando && !forcar) return carregando;
+    carregando = (async () => {
+      let criada = false;
+      try {
+        const { data, error } = await sb.from("painel_config").select("valor").eq("chave", CHAVE).maybeSingle();
+        if (error) throw error;
+        remotoOk = true;
+        if (data && data.valor && Array.isArray(data.valor.etiquetas)) linha = data.valor;
+        else { linha = padrao(); criada = true; }
+      } catch (erro) {
+        console.warn("linha editorial: painel_config indisponível, usando este navegador", erro);
+        remotoOk = false;
+        linha = lerLocal() || padrao();
+      }
+      let migrou = false;
+      if (!linha.migradoBrainstorm && remotoOk) migrou = await migrarBrainstorm();
+      if (migrou) linha.migradoBrainstorm = true;
+      if (criada || migrou) await gravar(true);
+      return linha;
+    })();
+    return carregando;
+  }
+  async function gravar(silencioso) {
+    if (!linha) return;
+    linha.atualizadoEm = agora();
+    try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(linha)); } catch (e) {}
+    if (!remotoOk) return;
+    const { error } = await sb.from("painel_config").upsert({ chave: CHAVE, valor: linha, updated_at: agora() }, { onConflict: "chave" });
+    if (error) {
+      console.error(error);
+      if (!silencioso) alert("Não consegui salvar a linha editorial no banco. Ficou guardada neste navegador; tente de novo daqui a pouco.");
+      return;
+    }
+    ultimoSalvo = new Date();
+    const el = document.getElementById("leSalvo");
+    if (el) el.textContent = "Salvo às " + ultimoSalvo.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+  async function mudou() {
+    desenharPlanejador();
+    if (window.painelPonte && window.painelPonte.renderizarCalendario) window.painelPonte.renderizarCalendario();
+    await gravar();
+  }
+
+  // traz as etiquetas antigas das ideias pras da linha (uma vez só)
+  async function migrarBrainstorm() {
+    if (!window.brainstorm || !window.brainstorm.migrarEtiquetas) return false;
+    const novas = new Set();
+    await window.brainstorm.migrarEtiquetas((nome) => {
+      const chave = norm(nome);
+      if (Object.prototype.hasOwnProperty.call(MAPA_ANTIGAS, chave)) return MAPA_ANTIGAS[chave];
+      const daLinha = etiquetaPorNome(nome);
+      if (daLinha) return daLinha.nome;
+      novas.add(nome);
+      return nome;
+    });
+    // etiqueta que não tinha par vira etiqueta da linha (sem horário), pra nada se perder
+    novas.forEach((nome) => { if (!etiquetaPorNome(nome)) linha.etiquetas.push(novaEtiqueta(nome)); });
+    return true;
+  }
+
+  const etiquetaPorId = (id) => linha && linha.etiquetas.find((e) => e.id === id);
+  const etiquetaPorNome = (nome) => linha && linha.etiquetas.find((e) => norm(e.nome) === norm(nome));
+  function corDe(e) { const [f, t] = CORES[(e && e.cor) % CORES.length] || CORES[6]; return "--et-fundo:" + f + ";--et-forte:" + t; }
+  function novaEtiqueta(nome) {
+    const usadas = new Set(linha.etiquetas.map((e) => e.cor));
+    let cor = 0;
+    while (usadas.has(cor) && cor < CORES.length - 1) cor++;
+    return { id: novoId(), nome, cor, tipo: "serie", descricao: "", publico: "", chamada: "", rodizio: ["", "", "", ""] };
+  }
+  const freq = () => Math.min(linha.frequencia, linha.slots.length);
+  const ativos = () => linha.slots.slice(0, freq());
+  const contaveis = () => linha.etiquetas.filter((e) => e.tipo === "serie");
+
+  // ---------- equilíbrio: o que a grade pede x as ideias do Brainstorm ----------
+  function equilibrio() {
+    const ideias = window.brainstorm && window.brainstorm.ideiasAtivas ? window.brainstorm.ideiasAtivas() : [];
+    const at = ativos();
+    const lista = contaveis();
+    const vagas = (e) => at.filter((s) => s.etiquetaId === e.id).length;
+    const totalVagas = lista.reduce((a, e) => a + vagas(e), 0) || 1;
+    const qtd = (e) => ideias.filter((i) => (i.etiquetas || []).some((t) => norm(t) === norm(e.nome))).length;
+    const totalIdeias = lista.reduce((a, e) => a + qtd(e), 0);
+    const linhas = lista.map((e) => {
+      const v = vagas(e), q = qtd(e);
+      const pGrade = Math.round((v / totalVagas) * 100);
+      const pIdeias = totalIdeias ? Math.round((q / totalIdeias) * 100) : 0;
+      const estoque = v ? q / v : null;
+      let status = "ok", rotulo = "Em dia";
+      if (!v) { status = "fora"; rotulo = "Fora da semana"; }
+      else if (estoque < 1) { status = "acabando"; rotulo = q ? "Acabando" : "Sem ideia"; }
+      else if (estoque < 2 || pGrade - pIdeias >= 10) { status = "pouca"; rotulo = "Pouca ideia"; }
+      else if (pIdeias - pGrade >= 15) { status = "sobrando"; rotulo = "Sobrando"; }
+      return { e, v, q, pGrade, pIdeias, estoque, status, rotulo };
+    });
+    const semEtiqueta = ideias.filter((i) => !(i.etiquetas || []).length).length;
+    const lacunas = linhas.filter((l) => l.status === "acabando" || l.status === "pouca").sort((a, b) => a.estoque - b.estoque || (b.pGrade - b.pIdeias) - (a.pGrade - a.pIdeias));
+    const maior = linhas.slice().sort((a, b) => b.pIdeias - a.pIdeias)[0];
+    return { linhas, lacunas, maior, totalIdeias, semEtiqueta, totalIdeiasGeral: ideias.length };
+  }
+  function textoEstoque(l) {
+    if (l.estoque == null) return "fora da semana";
+    const s = Math.floor(l.estoque * 10) / 10;
+    return s < 1 ? "menos de 1 semana" : String(s).replace(".", ",") + (s === 1 ? " semana" : " semanas");
+  }
+  // o aviso que aparece no Planejador e no Brainstorm
+  function aviso() {
+    const eq = equilibrio();
+    if (!eq.totalIdeiasGeral) return { tipo: "atencao", titulo: "O Brainstorm está vazio", texto: "Anota ideias e marca a etiqueta de cada uma: o painel compara com a tua semana e avisa onde está faltando." };
+    if (!eq.lacunas.length) return { tipo: "ok", titulo: "Ideias equilibradas", texto: "Tem ideia suficiente pra todos os tipos da tua semana, com pelo menos 2 semanas de estoque em cada." };
+    const l = eq.lacunas[0];
+    const parte1 = eq.maior && eq.maior.e.id !== l.e.id && eq.maior.pIdeias >= 30 ? "<b>" + eq.maior.pIdeias + "% das tuas ideias são de " + esc(eq.maior.e.nome) + ".</b> " : "";
+    const outras = eq.lacunas.slice(1).map((x) => esc(x.e.nome));
+    const texto = parte1 + "Pensa em mais ideias de <b>" + esc(l.e.nome) + "</b>: " + (l.q ? "só " + l.q + (l.q === 1 ? " ideia" : " ideias") + ", dá pra " + textoEstoque(l) : "nenhuma ideia ainda") +
+      " (a semana pede " + l.v + (l.v === 1 ? " post" : " posts") + ")." + (outras.length ? " Depois: " + outras.join(", ") + "." : "");
+    return { tipo: "atencao", titulo: "Falta ideia de " + l.e.nome, texto, etiqueta: l.e.nome };
+  }
+
+  // ---------- desenho do Planejador ----------
+  function desenharPlanejador() {
+    if (!linha || area.hidden) return;
+    const at = ativos();
+    const n = freq();
+    const reels = at.filter((s) => s.formato === "reel").length;
+    const carros = at.filter((s) => s.formato === "carrossel").length;
+    const ambos = at.filter((s) => s.formato === "reel-ou-carrossel").length;
+    const hoje = new Date();
+    const semana = semanaDoMes(hoje);
+    const av = aviso();
+    const eq = equilibrio();
+
+    // 1. frequência + aviso
+    let h = '<div class="le-topo">' +
+      '<div class="cartao le-freq"><span class="le-freq-rotulo">Frequência</span>' +
+      '<div class="le-stepper"><button type="button" data-le-freq="-1"' + (n <= 1 ? " disabled" : "") + ' aria-label="Menos posts">−</button><b>' + n + "</b>" +
+      '<button type="button" data-le-freq="1"' + (n >= MAX_SLOTS ? " disabled" : "") + ' aria-label="Mais posts">+</button><span>posts<br>por semana</span></div>' +
+      "<p>Com " + n + (n === 1 ? " post" : " posts") + ", entram os " + n + " primeiros da ordem de prioridade." + (n === linha.slots.length ? " No + tu cria mais um horário." : "") + "</p>" +
+      '<div class="le-resumo">' + (reels ? '<span class="le-pilula">▶ ' + reels + " Reels</span>" : "") + (carros ? '<span class="le-pilula">▤ ' + carros + " carrosséis</span>" : "") + (ambos ? '<span class="le-pilula">▶▤ ' + ambos + " Reel ou carrossel</span>" : "") +
+      '<span class="le-pilula">+ publi como extra</span></div></div>' +
+      '<div class="le-alerta ' + av.tipo + '"><span class="le-alerta-icone">' + (av.tipo === "ok" ? "✓" : "!") + "</span><div><h3>" + esc(av.titulo) + "</h3><p>" + av.texto + "</p>" +
+      '<button type="button" class="btn-hoje-cal" data-le-ir-brainstorm>' + (av.tipo === "ok" ? "Abrir o Brainstorm" : "Anotar ideias no Brainstorm") + "</button></div></div></div>";
+
+    // 2. a semana
+    h += '<div class="cartao"><h2>Tua semana</h2><p class="le-sub">Clica num horário pra trocar a etiqueta, o dia, a hora ou o formato, ou arrasta pra outro dia. O número no canto é a prioridade. Embaixo de cada post aparece o tema do rodízio desta semana (' + semana + "ª do mês).</p>" +
+      '<div class="le-semana-grade">' + ORDEM_DIAS.map((d) => {
+        const doDia = at.map((s) => ({ s, n: linha.slots.indexOf(s) + 1 })).filter((x) => x.s.dia === d).sort((a, b) => String(a.s.hora).localeCompare(String(b.s.hora)));
+        const publiAqui = linha.publi && (linha.publi.dias || []).includes(d);
+        return '<div class="le-dia' + (d === hoje.getDay() ? " hoje" : "") + '" data-le-dia="' + d + '"><div class="le-dia-cab"><b>' + DIAS[d] + "</b><small>" + (doDia.length ? doDia.length + (doDia.length === 1 ? " post" : " posts") : "folga") + "</small></div>" +
+          doDia.map(({ s, n: num }) => {
+            const e = etiquetaPorId(s.etiquetaId) || { nome: "Sem etiqueta", cor: 6, rodizio: [] };
+            const tema = (e.rodizio || [])[semana - 1];
+            return '<button type="button" class="le-slot" draggable="true" style="' + corDe(e) + '" data-le-slot="' + s.id + '" title="Prioridade ' + num + ' · clique pra editar"><span class="le-slot-n">' + num + '</span><span class="le-slot-nome">' + esc(e.nome) + '</span><span class="le-slot-info">' + ICONE_FORMATO[s.formato] + " " + esc(FORMATOS[s.formato]) + " · " + esc(horaCurta(s.hora)) + "</span>" + (tema ? '<span class="le-slot-tema">' + esc(tema) + "</span>" : "") + "</button>";
+          }).join("") +
+          (publiAqui ? '<div class="le-slot-publi">Espaço da publi · ' + esc(horaCurta(linha.publi.hora)) + "</div>" : "") +
+          '<button type="button" class="le-add-slot" data-le-add="' + d + '">+ horário</button></div>';
+      }).join("") + "</div></div>";
+
+    // 3. prioridade + equilíbrio
+    h += '<div class="le-duas"><div class="cartao"><h2>Ordem de prioridade</h2><p class="le-sub">Quando tu diminui a frequência, saem os de baixo primeiro. Sobe o que não pode faltar.</p><ol class="le-prio">' +
+      linha.slots.map((s, i) => {
+        const e = etiquetaPorId(s.etiquetaId) || { nome: "Sem etiqueta", cor: 6 };
+        const corte = i === n && i < linha.slots.length ? '<li class="le-corte" aria-hidden="true">daqui pra baixo fica de fora com ' + n + (n === 1 ? " post" : " posts") + "</li>" : "";
+        return corte + '<li class="' + (i >= n ? "fora" : "") + '"><span class="le-prio-n">' + (i + 1) + '</span><span class="le-prio-txt"><span class="bs-tag" style="' + corDe(e) + '">' + esc(e.nome) + "</span>" + DIAS_LONGOS[s.dia] + " · " + esc(horaCurta(s.hora)) + " · " + esc(FORMATOS[s.formato]) + "</span>" +
+          '<span class="le-prio-mover"><button type="button" data-le-subir="' + s.id + '"' + (i === 0 ? " disabled" : "") + ' aria-label="Subir">↑</button><button type="button" data-le-descer="' + s.id + '"' + (i === linha.slots.length - 1 ? " disabled" : "") + ' aria-label="Descer">↓</button></span></li>';
+      }).join("") + "</ol></div>";
+
+    const barra = eq.totalIdeias ? '<div class="le-eq-rotulo"><span>Tuas ideias</span><span>' + eq.totalIdeias + (eq.totalIdeias === 1 ? " ideia" : " ideias") + " com etiqueta</span></div>" +
+      '<div class="le-eq-barra">' + eq.linhas.filter((l) => l.q).map((l) => '<span style="' + corDe(l.e) + ";width:" + (l.q / eq.totalIdeias) * 100 + '%" title="' + esc(l.e.nome) + ": " + l.pIdeias + '%"></span>').join("") + "</div>" : "";
+    h += '<div class="cartao"><h2>Equilíbrio das ideias</h2><p class="le-sub">Compara o que a tua semana pede com as ideias que já estão esperando no Brainstorm. O tracinho preto é quanto a semana pede.</p>' + barra +
+      '<div class="le-eq-linhas">' + eq.linhas.map((l) =>
+        '<div class="le-eq-linha" style="' + corDe(l.e) + '"><span class="le-eq-nome"><i></i>' + esc(l.e.nome) + '</span><span class="le-status ' + l.status + '">' + l.rotulo + "</span>" +
+        '<div class="le-eq-mini"><span style="width:' + Math.min(100, l.pIdeias) + '%"></span>' + (l.v ? '<em style="left:calc(' + Math.min(100, l.pGrade) + '% - 1px)"></em>' : "") + "</div>" +
+        '<span class="le-eq-num"><span><b>' + l.q + "</b> " + (l.q === 1 ? "ideia" : "ideias") + " (" + l.pIdeias + "%)</span><span>semana pede <b>" + l.v + "</b> (" + l.pGrade + "%)</span><span>estoque: <b>" + textoEstoque(l) + "</b></span></span></div>"
+      ).join("") + "</div>" + (eq.semEtiqueta ? '<p class="le-sub" style="margin:12px 0 0;">' + eq.semEtiqueta + (eq.semEtiqueta === 1 ? " ideia está" : " ideias estão") + " sem etiqueta no Brainstorm e não entram na conta.</p>" : "") + "</div></div>";
+
+    // 4. etiquetas
+    h += '<div class="cartao"><h2>Etiquetas da linha</h2><p class="le-sub">São as mesmas do Brainstorm: renomear aqui renomeia nas ideias. O rodízio é o tema de cada semana do mês, pra tu não repetir assunto.</p><div class="le-ets">' +
+      linha.etiquetas.map((e) => {
+        const nVagas = ativos().filter((s) => s.etiquetaId === e.id).length;
+        const tipo = e.tipo === "derivado" ? "Derivado" : e.tipo === "publi" ? "Extra" : nVagas + (nVagas === 1 ? " post" : " posts") + "/semana";
+        return '<div class="le-et" style="' + corDe(e) + '" data-le-et="' + e.id + '"><div class="le-et-topo"><input class="le-et-nome" type="text" maxlength="40" value="' + esc(e.nome) + '" data-le-campo="nome" aria-label="Nome da etiqueta"><span class="le-et-tipo">' + tipo + "</span></div>" +
+          '<label>Pra quê</label><textarea rows="3" data-le-campo="descricao" placeholder="O objetivo desse tipo de conteúdo">' + esc(e.descricao) + "</textarea>" +
+          '<label>Fala com</label><input type="text" data-le-campo="publico" value="' + esc(e.publico) + '" placeholder="Criadora, marca, os dois">' +
+          '<label>Chamada no fim</label><input type="text" data-le-campo="chamada" value="' + esc(e.chamada) + '" placeholder="Ex.: salva pra depois">' +
+          (e.tipo === "serie" ? '<label>Rodízio por semana do mês</label><div class="le-rodizio">' + [0, 1, 2, 3].map((k) => "<span>" + (k + 1) + 'ª</span><input type="text" data-le-campo="rodizio" data-le-k="' + k + '" value="' + esc((e.rodizio || [])[k]) + '" placeholder="livre">').join("") + "</div>" : "") +
+          '<div class="le-et-rodape"><span class="le-cores">' + CORES.map((c, k) => '<button type="button" class="' + (e.cor === k ? "ligada" : "") + '" style="background:' + c[1] + '" data-le-cor="' + k + '" aria-label="Cor ' + (k + 1) + '"></button>').join("") + "</span>" +
+          (e.tipo === "serie" ? '<button type="button" class="le-link" data-le-apagar="' + e.id + '">Apagar</button>' : "<small>fixa</small>") + "</div></div>";
+      }).join("") + '</div><div class="le-nova-et"><input type="text" class="bs-campo" id="leNovaEt" maxlength="40" placeholder="Nome da nova etiqueta"><button type="button" class="btn-novo-card" id="leCriarEt">+ Nova etiqueta</button></div></div>';
+
+    // 5. publi
+    const p = linha.publi || { dias: [], hora: "18:00", umaACada: 4 };
+    h += '<div class="cartao"><h2>Regra da publi</h2><p class="le-sub">A publi entra como post extra, longe dos teus posts do dia. Publi de casa pode ser o próprio AP da Lê, e publi de app ou IA pode ser o Meu Sistema.</p>' +
+      '<div class="le-publi-linha"><span>Dias:</span><span class="le-dias-sel">' + ORDEM_DIAS.map((d) => '<button type="button" class="' + ((p.dias || []).includes(d) ? "ligada" : "") + '" data-le-publi-dia="' + d + '">' + DIAS[d] + "</button>").join("") + "</span>" +
+      '<label>às <input type="time" id="lePubliHora" value="' + esc(p.hora) + '"></label>' +
+      '<label>no máximo 1 a cada <select id="lePubliUma">' + [2, 3, 4, 5, 6].map((k) => '<option value="' + k + '"' + (p.umaACada === k ? " selected" : "") + ">" + k + "</option>").join("") + "</select> posts do feed</label></div></div>";
+
+    h += '<div class="le-rodape"><span class="le-salvo" id="leSalvo">' + (ultimoSalvo ? "Salvo às " + ultimoSalvo.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "Tudo o que tu muda aqui é salvo na hora.") + '</span><button type="button" class="btn-hoje-cal" id="leRestaurar">Voltar pra linha sugerida</button></div>';
+
+    area.innerHTML = h;
+  }
+
+  // ---------- janela de um horário ----------
+  let edSlot = null;
+  function janela(html) {
+    let el = document.getElementById("leModal");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "leModal";
+      el.className = "overlay-modal";
+      document.body.appendChild(el);
+      el.addEventListener("click", (ev) => { if (ev.target === el) fecharJanela(); });
+    }
+    el.innerHTML = '<div class="modal-quadro">' + html + "</div>";
+    el.hidden = false;
+    return el;
+  }
+  function fecharJanela() { const el = document.getElementById("leModal"); if (el) el.hidden = true; edSlot = null; }
+  document.addEventListener("keydown", (ev) => { const el = document.getElementById("leModal"); if (ev.key === "Escape" && el && !el.hidden) fecharJanela(); });
+
+  function abrirSlot(s, novo) {
+    edSlot = { s, novo };
+    const el = janela("<h3>" + (novo ? "Novo horário" : "Editar horário") + "</h3>" +
+      '<label for="leEdEt">Tipo de conteúdo</label><select id="leEdEt">' + linha.etiquetas.filter((e) => e.tipo !== "publi").map((e) => '<option value="' + e.id + '"' + (e.id === s.etiquetaId ? " selected" : "") + ">" + esc(e.nome) + "</option>").join("") + "</select>" +
+      '<label for="leEdDia">Dia</label><select id="leEdDia">' + ORDEM_DIAS.map((d) => '<option value="' + d + '"' + (d === s.dia ? " selected" : "") + ">" + DIAS_LONGOS[d] + "</option>").join("") + "</select>" +
+      '<label for="leEdHora">Horário</label><input type="time" id="leEdHora" value="' + esc(s.hora) + '">' +
+      '<label for="leEdFormato">Formato</label><select id="leEdFormato">' + Object.keys(FORMATOS).map((f) => '<option value="' + f + '"' + (f === s.formato ? " selected" : "") + ">" + FORMATOS[f] + "</option>").join("") + "</select>" +
+      '<div class="acoes-modal-quadro">' + (novo ? "" : '<button type="button" class="btn-cancelar-quadro" id="leEdRemover" style="color:var(--vermelho-erro)">Remover</button>') + '<span style="flex-grow:1"></span>' +
+      '<button type="button" class="btn-cancelar-quadro" id="leEdCancelar">Cancelar</button><button type="button" class="btn-salvar-quadro" id="leEdSalvar">Salvar</button></div>');
+    el.querySelector("#leEdCancelar").onclick = fecharJanela;
+    if (!novo) el.querySelector("#leEdRemover").onclick = async () => {
+      linha.slots = linha.slots.filter((x) => x.id !== s.id);
+      if (linha.frequencia > linha.slots.length) linha.frequencia = Math.max(1, linha.slots.length);
+      fecharJanela();
+      await mudou();
+    };
+    el.querySelector("#leEdSalvar").onclick = async () => {
+      Object.assign(s, { etiquetaId: el.querySelector("#leEdEt").value, dia: +el.querySelector("#leEdDia").value, hora: el.querySelector("#leEdHora").value || "12:00", formato: el.querySelector("#leEdFormato").value });
+      if (novo) {
+        // horário novo entra logo depois do último que está valendo, e a frequência sobe junto
+        const idx = freq();
+        linha.slots.splice(idx, 0, s);
+        linha.frequencia = idx + 1;
+      }
+      fecharJanela();
+      await mudou();
+    };
+  }
+
+  // vaga do calendário: puxar uma ideia do Brainstorm pra essa data
+  function abrirVaga(iso, slotId) {
+    const s = linha.slots.find((x) => x.id === slotId);
+    if (!s) return;
+    const e = etiquetaPorId(s.etiquetaId) || { nome: "Sem etiqueta", rodizio: [] };
+    const d = dataDe(iso);
+    const tema = (e.rodizio || [])[semanaDoMes(d) - 1];
+    const ideias = window.brainstorm && window.brainstorm.ideiasAtivas ? window.brainstorm.ideiasAtivas().filter((i) => (i.etiquetas || []).some((t) => norm(t) === norm(e.nome))) : [];
+    const quando = DIAS_LONGOS[d.getDay()] + ", " + String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + " às " + horaCurta(s.hora);
+    const el = janela("<h3>Vaga de " + esc(e.nome) + "</h3>" +
+      '<p class="le-sub" style="margin-top:-10px">' + esc(quando) + " · " + esc(FORMATOS[s.formato]) + "</p>" +
+      (tema ? '<div class="le-vaga-tema" style="' + corDe(e) + '">Tema do rodízio desta semana: ' + esc(tema) + "</div>" : "") +
+      (ideias.length
+        ? '<label style="margin-top:0">Ideias de ' + esc(e.nome) + " no Brainstorm</label>" + '<div class="le-vaga-lista">' + ideias.map((i) => '<div class="le-vaga-ideia"><div>' + esc(i.titulo) + (i.notas ? "<small>" + esc(i.notas) + "</small>" : "") + '</div><button type="button" class="btn-novo-card" data-le-usar="' + i.id + '">Usar</button></div>').join("") + "</div>"
+        : '<p class="le-sub">Ainda não tem nenhuma ideia de <b>' + esc(e.nome) + "</b> no Brainstorm.</p>") +
+      '<div class="acoes-modal-quadro"><button type="button" class="btn-cancelar-quadro" id="leVagaBs">Ir pro Brainstorm</button><span style="flex-grow:1"></span><button type="button" class="btn-cancelar-quadro" id="leVagaFechar">Fechar</button></div>');
+    el.querySelector("#leVagaFechar").onclick = fecharJanela;
+    el.querySelector("#leVagaBs").onclick = () => { fecharJanela(); irBrainstorm(); };
+    el.querySelectorAll("[data-le-usar]").forEach((b) => b.addEventListener("click", async () => {
+      b.disabled = true;
+      b.textContent = "Criando...";
+      try {
+        await window.brainstorm.usarIdeiaNaData(b.dataset.leUsar, iso);
+        fecharJanela();
+        if (window.painelPonte) window.painelPonte.aviso("Virou post em " + quando + ": já está no Calendário e na Produção");
+      } catch (erro) {
+        console.error(erro);
+        alert("Não consegui criar o post. Tente de novo.");
+        b.disabled = false;
+        b.textContent = "Usar";
+      }
+    }));
+  }
+
+  function irBrainstorm() {
+    const nav = document.querySelector('.item-nav[data-tab="cc-brainstorm"]');
+    if (nav) nav.click();
+  }
+
+  // ---------- eventos do Planejador ----------
+  area.addEventListener("click", async (ev) => {
+    const t = ev.target.closest("[data-le-freq], [data-le-slot], [data-le-add], [data-le-subir], [data-le-descer], [data-le-cor], [data-le-apagar], [data-le-publi-dia], [data-le-ir-brainstorm], #leCriarEt, #leRestaurar");
+    if (!t) return;
+    const d = t.dataset;
+    if (d.leFreq) {
+      const alvo = freq() + Number(d.leFreq);
+      if (alvo < 1 || alvo > MAX_SLOTS) return;
+      if (alvo > linha.slots.length) {
+        // passou do que existe: cria um horário novo no dia com menos posts
+        const contagem = ORDEM_DIAS.map((dia) => ({ dia, n: linha.slots.filter((s) => s.dia === dia).length }));
+        const dia = contagem.sort((a, b) => a.n - b.n)[0].dia;
+        const e = contaveis()[0] || linha.etiquetas[0];
+        return abrirSlot({ id: novoId(), etiquetaId: e.id, dia, hora: "12:00", formato: "carrossel" }, true);
+      }
+      linha.frequencia = alvo;
+      return mudou();
+    }
+    if (d.leSlot) { const s = linha.slots.find((x) => x.id === d.leSlot); if (s) abrirSlot(s, false); return; }
+    if (d.leAdd !== undefined) {
+      const e = contaveis()[0] || linha.etiquetas[0];
+      return abrirSlot({ id: novoId(), etiquetaId: e.id, dia: Number(d.leAdd), hora: "12:00", formato: "reel" }, true);
+    }
+    if (d.leSubir || d.leDescer) {
+      const i = linha.slots.findIndex((x) => x.id === (d.leSubir || d.leDescer));
+      const j = d.leSubir ? i - 1 : i + 1;
+      if (i < 0 || j < 0 || j >= linha.slots.length) return;
+      [linha.slots[i], linha.slots[j]] = [linha.slots[j], linha.slots[i]];
+      return mudou();
+    }
+    if (d.leCor !== undefined) {
+      const e = etiquetaPorId(t.closest("[data-le-et]").dataset.leEt);
+      if (e) { e.cor = Number(d.leCor); if (window.brainstorm && window.brainstorm.redesenhar) window.brainstorm.redesenhar(); return mudou(); }
+      return;
+    }
+    if (d.leApagar) {
+      const e = etiquetaPorId(d.leApagar);
+      if (!e) return;
+      const nIdeias = window.brainstorm && window.brainstorm.ideiasAtivas ? window.brainstorm.ideiasAtivas().filter((i) => (i.etiquetas || []).some((x) => norm(x) === norm(e.nome))).length : 0;
+      const nSlots = linha.slots.filter((s) => s.etiquetaId === e.id).length;
+      const partes = [nSlots ? nSlots + (nSlots === 1 ? " horário sai da semana" : " horários saem da semana") : "", nIdeias ? nIdeias + (nIdeias === 1 ? " ideia perde" : " ideias perdem") + " essa etiqueta no Brainstorm" : ""].filter(Boolean);
+      if (!confirm("Apagar a etiqueta " + e.nome + "?" + (partes.length ? "\n\n" + partes.join(" e ") + "." : ""))) return;
+      linha.etiquetas = linha.etiquetas.filter((x) => x.id !== e.id);
+      linha.slots = linha.slots.filter((s) => s.etiquetaId !== e.id);
+      if (linha.frequencia > linha.slots.length) linha.frequencia = Math.max(1, linha.slots.length);
+      if (window.brainstorm && window.brainstorm.removerEtiqueta) await window.brainstorm.removerEtiqueta(e.nome);
+      return mudou();
+    }
+    if (d.lePubliDia !== undefined) {
+      const dia = Number(d.lePubliDia);
+      linha.publi = linha.publi || { dias: [], hora: "18:00", umaACada: 4 };
+      linha.publi.dias = linha.publi.dias.includes(dia) ? linha.publi.dias.filter((x) => x !== dia) : linha.publi.dias.concat(dia);
+      return mudou();
+    }
+    if (d.leIrBrainstorm !== undefined) return irBrainstorm();
+    if (t.id === "leCriarEt") {
+      const campo = document.getElementById("leNovaEt");
+      const nome = campo.value.trim().replace(/^#/, "");
+      if (!nome) return campo.focus();
+      if (etiquetaPorNome(nome)) { alert("Já existe uma etiqueta com esse nome."); return campo.focus(); }
+      linha.etiquetas.push(novaEtiqueta(nome));
+      return mudou();
+    }
+    if (t.id === "leRestaurar") {
+      if (!confirm("Voltar pra linha sugerida? A frequência, os horários e a ordem de prioridade voltam ao começo. As etiquetas que tu criou continuam, sem horário.")) return;
+      const p = padrao();
+      linha.etiquetas.forEach((e) => { if (!p.etiquetas.some((x) => x.id === e.id)) p.etiquetas.push(e); });
+      p.migradoBrainstorm = linha.migradoBrainstorm;
+      linha = p;
+      return mudou();
+    }
+  });
+  area.addEventListener("keydown", (ev) => {
+    if (ev.target.id === "leNovaEt" && ev.key === "Enter") { ev.preventDefault(); document.getElementById("leCriarEt").click(); }
+  });
+  // edição dos campos de texto das etiquetas (salva ao sair do campo)
+  area.addEventListener("change", async (ev) => {
+    const campo = ev.target.dataset && ev.target.dataset.leCampo;
+    if (campo) {
+      const e = etiquetaPorId(ev.target.closest("[data-le-et]").dataset.leEt);
+      if (!e) return;
+      const valor = ev.target.value.trim();
+      if (campo === "nome") {
+        if (!valor) { ev.target.value = e.nome; return; }
+        const outra = etiquetaPorNome(valor);
+        if (outra && outra.id !== e.id) { alert("Já existe uma etiqueta com esse nome."); ev.target.value = e.nome; return; }
+        const antigo = e.nome;
+        e.nome = valor;
+        if (window.brainstorm && window.brainstorm.renomearEtiqueta && norm(antigo) !== norm(valor)) await window.brainstorm.renomearEtiqueta(antigo, valor);
+      } else if (campo === "rodizio") {
+        e.rodizio = e.rodizio || ["", "", "", ""];
+        e.rodizio[Number(ev.target.dataset.leK)] = valor;
+      } else e[campo] = valor;
+      return mudou();
+    }
+    if (ev.target.id === "lePubliHora") { linha.publi.hora = ev.target.value || "18:00"; return mudou(); }
+    if (ev.target.id === "lePubliUma") { linha.publi.umaACada = Number(ev.target.value); return mudou(); }
+  });
+  // arrastar um horário pra outro dia
+  area.addEventListener("dragstart", (ev) => {
+    const s = ev.target.closest("[data-le-slot]");
+    if (!s) return;
+    ev.dataTransfer.setData("text/plain", s.dataset.leSlot);
+    s.classList.add("arrastando");
+  });
+  area.addEventListener("dragend", (ev) => { const s = ev.target.closest("[data-le-slot]"); if (s) s.classList.remove("arrastando"); });
+  area.addEventListener("dragover", (ev) => {
+    const dia = ev.target.closest("[data-le-dia]");
+    if (!dia) return;
+    ev.preventDefault();
+    area.querySelectorAll(".le-dia.sobre").forEach((x) => x !== dia && x.classList.remove("sobre"));
+    dia.classList.add("sobre");
+  });
+  area.addEventListener("dragleave", (ev) => { const dia = ev.target.closest("[data-le-dia]"); if (dia && !dia.contains(ev.relatedTarget)) dia.classList.remove("sobre"); });
+  area.addEventListener("drop", (ev) => {
+    const dia = ev.target.closest("[data-le-dia]");
+    if (!dia) return;
+    ev.preventDefault();
+    dia.classList.remove("sobre");
+    const s = linha.slots.find((x) => x.id === ev.dataTransfer.getData("text/plain"));
+    if (!s || s.dia === Number(dia.dataset.leDia)) return;
+    s.dia = Number(dia.dataset.leDia);
+    mudou();
+  });
+
+  // ---------- alternar Calendário / Planejador ----------
+  async function mostrarVista(v) {
+    vista = v;
+    try { localStorage.setItem("painelLinhaVista", v); } catch (e) {}
+    aba.querySelectorAll("[data-le-vista]").forEach((b) => b.classList.toggle("ativo", b.dataset.leVista === v));
+    document.getElementById("leCalendario").hidden = v !== "calendario";
+    area.hidden = v !== "planejador";
+    document.getElementById("leVistasDica").textContent = v === "calendario" ? "Os posts do mês e as vagas da tua linha editorial." : "Monta a tua semana, a frequência e as etiquetas. Tudo isso conversa com o Brainstorm e com o Calendário.";
+    if (v === "planejador") {
+      if (!linha) area.innerHTML = '<p class="le-sub">Carregando a linha editorial...</p>';
+      await carregar();
+      if (window.brainstorm && window.brainstorm.carregar) await window.brainstorm.carregar();
+      desenharPlanejador();
+    }
+  }
+  aba.querySelectorAll("[data-le-vista]").forEach((b) => b.addEventListener("click", () => mostrarVista(b.dataset.leVista)));
+  document.getElementById("leMostrarVagas").addEventListener("change", async (ev) => {
+    await carregar();
+    linha.mostrarNoCalendario = ev.target.checked;
+    if (window.painelPonte && window.painelPonte.renderizarCalendario) window.painelPonte.renderizarCalendario();
+    await gravar();
+  });
+  // clique numa vaga do calendário (fica fora do Planejador)
+  document.getElementById("leCalendario").addEventListener("click", (ev) => {
+    const v = ev.target.closest("[data-vaga-cal]");
+    if (!v) return;
+    ev.stopPropagation();
+    abrirVaga(v.dataset.vagaCal, v.dataset.vagaSlot);
+  });
+
+  async function aoAbrirAba() {
+    await carregar();
+    document.getElementById("leMostrarVagas").checked = linha.mostrarNoCalendario !== false;
+    if (window.brainstorm && window.brainstorm.carregar) window.brainstorm.carregar();
+    if (vista === "planejador") desenharPlanejador();
+    else if (window.painelPonte && window.painelPonte.renderizarCalendario) window.painelPonte.renderizarCalendario();
+  }
+  document.querySelector('.item-nav[data-tab="cc-criacao"]').addEventListener("click", aoAbrirAba);
+  try {
+    if (localStorage.getItem("painelLinhaVista") === "planejador") vista = "planejador";
+    if (localStorage.getItem("painelAbaAtiva") === "cc-criacao") setTimeout(() => { mostrarVista(vista); aoAbrirAba(); }, 0);
+    else if (vista === "planejador") setTimeout(() => mostrarVista(vista), 0);
+  } catch (e) {}
+
+  // ---------- o que os outros pedaços do painel usam ----------
+  window.linhaEditorial = {
+    carregar: () => carregar(),
+    pronta: () => !!linha,
+    // nomes que o Brainstorm oferece (o Derivado fica de fora: ele não precisa de ideia nova)
+    nomesParaIdeias: () => (linha ? linha.etiquetas.filter((e) => e.tipo !== "derivado").map((e) => e.nome) : []),
+    corDe: (nome) => { const e = etiquetaPorNome(nome); return e ? corDe(e) : null; },
+    async criarEtiqueta(nome) {
+      await carregar();
+      const existente = etiquetaPorNome(nome);
+      if (existente) return existente.nome;
+      linha.etiquetas.push(novaEtiqueta(nome));
+      await gravar();
+      return nome;
+    },
+    equilibrio: () => (linha ? equilibrio() : null),
+    aviso: () => (linha ? aviso() : null),
+    abrirPlanejador() {
+      const nav = document.querySelector('.item-nav[data-tab="cc-criacao"]');
+      if (nav) nav.click();
+      mostrarVista("planejador");
+    },
+    redesenhar: () => desenharPlanejador(),
+    // vagas tracejadas do calendário: os horários do dia que ainda não têm post
+    htmlVagas(iso, postsNoDia) {
+      if (!linha || linha.mostrarNoCalendario === false || iso < hojeIso()) return "";
+      const d = dataDe(iso);
+      const doDia = ativos().filter((s) => s.dia === d.getDay()).sort((a, b) => String(a.hora).localeCompare(String(b.hora)));
+      return doDia.slice(postsNoDia || 0).map((s) => {
+        const e = etiquetaPorId(s.etiquetaId) || { nome: "Sem etiqueta", cor: 6 };
+        return '<button type="button" class="vaga-cal" style="' + corDe(e) + '" data-vaga-cal="' + iso + '" data-vaga-slot="' + s.id + '" title="Vaga de ' + esc(e.nome) + " às " + esc(horaCurta(s.hora)) + ': clique pra puxar uma ideia do Brainstorm">' + esc(horaCurta(s.hora)) + " · " + esc(e.nome) + "</button>";
+      }).join("");
+    },
+  };
+})();
+</script>
+<script>
+// =====================================================================
 // BRAINSTORM (banco de ideias). Guarda tudo em painel_config, chave
 // "brainstorm_ideias" (uma lista JSON; não precisa de SQL novo). Cada ideia:
 // { id, titulo, notas, etiquetas[], origem:"minha"|"radar", tipoRadar, pautaId,
@@ -32089,6 +32805,8 @@ ${videos}`;
   let edId = null;
 
   function corEt(nome) {
+    const daLinha = window.linhaEditorial && window.linhaEditorial.corDe(nome);
+    if (daLinha) return daLinha;
     let h = 0;
     for (const c of norm(nome)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const [f, t] = PALETA[h % PALETA.length];
@@ -32135,6 +32853,12 @@ ${videos}`;
   // etiquetas criadas agora e ainda sem nenhuma ideia (pra continuarem na lista enquanto edita)
   const ETIQUETAS_EXTRAS = new Set();
   function todasEtiquetas() {
+    // as etiquetas são as da Linha editorial (Planejador); as antigas só valem se a linha não carregou
+    if (window.linhaEditorial && window.linhaEditorial.pronta()) {
+      const set = new Set(window.linhaEditorial.nomesParaIdeias());
+      ETIQUETAS_EXTRAS.forEach((e) => set.add(e));
+      return [...set];
+    }
     const set = new Set(ETIQUETAS_BASE);
     ideias.forEach((i) => (i.etiquetas || []).forEach((e) => set.add(e)));
     ETIQUETAS_EXTRAS.forEach((e) => set.add(e));
@@ -32173,7 +32897,10 @@ ${videos}`;
       const c = obterConjunto();
       const existente = todasEtiquetas().find((x) => norm(x) === norm(nome));
       c.add(existente || nome);
-      if (!existente) ETIQUETAS_EXTRAS.add(nome);
+      if (!existente) {
+        if (window.linhaEditorial && window.linhaEditorial.pronta()) window.linhaEditorial.criarEtiqueta(nome).then(() => desenharEditorEt(alvoId, c));
+        else ETIQUETAS_EXTRAS.add(nome);
+      }
       desenharEditorEt(alvoId, c);
       el.querySelector("[data-bs-et-nova]").focus();
     });
@@ -32195,6 +32922,7 @@ ${videos}`;
       b("alerta-verde", "Viraram vídeo", n.video, "estão na Produção") +
       b("alerta-coral", "Na lixeira", n.lixo, "somem em " + DIAS_LIXEIRA + " dias");
 
+    desenharEquilibrio();
     document.querySelectorAll("[data-bs-visao]").forEach((x) => x.classList.toggle("ativo", x.dataset.bsVisao === visao));
     document.getElementById("bsDicaLixeira").hidden = visao !== "lixeira";
 
@@ -32216,6 +32944,23 @@ ${videos}`;
 
     const vazio = visao === "lixeira" ? "Lixeira vazia." : visao === "video" ? "Nenhuma ideia virou vídeo ainda. Use o ✓ Virar vídeo numa ideia." : busca || filtroEt ? "Nada encontrado com esse filtro." : "Nenhuma ideia ainda. Escreva a primeira ali em cima ou salve uma pauta do Radar, na aba Insights.";
     document.getElementById("bsGrade").innerHTML = lista.length ? lista.map(cartao).join("") : '<p class="bs-vazio">' + vazio + "</p>";
+  }
+
+  // barra de equilíbrio: % das ideias por etiqueta da linha + o aviso de onde falta ideia
+  function desenharEquilibrio() {
+    const el = document.getElementById("bsEquilibrio");
+    const le = window.linhaEditorial;
+    const eq = le && le.equilibrio();
+    if (!el) return;
+    if (!eq || visao !== "ideia") { el.hidden = true; return; }
+    const av = le.aviso();
+    const comIdeia = eq.linhas.filter((l) => l.q);
+    el.hidden = false;
+    el.innerHTML = '<div class="bs-equilibrio-cab"><h3>Equilíbrio das ideias</h3><button type="button" class="le-link" data-bs-planejador>Ajustar a linha no Planejador</button></div>' +
+      (eq.totalIdeias ? '<div class="le-eq-barra">' + comIdeia.map((l) => '<span style="' + window.linhaEditorial.corDe(l.e.nome) + ";width:" + (l.q / eq.totalIdeias) * 100 + '%" title="' + esc(l.e.nome) + ": " + l.pIdeias + '%"></span>').join("") + "</div>" : "") +
+      '<div class="bs-eq-legenda">' + eq.linhas.map((l) => '<span style="' + window.linhaEditorial.corDe(l.e.nome) + '"><i></i>' + esc(l.e.nome) + " <b>" + l.pIdeias + "%</b>" + (l.v ? " · a semana pede " + l.pGrade + "%" : "") + "</span>").join("") +
+      (eq.semEtiqueta ? "<span>Sem etiqueta: <b>" + eq.semEtiqueta + "</b></span>" : "") + "</div>" +
+      (av ? '<p class="bs-eq-aviso' + (av.tipo === "ok" ? " ok" : "") + '">' + av.texto + "</p>" : "");
   }
 
   function cartao(i, n) {
@@ -32264,6 +33009,17 @@ ${videos}`;
   function acharIdeia(id) { return ideias.find((i) => i.id === id); }
   function tocar(i, mudancas) { Object.assign(i, mudancas, { atualizadoEm: agora() }); }
 
+  // cria o post da ideia (e já põe na data, quando vem de uma vaga do calendário)
+  async function criarVideoDaIdeia(i, dataIso) {
+    const descricao = [i.notas, "Prompt do motor:\n" + promptDe(i), i.fonte ? "Origem: " + i.fonte : ""].filter(Boolean).join("\n\n");
+    const cardId = await window.painelPonte.criarPostDeIdeia({ titulo: i.titulo, descricao });
+    if (dataIso && window.painelPonte.definirDataPost) await window.painelPonte.definirDataPost(cardId, dataIso);
+    tocar(i, { status: "video", cardId, viraVideoEm: agora() });
+    await gravar();
+    if (!aba.hidden) desenhar();
+    return cardId;
+  }
+
   async function virarVideo(i, botaoEl) {
     if (!window.painelPonte) return alert("O painel ainda está carregando. Tente de novo em alguns segundos.");
     botaoEl.disabled = true;
@@ -32296,6 +33052,7 @@ ${videos}`;
   function fecharEdicao() { document.getElementById("bsModal").hidden = true; edId = null; }
 
   aba.addEventListener("click", async (ev) => {
+    if (ev.target.closest("[data-bs-planejador]")) return window.linhaEditorial && window.linhaEditorial.abrirPlanejador();
     const alvo = ev.target.closest("[data-bs-visao], [data-bs-filtro], [data-bs-copiar], [data-bs-video], [data-bs-abrir], [data-bs-desfazer], [data-bs-editar], [data-bs-descartar], [data-bs-restaurar], [data-bs-excluir]");
     if (!alvo) return;
     const d = alvo.dataset;
@@ -32359,6 +33116,7 @@ ${videos}`;
   });
 
   async function abrir() {
+    if (window.linhaEditorial) await window.linhaEditorial.carregar();
     desenharEditorEt("bsEtiquetasNova", etNova);
     await carregar(true);
     desenhar();
@@ -32366,9 +33124,49 @@ ${videos}`;
   botao.addEventListener("click", abrir);
   try { if (localStorage.getItem("painelAbaAtiva") === "cc-brainstorm") abrir(); } catch (e) {}
 
-  // usado pela aba Insights (botão Salvar das pautas do radar)
+  // usado pela aba Insights (botão Salvar das pautas do radar) e pela Linha editorial
   window.brainstorm = {
     carregar: () => carregar(),
+    ideiasAtivas: () => ativas().filter((i) => i.status !== "video"),
+    redesenhar: () => { if (!aba.hidden) desenhar(); },
+    // troca as etiquetas de todas as ideias por um de-para (null = tira); guarda as antigas
+    async migrarEtiquetas(mapear) {
+      await carregar();
+      let mudou = false;
+      ideias.forEach((i) => {
+        const antes = i.etiquetas || [];
+        if (!antes.length) return;
+        const depois = [...new Set(antes.map(mapear).filter(Boolean))];
+        if (depois.join("|") !== antes.join("|")) { i.etiquetasAntigas = antes; i.etiquetas = depois; mudou = true; }
+      });
+      if (mudou) await gravar();
+    },
+    async renomearEtiqueta(antigo, novo) {
+      await carregar();
+      let mudou = false;
+      ideias.forEach((i) => {
+        if ((i.etiquetas || []).some((e) => norm(e) === norm(antigo))) { i.etiquetas = [...new Set(i.etiquetas.map((e) => (norm(e) === norm(antigo) ? novo : e)))]; mudou = true; }
+      });
+      if (filtroEt && norm(filtroEt) === norm(antigo)) filtroEt = novo;
+      if (mudou) await gravar();
+      if (!aba.hidden) desenhar();
+    },
+    async removerEtiqueta(nome) {
+      await carregar();
+      let mudou = false;
+      ideias.forEach((i) => {
+        if ((i.etiquetas || []).some((e) => norm(e) === norm(nome))) { i.etiquetas = i.etiquetas.filter((e) => norm(e) !== norm(nome)); mudou = true; }
+      });
+      if (mudou) await gravar();
+      if (!aba.hidden) desenhar();
+    },
+    async usarIdeiaNaData(id, dataIso) {
+      await carregar();
+      const i = acharIdeia(id);
+      if (!i) throw new Error("ideia não encontrada");
+      if (!window.painelPonte) throw new Error("painel carregando");
+      return criarVideoDaIdeia(i, dataIso);
+    },
     temPauta: (pautaId) => ideias.some((i) => i.pautaId === pautaId && !i.deletadaEm),
     jaFoiSalva: (pautaId) => ideias.some((i) => i.pautaId === pautaId),
     async salvarPauta(p, tipo) {
@@ -32380,7 +33178,7 @@ ${videos}`;
         const o = p.origem || {};
         ideias.unshift({
           id: novoId(), titulo: p.titulo, notas: [p.angulo, p.porqueAgora ? "Por que agora: " + p.porqueAgora : ""].filter(Boolean).join("\n\n"),
-          etiquetas: [], origem: "radar", tipoRadar: tipo === "continuidade" ? "continuidade" : "radar", pautaId: p.id,
+          etiquetas: p.etiqueta ? [p.etiqueta] : [], origem: "radar", tipoRadar: tipo === "continuidade" ? "continuidade" : "radar", pautaId: p.id,
           fonte: [o.fonte, o.referencia].filter(Boolean).join(" · "), prompt: p.inputPronto || "", status: "ideia", criadaEm: agora(), atualizadoEm: agora(),
         });
       }
