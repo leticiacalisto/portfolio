@@ -27172,9 +27172,12 @@ ${botao}
         doDia("nutricao", "Hora de retomar: " + nomeEmpresa(o.empresa_id), motivo ? "Perdida por: " + motivo : "Voltar a chamar", o.id, { tipo: "oportunidade", id: o.id });
       });
 
-    // reativação de cliente antigo
+    // reativação de cliente antigo: pula marca com campanha em produção (já fechou de novo)
+    // ou com oportunidade aberta (a conversa já está rolando e o follow-up cuida)
+    const comConversaAberta = new Set(oportunidadesCache.filter(oportunidadeAberta).map((o) => o.empresa_id));
     empresasCache
       .filter((e) => !e.optout && e.proxima_reativacao && e.proxima_reativacao <= hoje && e.proxima_reativacao >= limiteJanela)
+      .filter((e) => statusEfetivoEmpresa(e) !== "Ativo" && !comConversaAberta.has(e.id))
       .forEach((e) => {
         const toque = e.reativacao_toque || 0;
         const modelo = toque === 0 ? "REAT-7" : toque === 1 ? "REAT-30" : "REAT-CHECK";
