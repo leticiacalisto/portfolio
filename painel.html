@@ -4610,10 +4610,10 @@
   .modal-quadro .linha-rep-data{ padding:7px 10px; font-size:.84rem; border-radius:10px; }
 
   /* ---- Prospecção do Dashboard mais baixa: fatias finas, número e nome na mesma linha ---- */
-  .dash-prospeccao{ align-items:start; }
+  .dash-prospeccao{ align-items:stretch; }
   .dash-prospeccao .cartao{ padding:20px 22px; }
-  .funil{ flex:0 0 auto; gap:3px; margin-top:12px; max-width:480px; }
-  .etapa-funil{ flex:0 0 38px; flex-direction:row; gap:7px; }
+  .funil{ flex:1 1 auto; gap:3px; margin-top:12px; max-width:480px; }
+  .etapa-funil{ flex:1 0 38px; flex-direction:row; gap:7px; }
   .etapa-funil .qtd{ font-size:1.05rem; }
   .etapa-funil .nome{ font-size:.74rem; }
   .fora-funil{ margin-top:12px; }
@@ -4688,7 +4688,7 @@
     .linha-captacao{ grid-template-columns: 1fr; }
     .numeros-captacao{ grid-template-columns: repeat(4, minmax(0, 1fr)); gap:6px; }
     .numeros-captacao b{ font-size:.86rem; }
-    .etapa-funil{ flex-basis:34px; }
+    .etapa-funil{ flex:0 0 34px; }
 
     /* Insights: gráfico de barras rola dentro do cartão, números sem encavalar */
     .ins-barras{ gap:6px; overflow-x:auto; overflow-y:hidden; padding-bottom:4px; }
