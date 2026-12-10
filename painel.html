@@ -9838,6 +9838,18 @@
   function colunaFinal() {
     return colunasCache.length ? colunasCache[colunasCache.length - 1] : null;
   }
+  // "Postagem": publi e post do meu perfil esperam ser postados. Para contar
+  // (vídeo entregue, campanha produzida, Dashboard) vale o mesmo que Concluído.
+  function colunaPostagem() {
+    return colunasCache.find((c) => String(c.nome || "").trim().toLowerCase() === "postagem") || null;
+  }
+  function colunaEhEntregue(colunaId) {
+    if (!colunaId) return false;
+    const final = colunaFinal();
+    const postagem = colunaPostagem();
+    return (!!final && colunaId === final.id) || (!!postagem && colunaId === postagem.id);
+  }
+  const cardEntregue = (c) => !!c && colunaEhEntregue(c.coluna_id);
 
   // ---------------------------------------------------------------
   // ARQUIVAMENTO: só cards concluídos no mês corrente ficam na coluna
@@ -9848,6 +9860,8 @@
   // ---------------------------------------------------------------
   function cardEstaArquivado(c) {
     if (!c.concluido_em) return false;
+    const finalArq = colunaFinal();
+    if (!finalArq || c.coluna_id !== finalArq.id) return false; // Postagem fica à vista até postar
     const concluido = new Date(c.concluido_em);
     const agora = new Date();
     return concluido.getFullYear() !== agora.getFullYear() || concluido.getMonth() !== agora.getMonth();
@@ -10161,10 +10175,8 @@
   let criandoCampanhaParaVideo = false;
 
   function calcularConcluidoEm(novaColunaId, colunaAnteriorId, concluidoAtual) {
-    const final = colunaFinal();
-    const ehConcluido = !!final && novaColunaId === final.id;
-    if (!ehConcluido) return null;
-    if (colunaAnteriorId !== novaColunaId) return new Date().toISOString();
+    if (!colunaEhEntregue(novaColunaId)) return null;
+    if (colunaAnteriorId !== novaColunaId && !colunaEhEntregue(colunaAnteriorId)) return new Date().toISOString();
     return concluidoAtual || new Date().toISOString();
   }
 
@@ -10306,7 +10318,7 @@
       if (idx !== -1 && colunasCache[idx + 1]) definirStatusCard(colunasCache[idx + 1].id);
     });
     document.getElementById("btnStatusConcluir").addEventListener("click", () => {
-      const final = colunaFinal();
+      const final = destinoAoConcluir(cardEmEdicaoObjeto ? { ...cardEmEdicaoObjeto, formato: campoFormatoCard.value } : null);
       if (final) definirStatusCard(final.id);
     });
   })();
@@ -10366,6 +10378,7 @@
       cardEmEdicaoObjeto.recebido_em = novoValor;
       const idx = quadroCache.findIndex((c) => c.id === cardEmEdicaoObjeto.id);
       if (idx !== -1) quadroCache[idx] = { ...quadroCache[idx], recebido_em: novoValor };
+      await sincronizarCardDoBanco(cardEmEdicaoObjeto.id);
       atualizarCamposDerivadosCard();
       renderizarQuadro();
     } catch (erro) {
@@ -10603,15 +10616,15 @@
   // Roteiro já está pronto, em "Editar" a Gravação, em "Pronto para Enviar"
   // a Edição. Só avança (voltar de fase não reabre nada) e pede um OK antes.
   const ETAPAS_CONCLUIDAS_PELA_FASE = [
-    { etapa: "roteiro", fase: "Gravar" },
-    { etapa: "gravação", fase: "Editar" },
-    { etapa: "edição", fase: "Pronto para Enviar" },
+    { etapa: "roteiro", fase: ["Gravação", "Gravar"] },
+    { etapa: "gravação", fase: ["Edição", "Editar"] },
+    { etapa: "edição", fase: ["Pronto para Enviar", "Aguardando Aprovação"] },
   ];
   async function sincronizarSubtarefasComFase(cardId, colunaId) {
     const idxAtual = colunasCache.findIndex((c) => c.id === colunaId);
     if (idxAtual === -1) return;
     const devidas = ETAPAS_CONCLUIDAS_PELA_FASE.filter((r) => {
-      const fase = colunaPorNome(r.fase);
+      const fase = r.fase.map(colunaPorNome).find(Boolean);
       return fase && idxAtual >= colunasCache.findIndex((c) => c.id === fase.id);
     }).map((r) => r.etapa);
     const abertas = subtarefasCache.filter((s) => s.card_id === cardId && devidas.includes(s.nome.trim().toLowerCase()) && statusSubtarefa(s) !== "concluido");
@@ -10631,6 +10644,63 @@
       } catch (erro) {}
     } catch (erro) {
       alert("Não foi possível concluir as etapas.");
+      console.error(erro);
+    }
+  }
+
+  // Conclui, sem perguntar, as etapas com esses nomes (as que já aconteceram).
+  async function concluirEtapasDoVideo(cardId, nomes) {
+    const alvo = nomes.map((n) => n.toLowerCase());
+    const abertas = subtarefasCache.filter((s) => s.card_id === cardId && alvo.includes(String(s.nome).trim().toLowerCase()) && statusSubtarefa(s) !== "concluido");
+    if (!abertas.length) return;
+    const agora = new Date().toISOString();
+    await Promise.all(abertas.map((s) => Auth.sb.from("quadro_subtarefas").update({ status: "concluido", feito: true, updated_at: agora }).eq("id", s.id)));
+    abertas.forEach((s) => {
+      const idx = subtarefasCache.findIndex((x) => x.id === s.id);
+      if (idx !== -1) subtarefasCache[idx] = { ...subtarefasCache[idx], status: "concluido", feito: true };
+    });
+    try { renderizarSubtarefasModal(); } catch (erro) {}
+  }
+  // Etapas que ficam abertas na Postagem: Publicação (publi e post) e Envio de métricas (só publi)
+  const ETAPAS_DA_POSTAGEM = ["publicação", "publicacao", "postagem", "envio de métricas", "envio de metricas"];
+  function etapaDaPostagem(s) {
+    return ETAPAS_DA_POSTAGEM.includes(String(s.nome).trim().toLowerCase());
+  }
+  // Entrou em Postagem: tudo que é produção fica concluído, só a postagem fica aberta
+  async function concluirProducaoAoPostar(cardId) {
+    const nomes = subtarefasCache.filter((s) => s.card_id === cardId && !etapaDaPostagem(s)).map((s) => String(s.nome).trim());
+    await concluirEtapasDoVideo(cardId, nomes);
+  }
+  // ✓ do vídeo: publi e post do meu perfil vão pra Postagem enquanto a Publicação não foi feita
+  function destinoAoConcluir(card) {
+    const final = colunaFinal();
+    const postagem = colunaPostagem();
+    if (!card || !postagem || !["publipost", "post"].includes(card.formato)) return final;
+    const pubAberta = subtarefasCache.some((s) => s.card_id === card.id && etapaDaPostagem(s) && statusSubtarefa(s) !== "concluido");
+    return pubAberta && card.coluna_id !== postagem.id ? postagem : final;
+  }
+  // As automações do banco (briefing, produto, todas as etapas concluídas) podem ter mudado a
+  // fase do vídeo: busca a linha dele de novo e redesenha.
+  async function sincronizarCardDoBanco(cardId) {
+    if (!cardId) return;
+    try {
+      const { data, error } = await Auth.sb.from("quadro_cards").select("*").eq("id", cardId).maybeSingle();
+      if (error || !data) return;
+      const idx = quadroCache.findIndex((c) => c.id === cardId);
+      const antes = idx !== -1 ? quadroCache[idx] : null;
+      if (idx !== -1) quadroCache[idx] = { ...quadroCache[idx], ...data };
+      if (cardEmEdicaoObjeto && cardEmEdicaoObjeto.id === cardId) {
+        Object.assign(cardEmEdicaoObjeto, data);
+        if (campoColunaCard.value !== data.coluna_id) {
+          campoColunaCard.value = data.coluna_id;
+          campoColunaCard.dispatchEvent(new Event("change"));
+        }
+      }
+      if (!antes || antes.coluna_id !== data.coluna_id) {
+        renderizarQuadro();
+        renderizarDashboardProducao();
+      }
+    } catch (erro) {
       console.error(erro);
     }
   }
@@ -10659,7 +10729,7 @@
   // "✓" ao lado do título manda direto pra última fase (Concluído).
   btnConcluirCard.addEventListener("click", async () => {
     if (!cardEmEdicaoObjeto) return;
-    const final = colunaFinal();
+    const final = destinoAoConcluir(cardEmEdicaoObjeto);
     if (!final) return;
     const colunaAnteriorId = cardEmEdicaoObjeto.coluna_id;
     const entrega = await dataEntregaAoMover(cardEmEdicaoObjeto, final.id, colunaAnteriorId);
@@ -10680,7 +10750,8 @@
       const idx = quadroCache.findIndex((c) => c.id === cardEmEdicaoObjeto.id);
       if (idx !== -1) quadroCache[idx] = { ...quadroCache[idx], coluna_id: final.id, concluido_em: concluidoEm, ...extraEntrega };
       if (colunaAnteriorId !== final.id) {
-        await perguntarConcluirSubtarefas(cardEmEdicaoObjeto.id);
+        if (final.id === (colunaPostagem() || {}).id) await concluirProducaoAoPostar(cardEmEdicaoObjeto.id);
+        else await perguntarConcluirSubtarefas(cardEmEdicaoObjeto.id);
         renderizarSubtarefasModal();
       }
       atualizarCamposDerivadosCard();
@@ -10955,6 +11026,7 @@
     // 2) atualiza a tela — cada parte isolada, pra um erro de desenho não parecer "falha ao salvar"
     const idx = subtarefasCache.findIndex((s) => s.id === id);
     if (idx !== -1) subtarefasCache[idx] = { ...subtarefasCache[idx], ...campos };
+    if ("status" in campos && idx !== -1) await sincronizarCardDoBanco(subtarefasCache[idx].card_id);
     [renderizarSubtarefasModal, renderizarQuadro, renderizarLinhaTempo, () => reabrirPopoverSeAberto(id)].forEach((desenhar) => {
       try {
         desenhar();
@@ -11348,6 +11420,7 @@
         if (dados.formato === "publipost" || dados.formato === "post") await garantirEtapasPublipost(idCardEmEdicao, dados.formato);
         const colunaFinalSalvar = colunaFinal();
         if (colunaFinalSalvar && novaColunaId === colunaFinalSalvar.id && colunaAnteriorId !== colunaFinalSalvar.id) await perguntarConcluirSubtarefas(idCardEmEdicao);
+        else if (colunaPostagem() && novaColunaId === colunaPostagem().id && colunaAnteriorId !== novaColunaId) await concluirProducaoAoPostar(idCardEmEdicao);
         else if (colunaAnteriorId !== novaColunaId) await sincronizarSubtarefasComFase(idCardEmEdicao, novaColunaId);
       } else {
         // Já existe um vídeo igual (mesmo título na mesma campanha) criado há poucos minutos? Era um
@@ -11427,6 +11500,7 @@
         .eq("id", id);
       const colunaFinalMover = colunaFinal();
       if (colunaFinalMover && novaColunaId === colunaFinalMover.id && colunaAnteriorId !== colunaFinalMover.id) await perguntarConcluirSubtarefas(id);
+      else if (colunaPostagem() && novaColunaId === colunaPostagem().id && colunaAnteriorId !== novaColunaId) await concluirProducaoAoPostar(id);
       else if (colunaAnteriorId !== novaColunaId) await sincronizarSubtarefasComFase(id, novaColunaId);
       await recarregarQuadro();
       if (card && card.contrato_id) await sincronizarParcelasAutomaticasContrato(card.contrato_id);
@@ -11780,7 +11854,7 @@
     const cards = quadroCache.filter((c) => c.contrato_id === contrato.id);
     const final = colunaFinal();
     if (STATUS_CAMPANHA_VALIDOS.includes(contrato.status_manual)) return contrato.status_manual; // definido à mão
-    const emProducao = !cards.length || cards.some((c) => !final || c.coluna_id !== final.id);
+    const emProducao = !cards.length || cards.some((c) => !final || !cardEntregue(c));
     if (emProducao) return "em_producao";
     return recebidoDaCampanha(contrato) >= Number(contrato.valor || 0) - 0.005 ? "finalizadas" : "aguardando_pagamento";
   }
@@ -13785,7 +13859,7 @@
     const cards = quadroCache.filter((c) => c.contrato_id === contratoId);
     const final = colunaFinal();
     if (!cards.length || !final) return null;
-    if (!cards.every((c) => c.coluna_id === final.id)) return null;
+    if (!cards.every(cardEntregue)) return null;
     const datas = cards.map((c) => c.concluido_em).filter(Boolean);
     if (!datas.length) return null;
     return datas.reduce((max, d) => (d > max ? d : max)).slice(0, 10);
@@ -25493,7 +25567,7 @@ ${botao}
     const final = colunaFinal();
     const hoje = hojeIso();
     const videos = final
-      ? quadroCache.filter((c) => c.coluna_id === final.id).map((c) => ({ data: diaIso(c.concluido_em || c.updated_at || c.created_at) || hoje }))
+      ? quadroCache.filter(cardEntregue).map((c) => ({ data: diaIso(c.concluido_em || c.updated_at || c.created_at) || hoje }))
       : [];
     const contratos = contratosCache.map((k) => ({
       data: k.data_assinatura || diaIso(k.created_at) || hoje,
@@ -25523,7 +25597,7 @@ ${botao}
   // ---- METAS ----
   const TIPOS_META = {
     marcas: { rotulo: "Marcas trabalhadas", dica: "Marcas com contrato fechado no mês. Mais de um contrato com a mesma marca conta uma vez só." },
-    videos: { rotulo: "Vídeos produzidos", dica: "Vídeos que chegaram em Concluído no mês." },
+    videos: { rotulo: "Vídeos produzidos", dica: "Vídeos que chegaram em Postagem ou Concluído no mês." },
     campanhas: { rotulo: "Novas campanhas", dica: "Campanhas com assinatura no mês." },
     seg_ig: { rotulo: "Seguidores no Instagram", dica: "Atualiza sozinho com o Metricool (aba Insights). É a mesma meta que aparece lá.", absoluta: true },
     seg_tiktok: { rotulo: "Seguidores no TikTok", dica: "Atualiza sozinho com o Metricool (aba Insights). É a mesma meta que aparece lá.", absoluta: true },
@@ -26298,7 +26372,7 @@ ${botao}
     const final = colunaFinal();
     const itens = [];
     quadroCache.forEach((card) => {
-      if (final && card.coluna_id === final.id) return; // concluído
+      if (final && cardEntregue(card)) return; // concluído ou em Postagem
       if (card.enviado_em) return; // já entregue: o prazo não importa mais
       const contrato = contratoDoCard(card);
       const vencimento = calcularVencimento(card, contrato);
@@ -26402,6 +26476,10 @@ ${botao}
     const resposta = await Auth.sb.from("briefings").select("*").neq("status", "arquivado").order("created_at", { ascending: false }).limit(300);
     if (resposta.error) return;
     const todos = resposta.data || [];
+    // briefing de campanha que acabou de chegar: o banco já moveu os vídeos dela de fase
+    const respondidosAntes = new Set(briefingsCampanhaCache.filter((b) => b.respondido_em).map((b) => b.id));
+    const chegouAgora = briefingsCarregados && todos.some((b) => b.contrato_id && b.respondido_em && !respondidosAntes.has(b.id));
+    if (chegouAgora && typeof recarregarQuadro === "function") recarregarQuadro().catch((erro) => console.error(erro));
     briefingVinculadoDisponivel = todos.length === 0 ? await testarBriefingVinculado() : "contrato_id" in todos[0];
     briefingsCampanhaCache = todos.filter((b) => b.contrato_id);
     briefingsCache = todos.filter((b) => b.status !== "aguardando");
@@ -26901,6 +26979,8 @@ ${botao}
       } else if (!fase && !proprio) {
         alert('Roteiro enviado, mas não achei a fase "Aprovação de Roteiro" no quadro para mover o card.');
       }
+      await concluirEtapasDoVideo(card.id, ["Roteiro"]);
+      renderizarQuadro();
 
       await carregarRoteiros();
       copiarCampoTexto(document.getElementById("linkRoteiroCard"), document.getElementById("btnCopiarLinkRoteiro"));
@@ -27072,6 +27152,8 @@ ${botao}
         renderizarQuadro();
         renderizarDashboardProducao();
       }
+      await concluirEtapasDoVideo(card.id, ["Roteiro", "Gravação", "Edição"]);
+      renderizarQuadro();
       await carregarEntregas();
       copiarLinkEntrega();
     } catch (erro) {
@@ -27486,7 +27568,7 @@ ${botao}
       if (n.tipo === "prazo" && quadroCache.length) {
         const card = quadroCache.find((c) => c.id === d.id);
         const final = colunaFinal();
-        return !card || (!!final && card.coluna_id === final.id);
+        return !card || (!!final && cardEntregue(card));
       }
     } catch (erro) {}
     return false;
@@ -29576,9 +29658,8 @@ ${botao}
   // { cancelou } ou { enviado_em } (quando precisa gravar a data de entrega).
   async function dataEntregaAoMover(card, novaColunaId, colunaAnteriorId) {
     if (!card || novaColunaId === colunaAnteriorId || !cardContaNaReputacao(card)) return {};
-    const final = colunaFinal();
     const aprovacao = colunaPorNome("Aguardando Aprovação");
-    const indo = (final && novaColunaId === final.id) || (aprovacao && novaColunaId === aprovacao.id && !card.enviado_em);
+    const indo = (colunaEhEntregue(novaColunaId) && !colunaEhEntregue(colunaAnteriorId)) || (aprovacao && novaColunaId === aprovacao.id && !card.enviado_em);
     if (!indo) return {};
     const escolhida = await perguntarDataEntrega(card, card.enviado_em ? paraValorData(card.enviado_em) : dataDeHojeValor());
     if (!escolhida) return { cancelou: true };
@@ -29599,7 +29680,7 @@ ${botao}
         if (envio < limiteIso) return;
         const s = situacaoDaEntrega(card, envio);
         grupos[s.atrasado ? "atrasado" : "prazo"].push({ card, envio, s });
-      } else if (final && card.coluna_id === final.id && card.concluido_em && isoLocalDeData(new Date(card.concluido_em)) >= limiteIso) {
+      } else if (final && cardEntregue(card) && card.concluido_em && isoLocalDeData(new Date(card.concluido_em)) >= limiteIso) {
         grupos.semData.push({ card, envio: "", s: situacaoDaEntrega(card, null) });
       }
     });
