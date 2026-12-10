@@ -10569,7 +10569,7 @@
       );
       subtarefasAuto.forEach((s) => {
         const idx = subtarefasCache.findIndex((x) => x.id === s.id);
-        if (idx !== -1) subtarefasCache[idx] = { ...subtarefasCache[idx], status: "concluido", feito: true };
+        if (idx !== -1) subtarefasCache[idx] = { ...subtarefasCache[idx], ...datasDeConclusao(subtarefasCache[idx]), status: "concluido", feito: true };
       });
 
       cardEmEdicaoObjeto.coluna_id = aguardandoAprovacao.id;
@@ -10636,7 +10636,7 @@
       await Promise.all(abertas.map((s) => Auth.sb.from("quadro_subtarefas").update({ status: "concluido", feito: true, updated_at: agora }).eq("id", s.id)));
       abertas.forEach((s) => {
         const idx = subtarefasCache.findIndex((x) => x.id === s.id);
-        if (idx !== -1) subtarefasCache[idx] = { ...subtarefasCache[idx], status: "concluido", feito: true };
+        if (idx !== -1) subtarefasCache[idx] = { ...subtarefasCache[idx], ...datasDeConclusao(subtarefasCache[idx]), status: "concluido", feito: true };
       });
       try {
         renderizarSubtarefasModal();
@@ -10648,6 +10648,13 @@
     }
   }
 
+  // Etapa concluída: Fim vira hoje (o banco faz o mesmo); Início acompanha se vazio ou depois de hoje.
+  function datasDeConclusao(sub) {
+    if (sub && statusSubtarefa(sub) === "concluido") return {};
+    const hoje = hojeIso();
+    const ini = sub && sub.data_execucao ? String(sub.data_execucao).slice(0, 10) : null;
+    return { data_fim: hoje, data_execucao: !ini || ini > hoje ? hoje : sub.data_execucao };
+  }
   // Conclui, sem perguntar, as etapas com esses nomes (as que já aconteceram).
   async function concluirEtapasDoVideo(cardId, nomes) {
     const alvo = nomes.map((n) => n.toLowerCase());
@@ -10657,7 +10664,7 @@
     await Promise.all(abertas.map((s) => Auth.sb.from("quadro_subtarefas").update({ status: "concluido", feito: true, updated_at: agora }).eq("id", s.id)));
     abertas.forEach((s) => {
       const idx = subtarefasCache.findIndex((x) => x.id === s.id);
-      if (idx !== -1) subtarefasCache[idx] = { ...subtarefasCache[idx], status: "concluido", feito: true };
+      if (idx !== -1) subtarefasCache[idx] = { ...subtarefasCache[idx], ...datasDeConclusao(subtarefasCache[idx]), status: "concluido", feito: true };
     });
     try { renderizarSubtarefasModal(); } catch (erro) {}
   }
@@ -10718,7 +10725,7 @@
       );
       pendentes.forEach((s) => {
         const idx = subtarefasCache.findIndex((x) => x.id === s.id);
-        if (idx !== -1) subtarefasCache[idx] = { ...subtarefasCache[idx], status: "concluido", feito: true };
+        if (idx !== -1) subtarefasCache[idx] = { ...subtarefasCache[idx], ...datasDeConclusao(subtarefasCache[idx]), status: "concluido", feito: true };
       });
     } catch (erro) {
       alert("Não foi possível concluir as subtarefas.");
@@ -11025,7 +11032,8 @@
     }
     // 2) atualiza a tela — cada parte isolada, pra um erro de desenho não parecer "falha ao salvar"
     const idx = subtarefasCache.findIndex((s) => s.id === id);
-    if (idx !== -1) subtarefasCache[idx] = { ...subtarefasCache[idx], ...campos };
+    const datas = campos.status === "concluido" && !("data_fim" in campos) && idx !== -1 ? datasDeConclusao(subtarefasCache[idx]) : {};
+    if (idx !== -1) subtarefasCache[idx] = { ...subtarefasCache[idx], ...datas, ...campos };
     if ("status" in campos && idx !== -1) await sincronizarCardDoBanco(subtarefasCache[idx].card_id);
     [renderizarSubtarefasModal, renderizarQuadro, renderizarLinhaTempo, () => reabrirPopoverSeAberto(id)].forEach((desenhar) => {
       try {
