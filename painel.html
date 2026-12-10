@@ -2228,7 +2228,7 @@
   .filtro-demanda{ opacity:.35; }
   .filtro-demanda.ativo{ opacity:1; background: var(--creme); border-color: var(--borda); color: var(--grafite); }
   .semana-tarefas{ border:1px solid var(--borda); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; height:clamp(400px, 56vh, 580px); background: var(--branco); }
-  .sem-linha{ display:grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .sem-linha{ display:grid; grid-template-columns: repeat(var(--dias-tarefas, 7), minmax(0, 1fr)); }
   .sem-cabecalho{ flex:0 0 auto; }
   .sem-cab-dia{ display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 4px; font-size:.74rem; color: var(--cinza-menu); text-transform:capitalize; }
   .sem-cab-dia b{ font-size:.82rem; font-weight:600; color: var(--grafite); min-width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; }
@@ -4586,6 +4586,123 @@
   .bs-video-ok::before{ content:"✓"; display:inline-grid; place-items:center; width:16px; height:16px; border-radius:50%; background:#E4F7EC; }
   .bs-vazio{ grid-column:1 / -1; padding:30px 0; text-align:center; font-size:.9rem; font-style:italic; color:var(--cinza-claro); }
   @media (max-width: 900px){ .bs-cartoes{ grid-template-columns:repeat(2, 1fr); } }
+  /* ---- Reputação: janela das entregas e confirmação da data ---- */
+  #painel-gp-dashboard #dashReputacao{ cursor:pointer; transition: box-shadow .15s ease; }
+  #painel-gp-dashboard #dashReputacao:hover{ box-shadow:0 6px 18px rgba(90,70,140,.12); }
+  .reputacao-periodo b{ display:inline-block; margin-top:4px; font-weight:600; color:#7A5CC8; }
+  .situacao-entrega{ margin:10px 0 0; min-height:1.2em; }
+  .sit-ok{ color: var(--verde-sucesso); font-weight:700; }
+  .sit-atraso{ color: var(--vermelho-erro); font-weight:700; }
+  .sit-sem{ color: var(--cinza-menu); font-weight:600; }
+  .topo-modal-reputacao{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .btn-fechar-rep{ border:none; background:#F3F0F9; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:.9rem; color: var(--grafite); flex-shrink:0; }
+  .grupo-rep{ margin-bottom:16px; }
+  .grupo-rep h4{ margin:0 0 6px; font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; display:flex; align-items:center; gap:8px; }
+  .grupo-rep h4 span{ font-size:.72rem; padding:1px 8px; border-radius:999px; background:#F3F0F9; letter-spacing:0; }
+  .rep-atrasado h4{ color: var(--vermelho-erro); }
+  .rep-prazo h4{ color: var(--verde-sucesso); }
+  .rep-semdata h4{ color: var(--cinza-menu); }
+  .linha-rep{ display:grid; grid-template-columns: minmax(0, 1fr) auto 150px; align-items:center; gap:10px 14px; padding:9px 0; border-top:1px solid var(--borda); }
+  .linha-rep-nome{ display:flex; flex-direction:column; min-width:0; }
+  .linha-rep-nome b{ font-size:.88rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .linha-rep-nome small{ font-size:.72rem; color: var(--texto-suave); }
+  .linha-rep-sit{ font-size:.76rem; white-space:nowrap; }
+  .modal-quadro .linha-rep-data{ padding:7px 10px; font-size:.84rem; border-radius:10px; }
+
+  /* ---- Prospecção do Dashboard mais baixa: fatias finas, número e nome na mesma linha ---- */
+  .dash-prospeccao{ align-items:start; }
+  .dash-prospeccao .cartao{ padding:20px 22px; }
+  .funil{ flex:0 0 auto; gap:3px; margin-top:12px; max-width:480px; }
+  .etapa-funil{ flex:0 0 38px; flex-direction:row; gap:7px; }
+  .etapa-funil .qtd{ font-size:1.05rem; }
+  .etapa-funil .nome{ font-size:.74rem; }
+  .fora-funil{ margin-top:12px; }
+  .linhas-captacao{ margin-top:10px; gap:7px; }
+  .linha-captacao{ padding:9px 16px; display:grid; grid-template-columns: minmax(210px, 1fr) 2fr; align-items:center; gap:4px 14px; }
+  .numeros-captacao{ margin-top:0; }
+  .numeros-captacao b{ font-size:.98rem; }
+  .numeros-captacao span{ font-size:.68rem; }
+
+  /* =====================================================================
+     CELULAR: um padrão só para o painel inteiro
+     · nada rola para o lado (tabelas e quadros largos rolam dentro da própria caixa)
+     · balão simples: 2 por linha, mesmo tamanho; bloco com números menores: largura toda
+     · valores encolhem para caber; botões do topo numa linha só
+     ===================================================================== */
+  @media (max-width: 640px){
+    html, body{ overflow-x:hidden; }
+    .conteudo{ padding: 84px 14px 36px; max-width:100vw; overflow-x:clip; }
+    #painel-comercial-empresas, #painel-crm-contratos, #painel-fin-resultados, #painel-fin-fluxo-caixa{ margin: 0 0 -36px; padding: 0 0 16px; }
+    .painel-aba{ min-width:0; max-width:100%; }
+    .cartao{ padding:16px; border-radius:16px; margin-bottom:16px; }
+    .cartao h2{ font-size:1.05rem; }
+
+    /* topo: título em cima, todos os botões juntos na linha de baixo */
+    .topo-conteudo{ gap:8px 6px; margin-bottom:18px; justify-content:flex-start; }
+    .bloco-titulo-topo{ flex:1 0 100%; }
+    .topo-conteudo h1{ font-size:1.3rem; }
+    .topo-conteudo h1.titulo-saudacao{ font-size:1.45rem; }
+    .topo-conteudo .barra-salvos, .topo-conteudo .topo-acoes{ margin:0; flex-wrap:nowrap; }
+    #btnAtalhos{ display:none; }
+
+    /* grades de balões: sempre 2 por linha */
+    .cartoes-fluxo, #cartoesFluxo, .cartoes-fluxo.cartoes-marcas, .cartoes-fluxo.cartoes-prosp, .cartoes-fluxo.cartoes-rot,
+    .grade-marcadores, .grade-marcadores.grade-2, .grade-marcadores.grade-3, .grade-cartoes, .bs-cartoes, .numeros-recentes,
+    .prec-cartoes, #precCartoes, #cartoesCampanhas, #cartoesOportunidades, .grade-plataformas{
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap:10px !important;
+    }
+    .grade-marcadores > .bloco-marcador{ grid-column: 1 / -1; }
+    .cartao-fluxo{ padding:12px 14px !important; border-radius:14px !important; gap:3px; min-width:0; }
+    .rotulo-cartao-fluxo{ font-size:.66rem !important; line-height:1.25; overflow-wrap:anywhere; }
+    .valor-cartao-fluxo, .bloco-marcador .valor-cartao-fluxo, #painel-cc-insights .valor-cartao-fluxo, .prec-cartoes .valor-cartao-fluxo{
+      font-size:1.12rem !important; line-height:1.2; overflow-wrap:anywhere;
+    }
+    .nota-cartao-fluxo{ font-size:.68rem !important; line-height:1.3; overflow-wrap:anywhere; }
+    .par-menores{ gap:8px; }
+    .mini-marcador{ padding:8px 10px; }
+    .mini-marcador .valor-mini{ font-size:.92rem; overflow-wrap:anywhere; }
+
+    /* abas em pílula (Geral / Em produção / ...): quebram em linhas, nada some da tela */
+    .alternador-visualizacao{ flex-wrap:wrap; max-width:100%; border-radius:12px; }
+    .btn-alternador{ flex:1 1 auto; padding:7px 10px; font-size:.76rem; }
+    .acoes-topo-quadro{ gap:8px; }
+
+    /* tabelas largas rolam dentro da caixa delas, sem esmagar as colunas */
+    .tabela-contratos th, .tabela-contratos td{ white-space:nowrap; }
+    .prosp-tabela{ min-width:720px; }
+    .prosp-tabela td{ white-space:normal; overflow-wrap:break-word; }
+    .tabela-cheia-wrap, .bloco-parcelas, .lista-prod-wrap, .tabela-scroll{ max-width:100%; overflow-x:auto !important; -webkit-overflow-scrolling:touch; }
+
+    /* janelas */
+    .overlay-modal{ padding:10px; }
+    .modal-quadro{ padding:20px 16px; border-radius:16px; max-height:92vh; }
+    .linha-dupla-modal{ grid-template-columns: 1fr; }
+    .linha-rep{ grid-template-columns: minmax(0, 1fr) auto; }
+    .linha-rep-data{ grid-column: 1 / -1; }
+
+    /* Dashboard */
+    .reputacao-mini{ gap:16px; }
+    .reputacao-numeros{ gap:14px; width:100%; justify-content:space-between; }
+    .reputacao-periodo{ margin-left:0; text-align:left; }
+    #painel-gp-dashboard #dashReputacao{ padding:16px; }
+    .linha-captacao{ grid-template-columns: 1fr; }
+    .numeros-captacao{ grid-template-columns: repeat(4, minmax(0, 1fr)); gap:6px; }
+    .numeros-captacao b{ font-size:.86rem; }
+    .etapa-funil{ flex-basis:34px; }
+
+    /* Insights: gráfico de barras rola dentro do cartão, números sem encavalar */
+    .ins-barras{ gap:6px; overflow-x:auto; overflow-y:hidden; padding-bottom:4px; }
+    .ins-barra{ flex:0 0 40px; }
+    .ins-barra b{ font-size:.62rem; }
+    .ins-barra span{ font-size:.6rem; line-height:1.15; }
+    .ins-radar{ grid-template-columns: 1fr; }
+
+    /* Tarefas: 3 dias, texto em linha (sem letra empilhada) */
+    .semana-tarefas{ height:clamp(380px, 62vh, 560px); }
+    .titulo-semana-tarefas{ min-width:0; font-size:.84rem; }
+    .topo-semana-tarefas{ gap:6px; }
+    .cal-sub-texto, .chip-tarefa-dia .tit{ white-space:normal; overflow-wrap:break-word; word-break:normal; }
+  }
 </style>
 </head>
 <body class="oculto">
@@ -4711,17 +4828,17 @@
         </svg>
         <span class="rotulo-item">Linha editorial</span>
       </button>
-      <button class="item-nav item-pagina" data-tab="cc-roteiros">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/>
-        </svg>
-        <span class="rotulo-item">Transcrições</span>
-      </button>
       <button class="item-nav item-pagina" data-tab="cc-brainstorm">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/>
         </svg>
         <span class="rotulo-item">Brainstorm</span>
+      </button>
+      <button class="item-nav item-pagina" data-tab="cc-roteiros">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/>
+        </svg>
+        <span class="rotulo-item">Transcrições</span>
       </button>
       <button class="item-nav item-pagina" data-tab="cc-afiliados">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -8183,8 +8300,8 @@
     "crm-contratos": "Campanhas",
     "cc-insights": "Insights",
     "cc-criacao": "Linha editorial",
-    "cc-roteiros": "Transcrições",
     "cc-brainstorm": "Brainstorm",
+    "cc-roteiros": "Transcrições",
     "cc-afiliados": "Afiliados",
     "cc-linkbio": "Link da bio",
     "cc-leads": "Leads Creators",
@@ -10414,13 +10531,18 @@
       alert('Não encontrei a etapa "Aguardando Aprovação" no quadro. Crie essa fase em "⚙ Fases" antes de enviar.');
       return;
     }
-    const agora = new Date().toISOString();
+    let agora = new Date().toISOString();
     const colunaAnteriorId = cardEmEdicaoObjeto.coluna_id;
+    if (cardContaNaReputacao(cardEmEdicaoObjeto)) {
+      const escolhida = await perguntarDataEntrega(cardEmEdicaoObjeto, cardEmEdicaoObjeto.enviado_em ? paraValorData(cardEmEdicaoObjeto.enviado_em) : dataDeHojeValor());
+      if (!escolhida) return;
+      if (paraValorData(escolhida) !== dataDeHojeValor()) agora = escolhida;
+    }
     try {
       const concluidoEm = calcularConcluidoEm(aguardandoAprovacao.id, colunaAnteriorId, cardEmEdicaoObjeto.concluido_em);
       const { error } = await Auth.sb
         .from("quadro_cards")
-        .update({ coluna_id: aguardandoAprovacao.id, enviado_em: agora, concluido_em: concluidoEm, updated_at: agora })
+        .update({ coluna_id: aguardandoAprovacao.id, enviado_em: agora, concluido_em: concluidoEm, updated_at: new Date().toISOString() })
         .eq("id", cardEmEdicaoObjeto.id);
       if (error) throw error;
 
@@ -10540,18 +10662,23 @@
     const final = colunaFinal();
     if (!final) return;
     const colunaAnteriorId = cardEmEdicaoObjeto.coluna_id;
+    const entrega = await dataEntregaAoMover(cardEmEdicaoObjeto, final.id, colunaAnteriorId);
+    if (entrega.cancelou) return;
+    const extraEntrega = entrega.enviado_em ? { enviado_em: entrega.enviado_em } : {};
     try {
       const concluidoEm = calcularConcluidoEm(final.id, colunaAnteriorId, cardEmEdicaoObjeto.concluido_em);
       const { error } = await Auth.sb
         .from("quadro_cards")
-        .update({ coluna_id: final.id, concluido_em: concluidoEm, updated_at: new Date().toISOString() })
+        .update({ coluna_id: final.id, concluido_em: concluidoEm, updated_at: new Date().toISOString(), ...extraEntrega })
         .eq("id", cardEmEdicaoObjeto.id);
       if (error) throw error;
       cardEmEdicaoObjeto.coluna_id = final.id;
       cardEmEdicaoObjeto.concluido_em = concluidoEm;
+      Object.assign(cardEmEdicaoObjeto, extraEntrega);
+      if (extraEntrega.enviado_em) campoEnviadoCard.value = paraValorData(extraEntrega.enviado_em);
       campoColunaCard.value = final.id;
       const idx = quadroCache.findIndex((c) => c.id === cardEmEdicaoObjeto.id);
-      if (idx !== -1) quadroCache[idx] = { ...quadroCache[idx], coluna_id: final.id, concluido_em: concluidoEm };
+      if (idx !== -1) quadroCache[idx] = { ...quadroCache[idx], coluna_id: final.id, concluido_em: concluidoEm, ...extraEntrega };
       if (colunaAnteriorId !== final.id) {
         await perguntarConcluirSubtarefas(cardEmEdicaoObjeto.id);
         renderizarSubtarefasModal();
@@ -11207,6 +11334,13 @@
     if (valorInicioCard.dataset.tocado && valorInicioCard.value) {
       dados.created_at = new Date(valorInicioCard.value + "T12:00:00").toISOString();
     }
+    {
+      const base = cardEmEdicaoObjeto || {};
+      const simulado = { ...base, titulo, contrato_id: dados.contrato_id, prazo: "prazo" in dados ? dados.prazo : base.prazo };
+      const entrega = await dataEntregaAoMover(simulado, novaColunaId, colunaAnteriorId);
+      if (entrega.cancelou) return false;
+      if (entrega.enviado_em) dados.enviado_em = entrega.enviado_em;
+    }
 
     try {
       if (idCardEmEdicao) {
@@ -11279,6 +11413,8 @@
     const card = quadroCache.find((c) => c.id === id);
     const colunaAnteriorId = card ? card.coluna_id : null;
     const concluidoAtual = card ? card.concluido_em : null;
+    const entrega = await dataEntregaAoMover(card, novaColunaId, colunaAnteriorId);
+    if (entrega.cancelou) { renderizarQuadro(); return; }
     try {
       await Auth.sb
         .from("quadro_cards")
@@ -11286,6 +11422,7 @@
           coluna_id: novaColunaId,
           concluido_em: calcularConcluidoEm(novaColunaId, colunaAnteriorId, concluidoAtual),
           updated_at: new Date().toISOString(),
+          ...(entrega.enviado_em ? { enviado_em: entrega.enviado_em } : {}),
         })
         .eq("id", id);
       const colunaFinalMover = colunaFinal();
@@ -29361,9 +29498,169 @@ ${botao}
           <div><span class="valor" style="${atrasados ? "color:var(--vermelho-erro)" : ""}">${atrasados}</span><span class="legenda">atrasados</span></div>
           <div><span class="valor">${pct == null ? "—" : Math.round(pct) + "%"}</span><span class="legenda">no prazo</span></div>
         </div>
-        <span class="reputacao-periodo">Últimos 60 dias<br>${esc(formatarDataBr(limiteIso))} até hoje</span>
+        <span class="reputacao-periodo">Últimos 60 dias<br>${esc(formatarDataBr(limiteIso))} até hoje<br><b>Ver as entregas ›</b></span>
       </div>`;
   }
+
+  // ---- Data de entrega: é ela (não o dia do clique) que conta na reputação ----
+  // Ao enviar ou concluir um vídeo que tem prazo, a janela pergunta a data em que ele
+  // foi entregue de verdade, já preenchida, e mostra se fica no prazo ou atrasado.
+  function cardContaNaReputacao(card) {
+    return !!(card && calcularVencimento(card, contratoDoCard(card)));
+  }
+  function situacaoDaEntrega(card, entregaValor) {
+    const venc = calcularVencimento(card, contratoDoCard(card));
+    if (!venc || !entregaValor) return null;
+    const prazo = isoLocalDeData(venc);
+    const dias = Math.round((new Date(entregaValor + "T12:00:00") - new Date(prazo + "T12:00:00")) / 86400000);
+    return { prazo, dias, atrasado: dias > 0 };
+  }
+  function textoSituacaoEntrega(s) {
+    if (!s) return "";
+    if (!s.atrasado) return `<span class="sit-ok">✓ No prazo</span> · prazo ${esc(formatarDataBr(s.prazo))}`;
+    return `<span class="sit-atraso">${s.dias} ${s.dias === 1 ? "dia" : "dias"} de atraso</span> · prazo ${esc(formatarDataBr(s.prazo))}`;
+  }
+  function perguntarDataEntrega(card, padraoValor) {
+    let fundo = document.getElementById("overlayDataEntrega");
+    if (!fundo) {
+      fundo = document.createElement("div");
+      fundo.className = "overlay-modal";
+      fundo.id = "overlayDataEntrega";
+      fundo.style.zIndex = "95";
+      fundo.hidden = true;
+      fundo.innerHTML = `
+        <div class="modal-quadro">
+          <h3>Quando você entregou?</h3>
+          <p class="texto-pequeno" data-de-titulo style="margin:-8px 0 4px;"></p>
+          <label for="campoDataEntregaConfirma">Data de entrega</label>
+          <input type="date" id="campoDataEntregaConfirma">
+          <p class="texto-pequeno situacao-entrega" data-de-situacao></p>
+          <div class="acoes-modal-quadro">
+            <span style="flex-grow:1"></span>
+            <button type="button" class="btn-cancelar-quadro" data-de-cancelar>Cancelar</button>
+            <button type="button" class="btn-salvar-quadro" data-de-ok>Confirmar data</button>
+          </div>
+        </div>`;
+      document.body.appendChild(fundo);
+    }
+    const campo = fundo.querySelector("input");
+    const situacao = fundo.querySelector("[data-de-situacao]");
+    const contrato = contratoDoCard(card);
+    fundo.querySelector("[data-de-titulo]").innerHTML =
+      `<b>${esc(card.titulo || "Vídeo")}</b>${contrato && contrato.marca ? " · " + esc(contrato.marca) : ""}<br>Esse vídeo conta na reputação. Confira se a data está certa ou ajuste para o dia em que entregou.`;
+    campo.value = padraoValor || dataDeHojeValor();
+    campo.max = dataDeHojeValor();
+    const atualizar = () => { situacao.innerHTML = textoSituacaoEntrega(situacaoDaEntrega(card, campo.value)); };
+    atualizar();
+    fundo.hidden = false;
+    setTimeout(() => campo.focus(), 50);
+    return new Promise((resolver) => {
+      const fechar = (valor) => {
+        fundo.hidden = true;
+        campo.oninput = campo.onchange = null;
+        fundo.querySelector("[data-de-ok]").onclick = null;
+        fundo.querySelector("[data-de-cancelar]").onclick = null;
+        fundo.onclick = null;
+        resolver(valor);
+      };
+      campo.oninput = campo.onchange = atualizar;
+      fundo.querySelector("[data-de-ok]").onclick = () => {
+        if (!campo.value) { campo.focus(); return; }
+        fechar(valorDataParaIso(campo.value));
+      };
+      fundo.querySelector("[data-de-cancelar]").onclick = () => fechar(null);
+      fundo.onclick = (e) => { if (e.target === fundo) fechar(null); };
+    });
+  }
+  // Mover um vídeo pra "Aguardando Aprovação" ou pra última fase: devolve
+  // { cancelou } ou { enviado_em } (quando precisa gravar a data de entrega).
+  async function dataEntregaAoMover(card, novaColunaId, colunaAnteriorId) {
+    if (!card || novaColunaId === colunaAnteriorId || !cardContaNaReputacao(card)) return {};
+    const final = colunaFinal();
+    const aprovacao = colunaPorNome("Aguardando Aprovação");
+    const indo = (final && novaColunaId === final.id) || (aprovacao && novaColunaId === aprovacao.id && !card.enviado_em);
+    if (!indo) return {};
+    const escolhida = await perguntarDataEntrega(card, card.enviado_em ? paraValorData(card.enviado_em) : dataDeHojeValor());
+    if (!escolhida) return { cancelou: true };
+    return { enviado_em: escolhida };
+  }
+
+  // Janela da reputação: as entregas dos últimos 60 dias por situação, com a data editável.
+  function entregasDaReputacao() {
+    const limite = new Date();
+    limite.setDate(limite.getDate() - 60);
+    const limiteIso = isoLocalDeData(limite);
+    const final = colunaFinal();
+    const grupos = { atrasado: [], prazo: [], semData: [] };
+    quadroCache.forEach((card) => {
+      if (!cardContaNaReputacao(card)) return;
+      if (card.enviado_em) {
+        const envio = isoLocalDeData(new Date(card.enviado_em));
+        if (envio < limiteIso) return;
+        const s = situacaoDaEntrega(card, envio);
+        grupos[s.atrasado ? "atrasado" : "prazo"].push({ card, envio, s });
+      } else if (final && card.coluna_id === final.id && card.concluido_em && isoLocalDeData(new Date(card.concluido_em)) >= limiteIso) {
+        grupos.semData.push({ card, envio: "", s: situacaoDaEntrega(card, null) });
+      }
+    });
+    Object.values(grupos).forEach((l) => l.sort((a, b) => (b.envio || "").localeCompare(a.envio || "")));
+    return grupos;
+  }
+  function abrirJanelaReputacao() {
+    let fundo = document.getElementById("overlayReputacao");
+    if (!fundo) {
+      fundo = document.createElement("div");
+      fundo.className = "overlay-modal";
+      fundo.id = "overlayReputacao";
+      fundo.hidden = true;
+      fundo.innerHTML = `<div class="modal-quadro modal-quadro-grande modal-reputacao">
+          <div class="topo-modal-reputacao"><h3>Entregas da reputação</h3><button type="button" class="btn-fechar-rep" data-rep-fechar aria-label="Fechar">✕</button></div>
+          <p class="texto-pequeno" style="margin:-10px 0 14px;">Últimos 60 dias, contando pela data de entrega. Corrija a data direto aqui se alguma estiver errada.</p>
+          <div data-rep-corpo></div>
+        </div>`;
+      document.body.appendChild(fundo);
+      fundo.addEventListener("click", (e) => {
+        if (e.target === fundo || e.target.closest("[data-rep-fechar]")) fundo.hidden = true;
+      });
+      fundo.addEventListener("change", async (e) => {
+        const campo = e.target.closest("[data-rep-data]");
+        if (!campo) return;
+        const id = campo.dataset.repData;
+        const novo = valorDataParaIso(campo.value);
+        const { error } = await Auth.sb.from("quadro_cards").update({ enviado_em: novo, updated_at: new Date().toISOString() }).eq("id", id);
+        if (error) { alert("Não foi possível salvar a data de entrega."); console.error(error); return; }
+        const idx = quadroCache.findIndex((c) => c.id === id);
+        if (idx !== -1) quadroCache[idx] = { ...quadroCache[idx], enviado_em: novo };
+        renderizarReputacao();
+        desenharJanelaReputacao();
+      });
+    }
+    desenharJanelaReputacao();
+    fundo.hidden = false;
+  }
+  function desenharJanelaReputacao() {
+    const fundo = document.getElementById("overlayReputacao");
+    if (!fundo) return;
+    const g = entregasDaReputacao();
+    const linha = ({ card, envio, s }) => {
+      const contrato = contratoDoCard(card);
+      const sit = !envio ? '<span class="sit-sem">sem data</span>' : s.atrasado ? `<span class="sit-atraso">${s.dias} ${s.dias === 1 ? "dia" : "dias"} de atraso</span>` : '<span class="sit-ok">no prazo</span>';
+      return `<div class="linha-rep">
+          <div class="linha-rep-nome"><b>${esc(card.titulo || "Vídeo")}</b><small>${esc(contrato && contrato.marca ? contrato.marca : "")}${s ? " · prazo " + esc(formatarDataBr(s.prazo)) : ""}</small></div>
+          <div class="linha-rep-sit">${sit}</div>
+          <input type="date" class="linha-rep-data" data-rep-data="${esc(card.id)}" value="${esc(envio)}" max="${esc(dataDeHojeValor())}" aria-label="Data de entrega">
+        </div>`;
+    };
+    const bloco = (titulo, lista, classe, vazio) => `<div class="grupo-rep ${classe}">
+        <h4>${titulo} <span>${lista.length}</span></h4>
+        ${lista.length ? lista.map(linha).join("") : `<p class="texto-pequeno">${vazio}</p>`}
+      </div>`;
+    fundo.querySelector("[data-rep-corpo]").innerHTML =
+      bloco("Atrasados", g.atrasado, "rep-atrasado", "Nenhuma entrega atrasada.") +
+      bloco("No prazo", g.prazo, "rep-prazo", "Nenhuma entrega no período.") +
+      (g.semData.length ? bloco("Concluídos sem data de entrega", g.semData, "rep-semdata", "") + '<p class="texto-pequeno" style="margin-top:-4px;">Esses ainda não entram na conta. Preencha a data para eles contarem.</p>' : "");
+  }
+  document.getElementById("dashReputacao").addEventListener("click", abrirJanelaReputacao);
 
   // ---- funil: o quadro de Oportunidades visto de longe ----
   // Mês atual: cada fatia tem o mesmo número da coluna do quadro. Mês passado: como o
@@ -29707,7 +30004,11 @@ ${botao}
     ocultarConcluidasTarefas = localStorage.getItem(CHAVE_OCULTAR_CONCL_TAREFAS) === "1";
     alturaTopoTarefas = Number(localStorage.getItem(CHAVE_ALTURA_TOPO_TAREFAS)) || null;
   } catch (erro) {}
-  let semanaTarefas = inicioDaSemanaTarefas(new Date());
+  // No celular o calendário mostra 3 dias por vez (a partir de hoje) e as setas andam de 3 em 3.
+  const tarefasNoCelular = () => window.matchMedia("(max-width: 640px)").matches;
+  const diasVisiveisTarefas = () => (tarefasNoCelular() ? 3 : 7);
+  const inicioVisivelTarefas = (data) => (tarefasNoCelular() ? inicioDoDia(data) : inicioDaSemanaTarefas(data));
+  let semanaTarefas = tarefasNoCelular() ? inicioDoDia(new Date()) : inicioDaSemanaTarefas(new Date());
   let miniMesTarefas = new Date(semanaTarefas.getFullYear(), semanaTarefas.getMonth(), 1);
   let arrastandoTar = null; // { tipo: "tarefa" | "sub", id, dia }
 
@@ -29763,12 +30064,14 @@ ${botao}
     if (!container) return;
     const hoje = hojeIso();
     const dias = [];
-    for (let i = 0; i < 7; i++) dias.push(somarDiasData(semanaTarefas, i));
+    const qtdDias = diasVisiveisTarefas();
+    for (let i = 0; i < qtdDias; i++) dias.push(somarDiasData(semanaTarefas, i));
     const isos = dias.map(formatarDataISO);
-    const ext = demandasExternasTarefas(isos[0], isos[6]);
+    const ext = demandasExternasTarefas(isos[0], isos[qtdDias - 1]);
     const tarefas = filtrosTarefas.tarefas ? listaTarefas().filter((t) => t.data && !(ocultarConcluidasTarefas && t.feita)) : [];
 
-    const fim = dias[6];
+    const fim = dias[qtdDias - 1];
+    container.style.setProperty("--dias-tarefas", qtdDias);
     const fmt = (d) => d.getDate() + " " + NOMES_MESES_LT[d.getMonth()].toLowerCase();
     document.getElementById("tituloSemanaTarefas").textContent = `${fmt(dias[0])} – ${fmt(fim)} ${fim.getFullYear()}`;
 
@@ -29824,7 +30127,7 @@ ${botao}
     const primeiro = new Date(miniMesTarefas.getFullYear(), miniMesTarefas.getMonth(), 1);
     const inicioGrade = somarDiasData(primeiro, -primeiro.getDay());
     const diasComTarefa = new Set(listaTarefas().filter((t) => t.data && !t.feita).map((t) => t.data));
-    const fimSemana = formatarDataISO(somarDiasData(semanaTarefas, 6));
+    const fimSemana = formatarDataISO(somarDiasData(semanaTarefas, diasVisiveisTarefas() - 1));
     const iniSemana = formatarDataISO(semanaTarefas);
     let celulas = "";
     for (let i = 0; i < 42; i++) {
@@ -29958,13 +30261,15 @@ ${botao}
 
   // ---- navegação da semana e filtros por tipo de demanda ----
   const irParaSemana = (data) => {
-    semanaTarefas = inicioDaSemanaTarefas(data);
+    semanaTarefas = inicioVisivelTarefas(data);
     miniMesTarefas = new Date(semanaTarefas.getFullYear(), semanaTarefas.getMonth(), 1);
     renderizarTarefasPagina();
   };
-  document.getElementById("btnSemanaAnterior").addEventListener("click", () => irParaSemana(somarDiasData(semanaTarefas, -7)));
-  document.getElementById("btnSemanaProxima").addEventListener("click", () => irParaSemana(somarDiasData(semanaTarefas, 7)));
+  document.getElementById("btnSemanaAnterior").addEventListener("click", () => irParaSemana(somarDiasData(semanaTarefas, -diasVisiveisTarefas())));
+  document.getElementById("btnSemanaProxima").addEventListener("click", () => irParaSemana(somarDiasData(semanaTarefas, diasVisiveisTarefas())));
   document.getElementById("btnSemanaHoje").addEventListener("click", () => irParaSemana(new Date()));
+  // girou o celular / mudou a largura da janela: troca entre 3 e 7 dias
+  window.matchMedia("(max-width: 640px)").addEventListener("change", () => irParaSemana(tarefasNoCelular() ? new Date() : semanaTarefas));
   // calendário do mês: balão que abre ao clicar no botão e fecha ao escolher um dia ou clicar fora
   const popMiniMes = document.getElementById("popMiniMes");
   const btnMiniMes = document.getElementById("btnMiniMes");
@@ -30051,7 +30356,7 @@ ${botao}
     }
     const dia = evento.target.closest("[data-mini-dia]");
     if (dia) {
-      semanaTarefas = inicioDaSemanaTarefas(dataDoIso(dia.dataset.miniDia));
+      semanaTarefas = inicioVisivelTarefas(dataDoIso(dia.dataset.miniDia));
       renderizarTarefasPagina();
       alternarMiniMes(false);
       return;
