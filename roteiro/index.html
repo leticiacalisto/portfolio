@@ -121,13 +121,14 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
 .caixa-legenda{padding:16px 18px;border-radius:16px;background:var(--cinza);white-space:pre-wrap;font-size:.93rem;line-height:1.6;}
 .btn-copiar-leg{margin-top:10px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;font-size:.82rem;font-weight:600;cursor:pointer;}
 .btn-copiar-leg:hover{border-color:var(--tinta-suave);}
-.imagens{display:grid;grid-template-columns:repeat(var(--colunas,3),1fr);gap:14px;margin-top:40px;}
+.imagens{display:grid;grid-template-columns:repeat(3,1fr);align-items:start;gap:14px;margin-top:40px;}
 @media (max-width:720px){.imagens{grid-template-columns:repeat(2,1fr);}}
 .imagens figure{margin:0;}
 .imagens .moldura{border-radius:20px;overflow:hidden;background:var(--cinza);aspect-ratio:4/5;}
 .imagens img{display:block;width:100%;height:100%;object-fit:cover;}
-.imagens figure.largo .moldura{background:#fff;border:1px solid var(--linha);}
-.imagens figure.largo img{object-fit:contain;}
+.imagens figure.largo{grid-column:span 2;}
+.imagens figure.largo .moldura{aspect-ratio:auto;background:none;}
+.imagens figure.largo img{height:auto;}
 .imagens figcaption{margin-top:8px;font-size:.8rem;color:var(--tinta-suave);}
 
 /* ---------- Cenas ---------- */
@@ -332,6 +333,9 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
       adicionar: "+ Adicional · {preco}", adicionado: "✓ Adicional", adicionalComprado: "Adicional comprado", adicionalPedido: "Adicional pedido",
       originalRoteiro: "Original do roteiro",
       ctaTrocado: "CTA trocado", ctaEscolhido: "CTA escolhido por você", ctaTrocadoMin: "CTA trocado",
+      incluso: "Incluso", adicionarGratis: "+ Adicional · incluso",
+      gratisUm: "Este roteiro já inclui 1 CTA adicional sem custo. A partir do segundo, {preco} cada.",
+      gratisVarios: "Este roteiro já inclui {n} CTAs adicionais sem custo. Depois deles, {preco} cada.",
       adicionaisH: "Adicionais", ganchoAdicional: "Gancho adicional", ctaAdicional: "CTA adicional", total: "Total",
       adicionaisExplica: "Cada adicional é uma versão extra do mesmo vídeo, com outro gancho ou outro CTA.",
       confirmoCompra: "Confirmo a compra de {n} {itens}, no valor total de {total}.", adicionalMin: "adicional", adicionaisMin: "adicionais",
@@ -392,6 +396,9 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
       adicionar: "+ Add-on · {preco}", adicionado: "✓ Add-on", adicionalComprado: "Add-on purchased", adicionalPedido: "Add-on requested",
       originalRoteiro: "Script original",
       ctaTrocado: "CTA swapped", ctaEscolhido: "CTA chosen by you", ctaTrocadoMin: "CTA swapped",
+      incluso: "Included", adicionarGratis: "+ Add-on · included",
+      gratisUm: "This script already includes 1 additional CTA at no cost. From the second one on, {preco} each.",
+      gratisVarios: "This script already includes {n} additional CTAs at no cost. After those, {preco} each.",
       adicionaisH: "Add-ons", ganchoAdicional: "Additional hook", ctaAdicional: "Additional CTA", total: "Total",
       adicionaisExplica: "Each add-on is an extra version of the same video, with a different hook or CTA.",
       confirmoCompra: "I confirm the purchase of {n} {itens}, for a total of {total}.", adicionalMin: "add-on", adicionaisMin: "add-ons",
@@ -540,6 +547,16 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
     var p = a && Number(a.preco);
     return p > 0 ? p : 30;
   }
+  // Adicionais incluídos no contrato: "adicionais": {"gratis": {"cta": 1}} (os primeiros N daquele tipo saem sem custo)
+  function gratisAdicional(k) {
+    var a = ((dados && dados.conteudo) || {}).adicionais;
+    var g = a && a.gratis && Number(a.gratis[k]);
+    return g > 0 ? g : 0;
+  }
+  // Grátis ainda disponível para mais um adicional desse tipo?
+  function proximoGratis(k) {
+    return Object.keys(extras[k]).length < gratisAdicional(k);
+  }
   function dinheiro(v) {
     try { return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: v % 1 ? 2 : 0 }); } catch (erro) { return "R$ " + v; }
   }
@@ -558,7 +575,8 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
       Object.keys(extras[k]).map(Number).sort(function (a, b) { return a - b; }).forEach(function (i) {
         var v = i === -1 ? cenas[acharCena(k, cenas)] : vars[i];
         if (!v || !v.fala) return;
-        saida.push({ tipo: k, indice: i, rotulo: i === -1 ? "Original do roteiro" : (v.tipo || ""), fala: v.fala, visual: v.visual || "", tela: v.tela || "" });
+        var gratis = saida.filter(function (x) { return x.tipo === k; }).length < gratisAdicional(k);
+        saida.push({ tipo: k, indice: i, rotulo: i === -1 ? "Original do roteiro" : (v.tipo || ""), fala: v.fala, visual: v.visual || "", tela: v.tela || "", preco: gratis ? 0 : precoAdicional(), gratis: gratis });
       });
     });
     return saida;
@@ -566,7 +584,8 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
   function resumoCompra() {
     var itens = listaExtras();
     var n = itens.length;
-    return { itens: itens, n: n, total: n * precoAdicional(), nomeItens: n === 1 ? t("adicionalMin") : t("adicionaisMin") };
+    var total = itens.reduce(function (s, x) { return s + x.preco; }, 0);
+    return { itens: itens, n: n, total: total, nomeItens: n === 1 ? t("adicionalMin") : t("adicionaisMin") };
   }
   function alternarExtra(k, i) {
     if (extras[k][i]) delete extras[k][i]; else extras[k][i] = true;
@@ -583,11 +602,11 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
     var areaNomes = { gancho: t("ganchoAdicional"), cta: t("ctaAdicional") };
     caixa.innerHTML = "<h3>" + t("adicionaisH") + '</h3><p class="explica">' + t("adicionaisExplica") + "</p><ul>" +
       c.itens.map(function (x) {
-        return "<li><span>" + areaNomes[x.tipo] + (x.rotulo ? " · " + esc(x.rotulo) : "") + '<i>"' + esc(x.fala) + '"</i></span><b>' + dinheiro(precoAdicional()) + "</b></li>";
+        return "<li><span>" + areaNomes[x.tipo] + (x.rotulo ? " · " + esc(x.rotulo) : "") + '<i>"' + esc(x.fala) + '"</i></span><b>' + (x.gratis ? t("incluso") : dinheiro(x.preco)) + "</b></li>";
       }).join("") + "</ul>" +
       '<div class="total"><span>' + t("total") + "</span><span>" + dinheiro(c.total) + "</span></div>" +
-      '<label class="confirma-compra"><input type="checkbox" id="confirmaCompra"' + (compraConfirmada ? " checked" : "") + "><span>" +
-      esc(tt("confirmoCompra", { n: c.n, itens: c.nomeItens, total: dinheiro(c.total) })) + "</span></label>";
+      (c.total > 0 ? '<label class="confirma-compra"><input type="checkbox" id="confirmaCompra"' + (compraConfirmada ? " checked" : "") + "><span>" +
+      esc(tt("confirmoCompra", { n: c.n, itens: c.nomeItens, total: dinheiro(c.total) })) + "</span></label>" : "");
     caixa.hidden = false;
   }
   // Fala em destaque; o visual e o texto na tela logo abaixo
@@ -608,7 +627,7 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
           ? '<button type="button" class="btn-trocar" data-original="' + k + '">' + t("voltarOriginal") + "</button>"
           : '<button type="button" class="btn-trocar" data-trocar="' + k + ":" + i + '">' + t("trocarPorEsse") + "</button>");
       var add = vende && !emUso
-        ? '<button type="button" class="btn-add" data-extra="' + k + ":" + i + '" aria-pressed="' + ehExtra + '">' + esc(ehExtra ? t("adicionado") : tt("adicionar")) + "</button>"
+        ? '<button type="button" class="btn-add" data-extra="' + k + ":" + i + '" aria-pressed="' + ehExtra + '">' + esc(ehExtra ? t("adicionado") : (proximoGratis(k) ? t("adicionarGratis") : tt("adicionar"))) + "</button>"
         : "";
       acoes = '<div class="acoes">' + trocar + add + "</div>";
     } else if (emUso && i !== -1 || ehExtra) {
@@ -903,7 +922,7 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
         : tipografia || legenda ? "<div>" + tipografia + legenda + "</div>" : "";
       mood = '<section class="secao"><span class="eyebrow">' + t("moodEy") + "</span><h2>" + t("moodH") + "</h2>" +
         '<div class="mood">' + clima + paleta + "</div>" +
-        (figs ? '<div class="imagens" style="--colunas:' + Math.min(outras.length, 3) + '">' + figs + "</div>" : "") +
+        (figs ? '<div class="imagens">' + figs + "</div>" : "") +
         "</section>";
     }
 
@@ -916,6 +935,7 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
             "<div><b>" + esc(tt("modoAdd")) + "</b>" + t(k === "gancho" ? "modoAddTxtG" : "modoAddTxtC") + "</div></div>" : "")
         : "";
       return '<section class="secao"><span class="eyebrow">' + t("testarEy") + "</span><h2>" + h2 + "</h2>" + modos +
+        (emAprovacao && vende && gratisAdicional(k) ? '<p class="intro"><b>' + esc(tt(gratisAdicional(k) === 1 ? "gratisUm" : "gratisVarios", { n: gratisAdicional(k) })) + "</b></p>" : "") +
         '<div class="ganchos" id="lista-' + k + '">' + htmlListaVar(k, emAprovacao) + "</div></section>";
     }
     var blocoGanchos = (temGanchos ? secaoVar("gancho", t("testarH"), t("testarIntro2")) : "") +
@@ -1134,7 +1154,7 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
         return;
       }
       var c = coletarComentarios();
-      if (c.adicionais && !compraConfirmada) {
+      if (c.adicionais && c.adicionais.total > 0 && !compraConfirmada) {
         erro.textContent = t("confirmeCompra");
         erro.hidden = false;
         var caixaCompra = document.getElementById("compra");
