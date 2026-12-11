@@ -30,7 +30,7 @@
   ];
   const CORES = new Proxy([], { get: (o, k) => { const c = window.CORES_ETIQUETAS || CORES_PADRAO; return typeof c[k] === "function" ? c[k].bind(c) : c[k]; } });
   const SEM = { id: "", nome: "Sem série", cor: 7, tipo: "nenhum" };
-  const METAS_PADRAO = { seguidores: 5000, seguidores_ate: "2027-03-31" };
+  const METAS_PADRAO = { seguidores_ate: "2027-03-31" }; // sem meta salva: sugere o próximo múltiplo de 5 mil
   const engaj = (v) => (v.views ? ((v.curtidas || 0) + (v.comentarios || 0) + (v.compartilhamentos || 0)) / v.views * 100 : null);
 
   let cache = { conta: null, videos: null, linha: null, metas: null };
@@ -54,7 +54,7 @@
       conta: conta.data || [],
       videos: (videos.data || []).map((v) => Object.assign(v, { engajamento: engaj(v) })),
       linha: linha || { etiquetas: [], slots: [], publi: { umaACada: 4 } },
-      metas: Object.assign({}, METAS_PADRAO, metas || {}),
+      metas: Object.assign({}, METAS_PADRAO, metas || {}, { sugerida: !(metas && metas.seguidores) }),
     };
     return cache;
   }
@@ -133,6 +133,7 @@
     const { conta, metas, videos } = cache;
     const ult = conta[conta.length - 1];
     const atual = ult.seguidores || 0;
+    if (!(metas.seguidores > 0)) metas.seguidores = Math.ceil((atual + 1) / 5000) * 5000;
     const base14 = valorEm("seguidores", 14);
     const dias14 = base14 ? Math.max(1, diasEntre(base14.dia, ult.dia)) : 0;
     const temHistorico = base14 && base14.dia < ult.dia;
@@ -165,7 +166,7 @@
     box.innerHTML =
       barraTopo("Direto do TikTok, guardado todo dia às 6h") +
       '<div class="cartao"><div class="ige-meta"><div>' +
-        "<h2>Rumo a " + nBR(metas.seguidores) + ' seguidores</h2><p class="igp-dica">Meta do TikTok até ' + new Date(metas.seguidores_ate + "T12:00:00").toLocaleDateString("pt-BR") + ".</p>" +
+        "<h2>Rumo a " + nBR(metas.seguidores) + ' seguidores</h2><p class="igp-dica">' + (metas.sugerida ? "Meta sugerida (o próximo número redondo) até " : "Meta do TikTok até ") + new Date(metas.seguidores_ate + "T12:00:00").toLocaleDateString("pt-BR") + "." + (metas.sugerida ? " Ajuste em Mudar a meta." : "") + "</p>" +
         '<div class="ige-meta-num" style="margin-top:14px">' + nBR(atual) + " <small>de " + nBR(metas.seguidores) + "</small></div>" +
         '<div class="ige-progresso" role="img" aria-label="' + Math.round(progresso) + '% do caminho"><i style="width:' + progresso + '%"></i></div>' +
         '<p class="igp-dica">Faltam ' + nBR(faltam) + " seguidores em " + restam + " dias.</p>" +
@@ -196,14 +197,14 @@
     ligarAtualizar(geral);
     const salvar = box.querySelector('[data-tke="salvar-metas"]');
     salvar.addEventListener("click", async () => {
-      const nova = Object.assign({}, cache.metas);
+      const nova = Object.assign({}, cache.metas); delete nova.sugerida;
       box.querySelectorAll("[data-meta]").forEach((i) => { nova[i.dataset.meta] = i.type === "number" ? Number(i.value) : i.value.trim(); });
       if (!(nova.seguidores > 0) || !nova.seguidores_ate) return alert("Preencha a meta de seguidores e a data.");
       salvar.disabled = true;
       const r = await sb.from("painel_config").upsert({ chave: "tk_estrategia", valor: nova });
       salvar.disabled = false;
       if (r.error) return alert("Não consegui salvar: " + r.error.message);
-      cache.metas = nova;
+      cache.metas = Object.assign(nova, { sugerida: false });
       geral();
     });
   }
