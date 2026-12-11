@@ -58,3 +58,15 @@
 .pub-tela-pontos{ position:absolute; top:10px; left:0; right:0; display:flex; justify-content:center; gap:4px; }
 .pub-tela-pontos i{ width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.5); }
 .pub-tela-pontos i:first-child{ background:#fff; }
+
+/* Espaço no Cloudflare R2 */
+.pub-espaco{ background: var(--branco); border:1px solid var(--borda); border-radius:14px; padding:14px 16px; margin:0 0 16px; }
+.pub-espaco-topo{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; font-size:.84rem; }
+.pub-espaco-topo span{ color: var(--texto-suave); font-size:.8rem; }
+.pub-espaco-barra{ position:relative; height:10px; border-radius:99px; background:#EDE6DC; margin:10px 0 8px; overflow:visible; }
+.pub-espaco-barra i{ display:block; height:100%; border-radius:99px; background:#9FD1C4; transition: width .4s; }
+.pub-espaco.atencao .pub-espaco-barra i{ background:#D9C48F; }
+.pub-espaco.perigo .pub-espaco-barra i{ background:#E4A2A8; }
+.pub-espaco.perigo{ border-color:#E4A2A8; }
+.pub-espaco-barra em{ position:absolute; top:-3px; bottom:-3px; width:2px; background: var(--grafite); border-radius:2px; }
+.pub-espaco p{ margin:0; font-size:.76rem; color: var(--texto-suave); }

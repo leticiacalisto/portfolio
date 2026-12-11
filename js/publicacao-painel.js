@@ -51,6 +51,29 @@
       : "Onde o painel publica. Cada rede se conecta uma vez só.";
     aviso("");
     if (v === "contas") carregarContas(); else carregarPosts();
+    carregarEspaco();
+  }
+
+  // ===================================================================
+  // ESPAÇO NO CLOUDFLARE R2 (grátis até 10 GB; o painel trava em 9 GB)
+  // ===================================================================
+  let espaco = null;
+  const gb = (n) => (n / 1073741824).toFixed(2).replace(".", ",");
+  async function carregarEspaco() {
+    const box = $("pubEspaco");
+    const { data, error } = await sb.functions.invoke("pub-upload", { body: { acao: "uso" } });
+    if (error || !data || data.bytes == null) { box.hidden = true; espaco = null; return; }
+    espaco = data;
+    const pct = Math.min(100, (data.bytes / data.gratis) * 100);
+    const pctTrava = (data.limite / data.gratis) * 100;
+    const nivel = data.bytes >= data.limite * 0.9 ? "perigo" : data.bytes >= data.limite * 0.6 ? "atencao" : "ok";
+    const livre = Math.max(0, data.limite - data.bytes);
+    box.hidden = false;
+    box.className = "pub-espaco " + nivel;
+    box.innerHTML = '<div class="pub-espaco-topo"><b>Espaço no Cloudflare</b><span>' + gb(data.bytes) + " GB de 10 GB grátis · " +
+      data.arquivos + " arquivo(s) · cabem mais " + gb(livre) + " GB</span></div>" +
+      '<div class="pub-espaco-barra"><i style="width:' + pct.toFixed(1) + '%"></i><em style="left:' + pctTrava + '%" title="Trava em 9 GB"></em></div>' +
+      '<p>O painel não aceita arquivo novo depois de 9 GB, então nunca chega na cobrança. Os arquivos somem sozinhos 7 dias depois de publicados; tirar um post da fila também libera o espaço.</p>';
   }
 
   // ===================================================================
@@ -116,7 +139,7 @@
     if (!p) return;
     if (e.target.closest('[data-pub="apagar"]')) {
       if (!confirm("Tirar este post da fila? Os arquivos dele também são apagados. O que já saiu nas redes continua lá.")) return;
-      if (!p.midias_limpas) await apagarArquivos(p.midias || []);
+      if (!p.midias_limpas) { await apagarArquivos(p.midias || []); carregarEspaco(); }
       const r = await sb.from("pub_posts").delete().eq("id", p.id);
       if (r.error) return alert("Não consegui apagar: " + r.error.message);
       posts = posts.filter((x) => x.id !== p.id);
@@ -462,7 +485,7 @@
     else if (a === "quando") { d.quando = el.dataset.v; desenharForm(); }
     else if (a === "tirar-midia") {
       const m = d.midias.splice(+el.dataset.i, 1)[0];
-      if (m && m.path && !d.id) apagarArquivos([m]); // post novo: limpa na hora
+      if (m && m.path && !d.id) apagarArquivos([m]).then(carregarEspaco); // post novo: limpa na hora
       desenharForm();
     }
     else if (a === "tentar") tentarDeNovo(el);
@@ -493,7 +516,14 @@
   }
 
   async function subirArquivo(arq) {
-    const { data, error } = await sb.functions.invoke("pub-upload", { body: { acao: "url", nome: arq.name, tipo: arq.type } });
+    if (espaco && espaco.bytes + arq.size > espaco.limite) {
+      throw new Error("não cabe no Cloudflare: o espaço está em " + gb(espaco.bytes) + " GB e a trava é 9 GB. Tire da fila posts antigos pra liberar espaço.");
+    }
+    const { data, error } = await sb.functions.invoke("pub-upload", { body: { acao: "url", nome: arq.name, tipo: arq.type, tamanho: arq.size } });
+    if (error && error.context && error.context.status === 409) {
+      const j = await error.context.json().catch(() => ({}));
+      throw new Error(j.erro || "o espaço do Cloudflare chegou na trava de 9 GB.");
+    }
     if (!error && data && data.envio) {
       await putComProgresso(data.envio, arq, (pct) => { progresso = "Subindo " + arq.name + ": " + pct + "%"; const el = document.querySelector(".pub-envio"); if (el) el.firstChild.textContent = progresso; });
       return { path: data.chave, url: data.publica, r2: true };
@@ -524,6 +554,7 @@
       progresso = "";
       if (d) desenharForm();
     }
+    carregarEspaco();
   }
 
 

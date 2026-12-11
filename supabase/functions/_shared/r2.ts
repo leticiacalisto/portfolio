@@ -17,6 +17,11 @@ export const R2 = {
   SEGREDO: env("R2_SECRET_ACCESS_KEY"),
 };
 
+// Trava de segurança: o grátis do R2 vai até 10 GB. O painel para de aceitar
+// arquivo novo em 9 GB, pra nunca chegar na cobrança.
+export const LIMITE_BYTES = 9 * 1024 ** 3;
+export const GRATIS_BYTES = 10 * 1024 ** 3;
+
 export const r2Configurado = () => !!(R2.ID && R2.SEGREDO);
 
 let cliente: AwsClient | null = null;
@@ -42,4 +47,21 @@ export async function apagarR2(chaves: string[]) {
     const r = await aws().fetch(enderecoS3(c), { method: "DELETE" });
     await r.body?.cancel();
   }
+}
+
+// Quanto o bucket ocupa agora (soma de todos os arquivos)
+export async function usoR2(): Promise<{ bytes: number; arquivos: number }> {
+  let bytes = 0, arquivos = 0, token = "";
+  for (let volta = 0; volta < 50; volta++) {
+    const q = new URLSearchParams({ "list-type": "2", "max-keys": "1000" });
+    if (token) q.set("continuation-token", token);
+    const r = await aws().fetch(`https://${R2.CONTA}.r2.cloudflarestorage.com/${R2.BUCKET}?${q}`);
+    const xml = await r.text();
+    if (!r.ok) throw new Error("R2 não deixou listar: " + xml.slice(0, 200));
+    for (const m of xml.matchAll(/<Size>(\d+)<\/Size>/g)) { bytes += Number(m[1]); arquivos++; }
+    const prox = xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/);
+    if (!prox || !/<IsTruncated>true<\/IsTruncated>/.test(xml)) break;
+    token = prox[1];
+  }
+  return { bytes, arquivos };
 }
