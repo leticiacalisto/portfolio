@@ -18,6 +18,7 @@
 <!-- Supabase carregado por CDN, seguido do nosso auth.js -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="js/auth.js"></script>
+<link rel="stylesheet" href="css/instagram.css">
 <!-- SheetJS: só usado pra exportar a tabela de Marcas em .xlsx -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -4820,7 +4821,13 @@
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/>
         </svg>
-        <span class="rotulo-item">Insights</span>
+        <span class="rotulo-item">Metricool</span>
+      </button>
+      <button class="item-nav item-pagina" data-tab="cc-instagram">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>
+        </svg>
+        <span class="rotulo-item">Instagram</span>
       </button>
       <button class="item-nav item-pagina" data-tab="cc-criacao">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -6319,6 +6326,23 @@
         </div>
       </div>
       <button type="button" class="btn-hoje-cal ins-restaurar" id="insRestaurar" hidden>Mostrar pautas descartadas</button>
+    </section>
+    <!-- Instagram: métricas pela API da Meta + automações de DM (js/instagram-painel.js) -->
+    <section id="painel-cc-instagram" class="painel-aba" hidden>
+      <div class="igp-topo">
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <div class="alternador-visualizacao">
+            <button type="button" class="btn-alternador ativo" data-igp-vista="metricas">Métricas</button>
+            <button type="button" class="btn-alternador" data-igp-vista="automacoes">Automações</button>
+          </div>
+          <p class="igp-dica" id="igpDicaVista">Números da conta direto da Meta, atualizados sempre que você abre.</p>
+        </div>
+        <button type="button" class="btn-novo-card" id="igpNova" hidden>+ Nova automação</button>
+      </div>
+      <p class="rot-aviso alerta" id="igpAviso" hidden></p>
+      <div id="igpMetricas"></div>
+      <div id="igpAutomacoes" hidden></div>
+      <div id="igpEditor" hidden></div>
     </section>
     <section id="painel-cc-criacao" class="painel-aba" hidden>
       <div class="le-vistas">
@@ -8298,7 +8322,8 @@
     "comercial-precificacao": "Precificação",
     "comercial-disparos": "Prospecção",
     "crm-contratos": "Campanhas",
-    "cc-insights": "Insights",
+    "cc-insights": "Metricool",
+    "cc-instagram": "Instagram",
     "cc-criacao": "Linha editorial",
     "cc-brainstorm": "Brainstorm",
     "cc-roteiros": "Transcrições",
@@ -33588,5 +33613,6 @@ ${videos}`;
   };
 })();
 </script>
+<script src="js/instagram-painel.js"></script>
 </body>
 </html>
