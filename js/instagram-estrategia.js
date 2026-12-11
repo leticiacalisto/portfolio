@@ -22,12 +22,12 @@
   const hoje = () => isoDe(new Date());
   const diasEntre = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
   const CORES_PADRAO = [
-    ["#E3F0FD", "#1F6CB0"], ["#EFE8FC", "#6B46C1"], ["#FFEADF", "#C2491D"], ["#E4F7EC", "#1B7A45"],
-    ["#FDEBF4", "#C2367F"], ["#FFF4D2", "#9A6B00"], ["#EEF0F1", "#4A443C"], ["#E2F5F4", "#16756F"],
+    ["#CFE4F7", "#A9CDEB", "#4A3226"], ["#E6DDF3", "#C3B1E1", "#4A3226"], ["#F3D3D6", "#E4A2A8", "#4A3226"], ["#DDEBBE", "#B5CC86", "#4A3226"],
+    ["#EFE3C6", "#D9C48F", "#4A3226"], ["#D5EEE8", "#9FD1C4", "#4A3226"], ["#F8DCCB", "#E8B08E", "#4A3226"], ["#EDE6DC", "#C8BBA8", "#4A3226"],
   ];
   // mesma paleta da Linha editorial (painel.html); [fundo, forte]
   const CORES = new Proxy([], { get: (o, k) => { const c = window.CORES_ETIQUETAS || CORES_PADRAO; return typeof c[k] === "function" ? c[k].bind(c) : c[k]; } });
-  const SEM = { id: "", nome: "Sem série", cor: 6, tipo: "nenhum" };
+  const SEM = { id: "", nome: "Sem série", cor: 7, tipo: "nenhum" };
   const METAS_PADRAO = { seguidores: 5000, seguidores_ate: "2027-03-31", lista: 300, lista_ate: "2027-01-31" };
   const FORMATO = { reel: "Reel", carrossel: "Carrossel", foto: "Foto", video: "Vídeo" };
 
@@ -74,10 +74,10 @@
   }
 
   const etiquetas = () => (cache.linha.etiquetas || []);
-  const etiqueta = (id) => etiquetas().find((e) => e.id === id) || (id ? { id, nome: id, cor: 6, tipo: "serie" } : SEM);
+  const etiqueta = (id) => etiquetas().find((e) => e.id === id) || (id ? { id, nome: id, cor: 7, tipo: "serie" } : SEM);
   const chip = (id) => {
     const e = etiqueta(id); const c = CORES[(e.cor || 0) % CORES.length];
-    return '<span class="ige-chip" style="background:' + c[0] + ";color:" + c[1] + '">' + esc(e.nome) + "</span>";
+    return '<span class="ige-chip" style="background:' + c[0] + ";color:" + (c[2] || c[1]) + '">' + esc(e.nome) + "</span>";
   };
   function barraTopo(texto) {
     const ult = cache.conta.length ? cache.conta[cache.conta.length - 1].atualizado : null;
@@ -297,7 +297,7 @@
       "</div></div>" +
 
       '<div class="cartao"><h2>Equilíbrio do feed</h2><p class="igp-dica">' + total + " posts em " + per.nome + ": " + nSeries + " das séries, " + nPubli + " publi" + (nPubli === 1 ? "" : "s") + (nSem ? ", " + nSem + " sem série" : "") + (nTeste ? " (mais " + nTeste + " Reel" + (nTeste === 1 ? "" : "s") + " teste fora da conta)" : "") + ". A linha marca os 60% que o plano pede pras séries.</p>" +
-        '<div class="ige-composicao">' + linhas.filter((l) => l.lista.length).map((l) => '<i title="' + esc(l.e.nome) + ": " + l.lista.length + '" style="width:' + (l.lista.length / Math.max(1, total)) * 100 + "%;background:" + (l.e.id ? corDe(l.e) : "#C9C3BA") + '"></i>').join("") + "<b></b></div>" +
+        '<div class="ige-composicao">' + linhas.filter((l) => l.lista.length).map((l) => '<i title="' + esc(l.e.nome) + ": " + l.lista.length + '" style="width:' + (l.lista.length / Math.max(1, total)) * 100 + "%;background:" + (l.e.id ? corDe(l.e) : "#DDD6CC") + '"></i>').join("") + "<b></b></div>" +
         '<div class="ige-alertas" style="margin-top:14px">' + alertas.map(([t, txt]) => '<p class="rot-aviso ' + t + '">' + esc(txt) + "</p>").join("") + "</div>" +
       "</div>" +
 
@@ -391,7 +391,7 @@
 
   function pintarSelect(s, id) {
     const e = etiqueta(id); const c = CORES[(e.cor || 0) % CORES.length];
-    s.style.background = c[0]; s.style.color = c[1];
+    s.style.background = c[0]; s.style.color = c[2] || c[1];
   }
 
   function cartaoPost(p, pos, campo, opcoesSerie) {
@@ -406,7 +406,7 @@
         (p.teste ? '<span class="ige-teste" title="Reel fora do feed: só aparece pra quem não te segue">Reel teste</span>' : "") +
       "</a>" +
       '<div class="ige-post-corpo">' +
-        '<select data-trocar-serie="' + esc(p.media_id) + '" aria-label="Série do post" style="background:' + c[0] + ";color:" + c[1] + '">' +
+        '<select data-trocar-serie="' + esc(p.media_id) + '" aria-label="Série do post" style="background:' + c[0] + ";color:" + (c[2] || c[1]) + '">' +
           opcoesSerie.replace('value="' + esc(p.serie || "") + '"', 'value="' + esc(p.serie || "") + '" selected') + "</select>" +
         '<div class="ige-post-num">' + num("alcance", "alcance") + num("salvos", "salvos") + terceiro + "</div>" +
         '<p class="ige-post-leg">' + esc((p.legenda || "").slice(0, 160)) + "</p>" +
