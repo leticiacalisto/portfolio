@@ -33,6 +33,7 @@ Deno.serve(async (req) => {
     // comunidade: se falhar, não derruba o resto
     try { Object.assign(extra, await coletarComentarios(conta.username)); } catch (e) { extra.erro_comentarios = String((e as Error)?.message ?? e); }
     try { Object.assign(extra, await coletarMarcacoes()); } catch (e) { extra.erro_marcacoes = String((e as Error)?.message ?? e); }
+    try { Object.assign(extra, await coletarPublico()); } catch (e) { extra.erro_publico = String((e as Error)?.message ?? e); }
     return json({ ok: true, ...conta, ...posts, ...extra });
   } catch (e) {
     console.error("ig-coleta", e);
@@ -247,4 +248,37 @@ async function coletarMarcacoes() {
     if (error) throw new Error("ig_marcacoes: " + error.message);
   }
   return { marcacoes: linhas.length };
+}
+
+// ---------------------------------------------------------------------
+// PÚBLICO (quem segue, quem engaja) e HORAS ONLINE
+// Mapa de horas da Meta vem no horário do Pacífico (EUA): o painel converte.
+// ---------------------------------------------------------------------
+async function coletarPublico() {
+  const recortes: [string, string][] = [];
+  for (const b of ["age", "gender", "city", "country", "age,gender"]) {
+    recortes.push(["seg_" + b.replace(",", "_"), `/${CONTA}/insights?metric=follower_demographics&period=lifetime&metric_type=total_value&breakdown=${b}`]);
+  }
+  for (const b of ["age", "gender", "city"]) {
+    recortes.push(["eng_" + b, `/${CONTA}/insights?metric=engaged_audience_demographics&period=lifetime&metric_type=total_value&timeframe=this_month&breakdown=${b}`]);
+  }
+  const linhas: any[] = [];
+  await Promise.all(recortes.map(async ([chave, url]) => {
+    const r = await graph(url);
+    if (!r.ok) return;
+    const res = r.data?.data?.[0]?.total_value?.breakdowns?.[0]?.results ?? [];
+    const valores = res.map((x: any) => ({ k: (x.dimension_values ?? []).join("|"), v: x.value ?? 0 }));
+    linhas.push({ chave, dados: { valores }, atualizado: new Date().toISOString() });
+  }));
+  const on = await graph(`/${CONTA}/insights?metric=online_followers&period=lifetime`);
+  if (on.ok) {
+    const vals = (on.data?.data?.[0]?.values ?? []).filter((x: any) => x.value && Object.keys(x.value).length);
+    const ult = vals[vals.length - 1];
+    if (ult) linhas.push({ chave: "online", dados: { horas: ult.value, dia: ult.end_time, fuso: "America/Los_Angeles" }, atualizado: new Date().toISOString() });
+  }
+  if (linhas.length) {
+    const { error } = await db.from("ig_publico").upsert(linhas);
+    if (error) throw new Error("ig_publico: " + error.message);
+  }
+  return { publico: linhas.length };
 }

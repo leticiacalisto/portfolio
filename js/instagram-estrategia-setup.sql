@@ -126,3 +126,26 @@ begin
     create policy "painel_logado" on public.ig_marcacoes for all to authenticated using (true) with check (true);
   end if;
 end $$;
+
+-- =====================================================================
+-- FASE 3: público e horários (aba Instagram > Público)
+-- ig_publico  uma linha por recorte: seguidores (idade, gênero, cidade,
+--             país, idade+gênero), quem engajou no mês e o mapa de horas
+--             em que os seguidores ficam online. A ig-coleta atualiza.
+-- =====================================================================
+create table if not exists public.ig_publico (
+  chave       text primary key,
+  dados       jsonb not null default '{}'::jsonb,
+  atualizado  timestamptz not null default now()
+);
+alter table public.ig_publico enable row level security;
+revoke all on public.ig_publico from anon;
+do $$
+begin
+  if to_regprocedure('public.aplicar_politicas(text, text[], text)') is not null then
+    perform public.aplicar_politicas('ig_publico', array['ugc_operacao'], 'ugc_operacao');
+  else
+    drop policy if exists "painel_logado" on public.ig_publico;
+    create policy "painel_logado" on public.ig_publico for all to authenticated using (true) with check (true);
+  end if;
+end $$;

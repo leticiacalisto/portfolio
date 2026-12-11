@@ -220,3 +220,31 @@
 .igc-ultimo{ font-size:.74rem; color: var(--texto-suave); max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .ige-ordem .btn-alternador small{ opacity:.6; margin-left:3px; }
 .igc-falta{ white-space:nowrap; }
+
+/* Público: js/instagram-publico.js */
+.igpu-genero{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0 6px; }
+.igpu-genero div{ background: var(--creme); border-radius:14px; padding:12px 14px; }
+.igpu-genero span, .igpu-genero small{ display:block; font-size:.72rem; color: var(--texto-suave); }
+.igpu-genero span{ font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+.igpu-genero strong{ font-family: var(--fonte-impacto); font-size:1.5rem; }
+.igpu-sub{ font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color: var(--texto-suave); margin:18px 0 10px; }
+.igpu-idades{ display:flex; flex-direction:column; gap:8px; }
+.igpu-idade{ display:grid; grid-template-columns:52px 1fr 1fr; gap:10px; align-items:center; font-size:.8rem; }
+.igpu-par{ display:flex; align-items:center; gap:6px; }
+.igpu-par i{ display:block; height:10px; border-radius:999px; min-width:2px; }
+.igpu-par i.seg{ background: var(--grafite); }
+.igpu-par i.eng{ background:#E4A2A8; }
+.igpu-par b{ font-size:.74rem; }
+.igpu-horas{ display:grid; grid-template-columns:repeat(24,1fr); gap:3px; }
+.igpu-hora{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+.igpu-hora i{ display:block; width:100%; height:34px; border-radius:6px; background: var(--grafite); }
+.igpu-hora.plano i{ outline:2px solid #C2491D; outline-offset:1px; }
+.igpu-hora span{ font-size:.66rem; color: var(--texto-suave); }
+.igpu-cols{ display:flex; gap:8px; align-items:flex-end; }
+.igpu-col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; text-align:center; }
+.igpu-bar{ height:120px; width:100%; display:flex; align-items:flex-end; }
+.igpu-bar i{ display:block; width:100%; border-radius:6px 6px 2px 2px; background: var(--grafite); opacity:.85; }
+.igpu-col b{ font-size:.78rem; }
+.igpu-col span{ font-size:.72rem; font-weight:600; }
+.igpu-col small{ font-size:.66rem; color: var(--texto-suave); }
+@media (max-width:700px){ .igpu-horas{ grid-template-columns:repeat(12,1fr); } }
