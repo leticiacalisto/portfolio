@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Política de Privacidade | Letícia Calisto</title>
+<meta name="description" content="Como a automação de comentários e mensagens do Instagram da Letícia Calisto (@byleticiaacalisto) coleta, usa, guarda e apaga dados pessoais, de acordo com a LGPD.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#4A3226">
+<link rel="canonical" href="https://www.leticiacalisto.com/privacidade/">
+<link rel="icon" href="../imagens/icone.svg" type="image/svg+xml">
+<link rel="icon" href="../imagens/icone-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../imagens/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter+Tight:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* Identidade da @byleticiaacalisto (mesma da Link da bio):
+   marrom #4A3226, fundo #FAF5EC, creme #EFE3C6, rosinha #E4A2A8,
+   Inter Tight + Instrument Serif itálica. */
+:root{
+  --marrom:#4A3226;
+  --fundo:#FAF5EC;
+  --creme:#EFE3C6;
+  --rosinha:#E4A2A8;
+  --texto:#2E1F17;
+  --suave:#6A5345;
+}
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+@media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+body{
+  margin:0; background:var(--fundo); color:var(--texto);
+  font-family:"Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size:1.0625rem; line-height:1.7;
+}
+.pular{ position:absolute; left:-9999px; top:0; background:var(--marrom); color:var(--fundo); padding:10px 16px; border-radius:0 0 10px 0; z-index:10; }
+.pular:focus{ left:0; }
+header.topo{ background:var(--marrom); color:var(--fundo); padding:56px 20px 64px; }
+.topo-dentro, main, footer .dentro{ max-width:46rem; margin:0 auto; }
+.marca{ display:inline-block; font-weight:800; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; color:var(--rosinha); text-decoration:none; }
+.marca:hover, .marca:focus-visible{ text-decoration:underline; }
+h1{
+  font-weight:900; font-size:clamp(2.2rem, 7vw, 3.6rem); line-height:1.02; letter-spacing:-.03em;
+  margin:14px 0 18px;
+}
+h1 em{ font-family:"Instrument Serif", Georgia, serif; font-weight:400; font-style:italic; letter-spacing:0; color:var(--rosinha); }
+.atualizada{ margin:0; color:var(--creme); font-size:.95rem; }
+main{ padding:40px 20px 24px; }
+.resumo{
+  background:var(--creme); border-radius:18px; padding:22px 24px; margin:-72px 0 36px;
+  box-shadow:0 10px 30px rgba(74,50,38,.12);
+}
+.resumo h2{ margin-top:0; font-size:1.15rem; }
+.resumo ul{ margin:0; padding-left:1.2em; }
+nav.indice{ margin:0 0 40px; }
+nav.indice h2{ font-size:1rem; text-transform:uppercase; letter-spacing:.08em; color:var(--suave); margin:0 0 10px; }
+nav.indice ol{ margin:0; padding-left:1.4em; columns:2; column-gap:28px; }
+@media (max-width:620px){ nav.indice ol{ columns:1; } }
+nav.indice li{ margin:2px 0; break-inside:avoid; }
+section{ padding-top:8px; margin-bottom:34px; scroll-margin-top:16px; }
+h2{ font-weight:800; font-size:1.45rem; line-height:1.25; letter-spacing:-.01em; color:var(--marrom); margin:0 0 12px; }
+h3{ font-weight:700; font-size:1.08rem; color:var(--marrom); margin:22px 0 6px; }
+p{ margin:0 0 14px; }
+ul{ margin:0 0 14px; padding-left:1.3em; }
+li{ margin:4px 0; }
+a{ color:var(--marrom); text-decoration:underline; text-decoration-thickness:1.5px; text-underline-offset:3px; font-weight:600; }
+a:hover{ text-decoration-color:var(--rosinha); }
+a:focus-visible, .marca:focus-visible{ outline:3px solid var(--rosinha); outline-offset:3px; border-radius:4px; }
+strong{ font-weight:700; }
+.tabela{ width:100%; overflow-x:auto; margin:6px 0 16px; }
+table{ width:100%; border-collapse:collapse; font-size:.97rem; min-width:520px; }
+th, td{ text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid #DECDB8; }
+th{ background:var(--creme); color:var(--marrom); font-weight:700; }
+.destaque{ border-left:4px solid var(--rosinha); background:#fff; border-radius:0 14px 14px 0; padding:16px 20px; margin:10px 0 18px; }
+.destaque p:last-child{ margin-bottom:0; }
+footer{ background:var(--marrom); color:var(--creme); padding:32px 20px 40px; margin-top:24px; font-size:.92rem; }
+footer a{ color:var(--fundo); }
+footer p{ margin:0 0 8px; }
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+  <div class="topo-dentro">
+    <a class="marca" href="https://www.leticiacalisto.com/">Letícia Calisto</a>
+    <h1>Política de <em>privacidade</em></h1>
+    <p class="atualizada">Última atualização: <time datetime="2026-12-11">11 de dezembro de 2026</time></p>
+  </div>
+</header>
+
+<main id="conteudo">
+  <div class="resumo" role="note" aria-labelledby="resumo-titulo">
+    <h2 id="resumo-titulo">Em poucas palavras</h2>
+    <ul>
+      <li>Eu só respondo quem comentou nos meus posts ou me mandou mensagem primeiro.</li>
+      <li>Não peço senha, não peço dados de pagamento e não leio conversas de outras pessoas.</li>
+      <li>Não vendo seus dados e não repasso para marketing de terceiros.</li>
+      <li>Você pode pedir para ver, corrigir ou apagar seus dados a qualquer momento.</li>
+    </ul>
+  </div>
+
+  <nav class="indice" aria-labelledby="indice-titulo">
+    <h2 id="indice-titulo">Nesta página</h2>
+    <ol>
+      <li><a href="#quem-somos">Quem somos</a></li>
+      <li><a href="#dados-coletados">Dados que coletamos</a></li>
+      <li><a href="#uso-dos-dados">Como e por que usamos os dados</a></li>
+      <li><a href="#compartilhamento">Compartilhamento e operadores</a></li>
+      <li><a href="#transferencia-internacional">Transferência internacional</a></li>
+      <li><a href="#retencao">Por quanto tempo guardamos</a></li>
+      <li><a href="#seguranca">Segurança</a></li>
+      <li><a href="#seus-direitos">Seus direitos</a></li>
+      <li><a href="#exclusao-de-dados">Como pedir a exclusão dos dados</a></li>
+      <li><a href="#menores">Dados de menores</a></li>
+      <li><a href="#alteracoes">Alterações nesta política</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ol>
+  </nav>
+
+  <section id="quem-somos" aria-labelledby="t-quem-somos">
+    <h2 id="t-quem-somos">1. Quem somos</h2>
+    <p>Esta política explica como são tratados os dados pessoais na automação de comentários e mensagens diretas do perfil <a href="https://www.instagram.com/byleticiaacalisto/" rel="noopener">@byleticiaacalisto</a> no Instagram.</p>
+    <p>A responsável pelos dados (a <strong>controladora</strong>, nos termos da Lei Geral de Proteção de Dados, Lei 13.709/2018) é <strong>Letícia Calisto Torres Scheffmacher</strong>, criadora de conteúdo, com sede em Palhoça, Santa Catarina, Brasil. Para assuntos de privacidade, eu mesma atendo, pelo e-mail <a href="mailto:leticiaacalisto@gmail.com">leticiaacalisto@gmail.com</a>.</p>
+    <p>A automação funciona assim: quando você comenta uma palavra-chave em um post meu ou me manda uma mensagem direta, o sistema responde automaticamente, por exemplo com o link de um material que você pediu. Tudo acontece pela <strong>API oficial do Instagram, oferecida pela Meta</strong>. Eu não uso robôs não autorizados, não entro na sua conta e não tenho acesso à sua senha.</p>
+  </section>
+
+  <section id="dados-coletados" aria-labelledby="t-dados">
+    <h2 id="t-dados">2. Dados que coletamos</h2>
+    <h3>Quando você comenta ou manda mensagem</h3>
+    <ul>
+      <li>Seu nome de usuário (@) e o número de identificação da sua conta no Instagram, que a Meta envia junto com a interação.</li>
+      <li>O conteúdo do comentário ou da mensagem que você enviou, usado para identificar a palavra-chave e responder.</li>
+      <li>Informações sobre a interação: em qual post você comentou, de onde veio o contato (comentário, mensagem ou resposta a story), qual palavra-chave usou, em que etapa da conversa você está, quais botões clicou, se o link pedido foi enviado e a data e hora de cada envio.</li>
+      <li>Etiquetas internas de organização, por exemplo, o assunto pelo qual você se interessou.</li>
+    </ul>
+    <h3>Quando você se cadastra por vontade própria</h3>
+    <p>Algumas automações podem levar você a uma página de cadastro. Lá, se quiser, <strong>é você quem preenche</strong> seu <strong>e-mail</strong> e seu <strong>telefone</strong> e marca que concorda com o uso desses dados para a finalidade indicada na página. Sem essa concordância, esses dados não são coletados.</p>
+    <div class="destaque">
+      <p><strong>O que nunca coletamos:</strong> senha, dados de cartão ou qualquer dado de pagamento, documentos, localização precisa, fotos e conversas suas com outras pessoas. A automação só enxerga os comentários feitos nos meus posts e as mensagens enviadas para o meu perfil.</p>
+    </div>
+  </section>
+
+  <section id="uso-dos-dados" aria-labelledby="t-uso">
+    <h2 id="t-uso">3. Como e por que usamos os dados</h2>
+    <div class="tabela" role="region" aria-labelledby="t-uso" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col">Para que</th><th scope="col">Base legal (LGPD)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Responder ao seu comentário ou mensagem e enviar o conteúdo, o link ou a informação que você pediu.</td>
+            <td>Procedimentos a pedido do titular (art. 7º, V) e legítimo interesse (art. 7º, IX).</td>
+          </tr>
+          <tr>
+            <td>Dar continuidade à conversa quando você clica em um botão ou responde uma pergunta da automação.</td>
+            <td>Procedimentos a pedido do titular (art. 7º, V).</td>
+          </tr>
+          <tr>
+            <td>Evitar mensagens repetidas, respeitar os limites de envio da Meta e entender quais conteúdos ajudaram mais pessoas, em números gerais.</td>
+            <td>Legítimo interesse (art. 7º, IX), sempre respeitando seus direitos e expectativas.</td>
+          </tr>
+          <tr>
+            <td>Usar o e-mail e o telefone que você informou no cadastro para a finalidade descrita na página de cadastro.</td>
+            <td>Consentimento (art. 7º, I), que você pode retirar quando quiser.</td>
+          </tr>
+          <tr>
+            <td>Cumprir obrigações legais ou atender pedidos de autoridades.</td>
+            <td>Cumprimento de obrigação legal (art. 7º, II).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="destaque">
+      <p><strong>Só respondo quem falou comigo primeiro.</strong> A automação nunca manda mensagem para quem não interagiu com o meu perfil. Ela responde apenas a comentários nos meus posts e a mensagens que você me enviou, dentro das regras e dos prazos de resposta definidos pela Meta.</p>
+    </div>
+  </section>
+
+  <section id="compartilhamento" aria-labelledby="t-compartilhamento">
+    <h2 id="t-compartilhamento">4. Compartilhamento e operadores</h2>
+    <p>Para a automação funcionar, alguns serviços tratam dados em meu nome, apenas para as finalidades desta política (são os <strong>operadores</strong>, nos termos da LGPD):</p>
+    <ul>
+      <li><strong>Meta Platforms (Instagram):</strong> entrega os comentários e as mensagens para a automação e envia as respostas. A Meta também trata seus dados de acordo com a própria <a href="https://privacycenter.instagram.com/policy" rel="noopener">Política de Privacidade do Instagram</a>.</li>
+      <li><strong>Supabase:</strong> banco de dados e servidores onde a automação roda e onde ficam guardados os dados descritos acima.</li>
+      <li><strong>Resend:</strong> envio de e-mails, usado somente se você se cadastrar e concordar em receber e-mails.</li>
+      <li><strong>Anthropic (Claude):</strong> inteligência artificial que poderá ser usada para ajudar a entender sua mensagem e redigir a resposta. Quando usada, recebe apenas o texto necessário para responder.</li>
+    </ul>
+    <p>Esta lista será atualizada sempre que um serviço for incluído ou retirado.</p>
+    <div class="destaque">
+      <p><strong>Eu não vendo, não alugo e não troco seus dados</strong>, e não os repasso para marketing de terceiros. Fora os operadores acima, só compartilho dados se a lei ou uma autoridade competente exigir.</p>
+    </div>
+  </section>
+
+  <section id="transferencia-internacional" aria-labelledby="t-transferencia">
+    <h2 id="t-transferencia">5. Transferência internacional</h2>
+    <p>O banco de dados da automação fica no Brasil (São Paulo). Mesmo assim, parte do tratamento acontece fora do país: a Meta e os demais operadores listados acima processam dados em servidores localizados principalmente nos Estados Unidos.</p>
+    <p>Essa transferência é feita de acordo com o art. 33 da LGPD, com operadores que oferecem garantias contratuais e técnicas de proteção de dados compatíveis com a lei brasileira, e somente para as finalidades desta política.</p>
+  </section>
+
+  <section id="retencao" aria-labelledby="t-retencao">
+    <h2 id="t-retencao">6. Por quanto tempo guardamos</h2>
+    <ul>
+      <li>Os dados de quem interagiu com a automação ficam guardados por até <strong>12 meses depois da sua última interação</strong>. Passado esse prazo, são apagados automaticamente.</li>
+      <li>Registros técnicos de controle, usados para não responder duas vezes à mesma interação, são apagados automaticamente em até 30 dias.</li>
+      <li>Se você pedir a exclusão, seus dados são apagados antes desses prazos, como explicado na seção <a href="#exclusao-de-dados">Como pedir a exclusão dos dados</a>.</li>
+      <li>Dados podem ser mantidos por mais tempo apenas quando a lei exigir.</li>
+    </ul>
+  </section>
+
+  <section id="seguranca" aria-labelledby="t-seguranca">
+    <h2 id="t-seguranca">7. Segurança</h2>
+    <p>Adoto medidas razoáveis para proteger seus dados, entre elas:</p>
+    <ul>
+      <li>conexão criptografada (HTTPS) em toda a comunicação entre o Instagram, os servidores e o painel;</li>
+      <li>acesso ao painel da automação restrito, com login e senha, e somente para quem precisa;</li>
+      <li>regras de acesso no banco de dados que impedem consulta por pessoas não autorizadas;</li>
+      <li>chaves de acesso à API da Meta guardadas apenas no servidor, nunca expostas em páginas públicas.</li>
+    </ul>
+    <p>Nenhum sistema é totalmente imune a falhas. Se acontecer um incidente de segurança que possa causar risco ou dano relevante, você e a Autoridade Nacional de Proteção de Dados (ANPD) serão avisados, como manda a lei.</p>
+  </section>
+
+  <section id="seus-direitos" aria-labelledby="t-direitos">
+    <h2 id="t-direitos">8. Seus direitos</h2>
+    <p>Pela LGPD (art. 18), você pode pedir, a qualquer momento e sem custo:</p>
+    <ul>
+      <li>a confirmação de que tratamos dados seus e o <strong>acesso</strong> a eles;</li>
+      <li>a <strong>correção</strong> de dados incompletos, inexatos ou desatualizados;</li>
+      <li>a anonimização, o bloqueio ou a <strong>exclusão</strong> de dados desnecessários ou tratados em desacordo com a lei;</li>
+      <li>a <strong>portabilidade</strong> dos seus dados para outro fornecedor;</li>
+      <li>a exclusão dos dados tratados com base no seu consentimento;</li>
+      <li>informações sobre com quem seus dados foram compartilhados;</li>
+      <li>informações sobre a possibilidade de não dar consentimento e o que acontece se não der;</li>
+      <li>a <strong>revogação do consentimento</strong>;</li>
+      <li>a oposição a um tratamento feito com base em outra hipótese legal, se ele não cumprir a lei.</li>
+    </ul>
+    <p>Para exercer qualquer um desses direitos, escreva para <a href="mailto:leticiaacalisto@gmail.com">leticiaacalisto@gmail.com</a>. Respondo em até 15 dias. Você também pode reclamar diretamente à <a href="https://www.gov.br/anpd" rel="noopener">Autoridade Nacional de Proteção de Dados (ANPD)</a>.</p>
+  </section>
+
+  <section id="exclusao-de-dados" aria-labelledby="t-exclusao">
+    <h2 id="t-exclusao">9. Como pedir a exclusão dos dados</h2>
+    <p>Você pode pedir que todos os dados ligados à sua conta do Instagram sejam apagados da automação. É simples:</p>
+    <ol>
+      <li>Envie um e-mail para <a href="mailto:leticiaacalisto@gmail.com?subject=Exclus%C3%A3o%20de%20dados">leticiaacalisto@gmail.com</a> com o assunto <strong>Exclusão de dados</strong>, ou mande uma mensagem direta para <a href="https://www.instagram.com/byleticiaacalisto/" rel="noopener">@byleticiaacalisto</a> com a frase <strong>"Quero apagar meus dados"</strong>.</li>
+      <li>Informe o seu @ do Instagram. Se você também se cadastrou com e-mail ou telefone, informe esses dados para que eu encontre o cadastro.</li>
+      <li>Em até 15 dias, seus dados são apagados do banco de dados da automação, e eu confirmo a exclusão pelo mesmo canal que você usou.</li>
+    </ol>
+    <p>Depois da exclusão, a automação deixa de ter qualquer registro seu. Se você comentar ou mandar mensagem de novo no futuro, um novo registro começa do zero. Mensagens que já estão na sua caixa de entrada do Instagram são guardadas pela Meta e podem ser apagadas por você no próprio aplicativo.</p>
+  </section>
+
+  <section id="menores" aria-labelledby="t-menores">
+    <h2 id="t-menores">10. Dados de menores</h2>
+    <p>A automação segue a regra de idade do Instagram, que exige pelo menos 13 anos para ter uma conta. Não coletamos de propósito dados de crianças com menos de 13 anos. Dados de adolescentes são tratados sempre no seu melhor interesse, como determina o art. 14 da LGPD, e nunca usados para publicidade direcionada.</p>
+    <p>Se você é mãe, pai ou responsável e acredita que uma criança forneceu dados por meio da automação, escreva para <a href="mailto:leticiaacalisto@gmail.com">leticiaacalisto@gmail.com</a> que os dados serão apagados.</p>
+  </section>
+
+  <section id="alteracoes" aria-labelledby="t-alteracoes">
+    <h2 id="t-alteracoes">11. Alterações nesta política</h2>
+    <p>Esta política pode ser atualizada, por exemplo, quando um novo serviço for incluído na automação ou quando a lei mudar. A data da última atualização fica sempre no topo da página. Mudanças importantes também serão avisadas no perfil <a href="https://www.instagram.com/byleticiaacalisto/" rel="noopener">@byleticiaacalisto</a>.</p>
+  </section>
+
+  <section id="contato" aria-labelledby="t-contato">
+    <h2 id="t-contato">12. Contato</h2>
+    <p><strong>Letícia Calisto Torres Scheffmacher</strong><br>
+    Palhoça, Santa Catarina, Brasil<br>
+    E-mail: <a href="mailto:leticiaacalisto@gmail.com">leticiaacalisto@gmail.com</a><br>
+    Instagram: <a href="https://www.instagram.com/byleticiaacalisto/" rel="noopener">@byleticiaacalisto</a></p>
+  </section>
+</main>
+
+<footer>
+  <div class="dentro">
+    <p>Esta automação usa a Plataforma da Meta e segue os <a href="https://developers.facebook.com/terms/" rel="noopener">Termos da Plataforma da Meta</a> e as <a href="https://developers.facebook.com/devpolicy/" rel="noopener">Políticas do Desenvolvedor da Meta</a>. Instagram é uma marca da Meta Platforms, Inc.</p>
+    <p>Esta página não usa cookies nem ferramentas de rastreamento.</p>
+    <p><a href="https://www.leticiacalisto.com/">www.leticiacalisto.com</a></p>
+  </div>
+</footer>
+</body>
+</html>
