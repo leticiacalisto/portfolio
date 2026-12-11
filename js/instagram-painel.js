@@ -44,15 +44,22 @@
   function mostrarVista(v) {
     vista = v;
     aba.querySelectorAll("[data-igp-vista]").forEach((b) => b.classList.toggle("ativo", b.dataset.igpVista === v));
-    $("igpMetricas").hidden = v !== "metricas";
-    $("igpAutomacoes").hidden = v !== "automacoes";
+    const auto = v === "automacoes";
+    $("igpMetricas").hidden = auto;
+    $("igpAutomacoes").hidden = !auto;
     $("igpEditor").hidden = true;
-    $("igpNova").hidden = v !== "automacoes";
-    $("igpDicaVista").textContent = v === "metricas"
-      ? "Números da conta direto da Meta, atualizados sempre que você abre."
-      : "Quem comentar a palavra certa recebe a DM sozinho.";
+    $("igpNova").hidden = !auto;
+    $("igpDicaVista").textContent = {
+      metricas: "O placar do plano: crescimento de verdade rumo à meta.",
+      series: "Cada série da Linha editorial contra o alvo do mês.",
+      posts: "Qual post entregou mais em cada objetivo.",
+      automacoes: "Quem comentar a palavra certa recebe a DM sozinho.",
+    }[v] || "";
     avisoTopo("");
-    if (v === "metricas") carregarMetricas(); else carregarAutomacoes();
+    if (auto) return carregarAutomacoes();
+    // Visão geral, Séries e Posts moram em js/instagram-estrategia.js
+    if (window.IGE) { const f = { metricas: IGE.geral, series: IGE.series, posts: IGE.posts }[v]; return f($("igpMetricas")); }
+    carregarMetricas();
   }
 
   // ===================================================================

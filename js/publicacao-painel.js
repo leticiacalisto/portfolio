@@ -216,7 +216,7 @@
     return {
       id: null, status: "rascunho", titulo_interno: "", redes: ["ig"], formato: "reel", legenda: "", yt_titulo: "",
       opcoes: { ig_feed: true, ig_collab: "", yt_privacidade: "public", tk_modo: "rascunho", tk_privacidade: "" },
-      midias: [], capa_url: null, resultado: {},
+      midias: [], capa_url: null, resultado: {}, serie: "",
       quando: "agendar",
       data: daqui1h.getFullYear() + "-" + doisDig(daqui1h.getMonth() + 1) + "-" + doisDig(daqui1h.getDate()),
       hora: doisDig(daqui1h.getHours()) + ":00",
@@ -228,7 +228,7 @@
     Object.assign(e, {
       id: p.id, status: p.status, titulo_interno: p.titulo_interno || "", redes: (p.redes || []).slice(), formato: p.formato,
       legenda: p.legenda || "", yt_titulo: p.yt_titulo || "", opcoes: Object.assign(e.opcoes, p.opcoes || {}),
-      midias: (p.midias || []).slice(), capa_url: p.capa_url, resultado: p.resultado || {},
+      midias: (p.midias || []).slice(), capa_url: p.capa_url, resultado: p.resultado || {}, serie: p.serie || "",
       quando: p.status === "rascunho" ? "rascunho" : "agendar",
     });
     if (p.agendado_para) {
@@ -280,6 +280,32 @@
     window.scrollTo(0, 0);
   }
 
+  // Série da Linha editorial (painel_config "linha_editorial"): vai pro
+  // pub_posts.serie e a ig-coleta liga ao post no Instagram (aba Instagram > Séries).
+  let linhaEd = null;
+  (async () => {
+    try { const r = await sb.from("painel_config").select("valor").eq("chave", "linha_editorial").maybeSingle(); linhaEd = (r.data && r.data.valor) || null; } catch (e) {}
+  })();
+  function serieDoDia() { // a vaga da linha editorial no dia e hora agendados
+    if (!linhaEd || !d.data) return "";
+    const dia = new Date(d.data + "T12:00:00").getDay();
+    const vagas = (linhaEd.slots || []).filter((v) => v.dia === dia && v.etiquetaId);
+    if (!vagas.length) return "";
+    const h = d.hora || "12:00";
+    vagas.sort((a, b) => Math.abs(String(a.hora).localeCompare(h)) - Math.abs(String(b.hora).localeCompare(h)));
+    return (vagas.find((v) => v.hora === h) || vagas[0]).etiquetaId;
+  }
+  function campoSerie(ro) {
+    const etq = (linhaEd && linhaEd.etiquetas) || [];
+    if (!etq.length) return "";
+    const sugerida = !d.serie && d.quando !== "rascunho" ? serieDoDia() : "";
+    return '<div class="lb-campo igp-campo" style="margin-top:14px"><label for="pubSerie">Série da Linha editorial</label>' +
+      '<select id="pubSerie" data-campo="serie"' + ro + '><option value="">Sem série</option>' +
+      etq.map((e) => '<option value="' + esc(e.id) + '"' + (d.serie === e.id ? " selected" : "") + ">" + esc(e.nome) + "</option>").join("") + "</select>" +
+      (sugerida ? '<p class="lb-dica">Pela sua Linha editorial, esse dia é de <b>' + esc((etq.find((e) => e.id === sugerida) || {}).nome || sugerida) + '</b>. <button type="button" class="lb-btn-sec" data-pe="usar-serie" data-v="' + esc(sugerida) + '">Usar essa</button></p>'
+        : '<p class="lb-dica">Conta na aba Instagram, vista Séries.</p>') + "</div>";
+  }
+
   function desenharForm() {
     const f = $("pubForm");
     if (!f || !d) return;
@@ -309,6 +335,7 @@
       (tem("ig") ? '<div class="lb-campo igp-campo"><label>Formato no Instagram</label><div class="alternador-visualizacao" style="display:inline-flex;flex-wrap:wrap">' +
         Object.keys(FORMATOS).map((k) => '<button type="button" class="btn-alternador' + (d.formato === k ? " ativo" : "") + '" data-pe="formato" data-v="' + k + '"' + ro + ">" + FORMATOS[k] + "</button>").join("") +
         "</div>" + (tem("yt") || tem("tk") ? '<p class="lb-dica">YouTube e TikTok usam sempre o vídeo (o primeiro vídeo da lista).</p>' : "") + "</div>" : "") +
+      (tem("ig") ? campoSerie(ro) : "") +
       "</div>";
 
     // Arquivos e legenda
@@ -413,6 +440,8 @@
     if (!d) return;
     const el = e.target, c = el.dataset.campo;
     if (c === "yt_privacidade") d.opcoes.yt_privacidade = el.value;
+    else if (c === "serie") { d.serie = el.value; desenharForm(); }
+    else if ((c === "data" || c === "hora") && !d.serie) desenharForm();
     else if (c === "tk_modo") { d.opcoes.tk_modo = el.value; desenharForm(); }
     else if (el.id === "pubArquivo") { await subir([...el.files]); }
   });
@@ -438,6 +467,7 @@
       desenharForm();
     }
     else if (a === "tentar") tentarDeNovo(el);
+    else if (a === "usar-serie") { d.serie = el.dataset.v; desenharForm(); }
   });
 
   // Sobe os arquivos pro Storage (bucket publicacoes)
@@ -488,6 +518,7 @@
     const reg = {
       titulo_interno: d.titulo_interno.trim() || null, redes: d.redes, formato: d.redes.includes("ig") ? d.formato : "reel",
       legenda: d.legenda, yt_titulo: d.yt_titulo.trim() || null, opcoes: d.opcoes, midias: d.midias, capa_url: d.capa_url,
+      serie: d.serie || null,
       status: d.quando === "rascunho" ? "rascunho" : "agendado",
       agendado_para: d.quando === "agora" ? new Date().toISOString() : d.quando === "agendar" ? new Date(d.data + "T" + d.hora).toISOString() : null,
       resultado: {},
