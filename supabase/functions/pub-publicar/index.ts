@@ -13,6 +13,7 @@
 // =====================================================================
 import { checkSchedSecret, db, ENV, graph, json } from "../_shared/ig.ts";
 import { tamanhoArquivo, tokenTikTok, tokenYouTube } from "../_shared/pub.ts";
+import { apagarR2 } from "../_shared/r2.ts";
 
 type Midia = { path?: string; url: string; tipo: "video" | "image"; tamanho?: number };
 type Post = {
@@ -282,7 +283,10 @@ async function limparArquivosAntigos() {
   const { data } = await db.from("pub_posts").select("id, midias, capa_url")
     .in("status", ["publicado", "parcial", "erro"]).eq("midias_limpas", false).lt("updated_at", antes).limit(10);
   for (const p of data ?? []) {
-    const caminhos = ((p.midias ?? []) as Midia[]).map((m) => m.path).filter(Boolean) as string[];
+    const midias = (p.midias ?? []) as (Midia & { r2?: boolean })[];
+    const doR2 = midias.filter((m) => m.r2 && m.path).map((m) => m.path) as string[];
+    const caminhos = midias.filter((m) => !m.r2 && m.path).map((m) => m.path) as string[];
+    if (doR2.length) await apagarR2(doR2);
     if (caminhos.length) await db.storage.from("publicacoes").remove(caminhos);
     await db.from("pub_posts").update({ midias_limpas: true }).eq("id", p.id);
   }

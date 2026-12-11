@@ -115,9 +115,8 @@
     const p = posts.find((x) => x.id === item.dataset.pubId);
     if (!p) return;
     if (e.target.closest('[data-pub="apagar"]')) {
-      if (!confirm("Tirar este post da fila? Os arquivos dele também são apagados do Storage. O que já saiu nas redes continua lá.")) return;
-      const caminhos = (p.midias || []).map((m) => m.path).filter(Boolean);
-      if (caminhos.length && !p.midias_limpas) await sb.storage.from("publicacoes").remove(caminhos);
+      if (!confirm("Tirar este post da fila? Os arquivos dele também são apagados. O que já saiu nas redes continua lá.")) return;
+      if (!p.midias_limpas) await apagarArquivos(p.midias || []);
       const r = await sb.from("pub_posts").delete().eq("id", p.id);
       if (r.error) return alert("Não consegui apagar: " + r.error.message);
       posts = posts.filter((x) => x.id !== p.id);
@@ -347,7 +346,7 @@
         (ro ? "" : '<button type="button" data-pe="tirar-midia" data-i="' + i + '" title="Tirar">×</button>') + "</div>").join("") + "</div>" +
       (ro ? "" : '<label class="pub-envio">' + (enviando ? "Subindo " + enviando + " arquivo(s)..." : "+ Escolher vídeo ou fotos") +
         '<input type="file" id="pubArquivo" accept="video/mp4,video/quicktime,image/jpeg,image/png,image/webp" multiple></label>') +
-      '<p class="lb-dica">MP4 ou MOV vertical (9:16) pra Reel, Shorts e TikTok. Arquivos acima de ' + AVISO_MB + " MB podem passar do limite do Supabase.</p>" +
+      '<p class="lb-dica">MP4 ou MOV vertical (9:16) pra Reel, Shorts e TikTok. O arquivo sobe direto pro Cloudflare R2, sem o limite de 50 MB.' + (progresso ? " " + progresso : "") + "</p>" +
       '<div class="lb-campo igp-campo" style="margin-top:14px"><label for="pubLegenda">Legenda</label>' +
       '<textarea id="pubLegenda" data-campo="legenda" rows="6" placeholder="A legenda que vai junto (a mesma nas redes marcadas)"' + ro + ">" + esc(d.legenda) + "</textarea>" +
       '<span class="igp-contador' + (d.legenda.length > LIMITE_LEGENDA ? " estourou" : "") + '" id="pubLegCont">' + d.legenda.length + "/" + LIMITE_LEGENDA + "</span></div>" +
@@ -463,7 +462,7 @@
     else if (a === "quando") { d.quando = el.dataset.v; desenharForm(); }
     else if (a === "tirar-midia") {
       const m = d.midias.splice(+el.dataset.i, 1)[0];
-      if (m && m.path && !d.id) sb.storage.from("publicacoes").remove([m.path]); // post novo: limpa na hora
+      if (m && m.path && !d.id) apagarArquivos([m]); // post novo: limpa na hora
       desenharForm();
     }
     else if (a === "tentar") tentarDeNovo(el);
@@ -471,25 +470,62 @@
   });
 
   // Sobe os arquivos pro Storage (bucket publicacoes)
+  // Arquivos: vão direto pro Cloudflare R2 (link assinado pela função pub-upload).
+  // Se o R2 não estiver configurado, cai pro Supabase Storage (limite de 50 MB).
+  let progresso = "";
+  async function apagarArquivos(midias) {
+    const r2 = midias.filter((m) => m.r2 && m.path).map((m) => m.path);
+    const sto = midias.filter((m) => !m.r2 && m.path).map((m) => m.path);
+    if (r2.length) await sb.functions.invoke("pub-upload", { body: { acao: "apagar", chaves: r2 } });
+    if (sto.length) await sb.storage.from("publicacoes").remove(sto);
+  }
+
+  function putComProgresso(url, arq, aoAndar) {
+    return new Promise((ok, falha) => {
+      const x = new XMLHttpRequest();
+      x.open("PUT", url);
+      x.setRequestHeader("Content-Type", arq.type);
+      x.upload.onprogress = (e) => { if (e.lengthComputable) aoAndar(Math.round((e.loaded / e.total) * 100)); };
+      x.onload = () => (x.status >= 200 && x.status < 300 ? ok() : falha(new Error("o R2 respondeu " + x.status)));
+      x.onerror = () => falha(new Error("a conexão caiu no meio do envio"));
+      x.send(arq);
+    });
+  }
+
+  async function subirArquivo(arq) {
+    const { data, error } = await sb.functions.invoke("pub-upload", { body: { acao: "url", nome: arq.name, tipo: arq.type } });
+    if (!error && data && data.envio) {
+      await putComProgresso(data.envio, arq, (pct) => { progresso = "Subindo " + arq.name + ": " + pct + "%"; const el = document.querySelector(".pub-envio"); if (el) el.firstChild.textContent = progresso; });
+      return { path: data.chave, url: data.publica, r2: true };
+    }
+    // Sem R2: Supabase Storage
+    if (arq.size > AVISO_MB * 1048576 && !confirm(arq.name + " tem " + Math.round(arq.size / 1048576) + " MB e o R2 não respondeu. No Supabase pode passar do limite. Tentar mesmo assim?")) return null;
+    const limpo = arq.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9.]+/g, "-").toLowerCase();
+    const caminho = (crypto.randomUUID ? crypto.randomUUID() : Date.now()) + "/" + limpo;
+    const r = await sb.storage.from("publicacoes").upload(caminho, arq, { contentType: arq.type, upsert: false });
+    if (r.error) throw new Error(/size|large|exceed/i.test(r.error.message) ? "o arquivo passou do limite do Supabase." : r.error.message);
+    return { path: caminho, url: sb.storage.from("publicacoes").getPublicUrl(caminho).data.publicUrl };
+  }
+
   async function subir(arquivos) {
     for (const arq of arquivos) {
       const tipo = arq.type.startsWith("video") ? "video" : arq.type.startsWith("image") ? "image" : null;
       if (!tipo) { alert(arq.name + ": formato não aceito. Use MP4, MOV, JPG, PNG ou WEBP."); continue; }
-      if (arq.size > AVISO_MB * 1048576 && !confirm(arq.name + " tem " + Math.round(arq.size / 1048576) + " MB. Pode passar do limite de arquivo do Supabase. Tentar mesmo assim?")) continue;
-      const limpo = arq.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9.]+/g, "-").toLowerCase();
-      const caminho = (crypto.randomUUID ? crypto.randomUUID() : Date.now()) + "/" + limpo;
       enviando++;
+      progresso = "";
       desenharForm();
-      const r = await sb.storage.from("publicacoes").upload(caminho, arq, { contentType: arq.type, upsert: false });
-      enviando--;
-      if (r.error) {
-        alert("Não consegui subir " + arq.name + ": " + (/size|large|exceed/i.test(r.error.message) ? "o arquivo passou do limite do Supabase. Exporte mais leve e tente de novo." : r.error.message));
-      } else if (d) {
-        d.midias.push({ path: caminho, url: sb.storage.from("publicacoes").getPublicUrl(caminho).data.publicUrl, tipo, tamanho: arq.size, nome: arq.name });
+      try {
+        const m = await subirArquivo(arq);
+        if (m && d) d.midias.push(Object.assign(m, { tipo, tamanho: arq.size, nome: arq.name }));
+      } catch (e) {
+        alert("Não consegui subir " + arq.name + ": " + e.message);
       }
+      enviando--;
+      progresso = "";
       if (d) desenharForm();
     }
   }
+
 
   function validar() {
     const v = d.midias.filter((m) => m.tipo === "video").length;
