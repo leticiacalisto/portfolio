@@ -37,5 +37,7 @@ Deno.serve(async (req) => {
     posts: perfil.data.media_count ?? 0,
     novos_por_dia: serie(seg),
     alcance_por_dia: serie(alc),
+    // motivo, quando a Meta recusa os gráficos (ex.: falta a permissão de insights)
+    erro_graficos: (!seg.ok ? seg.error?.message : null) || (!alc.ok ? alc.error?.message : null) || null,
   });
 });
