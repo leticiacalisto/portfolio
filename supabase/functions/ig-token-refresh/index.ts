@@ -14,6 +14,15 @@ import { checkSchedSecret, db, ENV, json } from "../_shared/ig.ts";
 Deno.serve(async (req) => {
   if (!checkSchedSecret(req)) return json({ erro: "não autorizado" }, 401);
 
+  // Login unificado (token EAA..., de usuário do sistema): não vence, nada a renovar.
+  if (ENV.IG_TOKEN.startsWith("EAA")) {
+    await db.from("ig_token_status").upsert({
+      id: "main", expires_at: null, last_ok: true, last_error: null,
+      last_refreshed_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+    });
+    return json({ ok: true, aviso: "token de usuário do sistema: não vence" });
+  }
+
   const url = `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(ENV.IG_TOKEN)}`;
   try {
     const res = await fetch(url);

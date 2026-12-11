@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
     const [yt, tk] = await Promise.all([lerConta("yt"), lerConta("tk")]);
     let igNome: string | null = null;
     if (ENV.IG_TOKEN) {
-      const r = await graph("/me?fields=username");
+      const r = await graph(`/${ENV.IG_ACCOUNT_ID || "me"}?fields=username`);
       if (r.ok) igNome = r.data.username;
     }
     return json({

@@ -21,7 +21,11 @@ export const ENV = {
     .split(",").map((s) => s.trim()).filter(Boolean),
 };
 
-export const GRAPH = `https://graph.instagram.com/${ENV.GRAPH_VERSION}`;
+// Token "EAA..." = login unificado da Meta (token de usuário do sistema, não vence):
+// fala com graph.facebook.com. Token "IG..." = login do Instagram: graph.instagram.com.
+export const TOKEN_FACEBOOK = ENV.IG_TOKEN.startsWith("EAA");
+export const GRAPH = `https://${TOKEN_FACEBOOK ? "graph.facebook.com" : "graph.instagram.com"}/${ENV.GRAPH_VERSION}`;
+export const CONTA = ENV.IG_ACCOUNT_ID || "me";
 
 // Cliente do banco com a service_role (ignora o RLS, só roda no servidor)
 export const db = createClient(ENV.SUPABASE_URL, ENV.SERVICE_ROLE, {

@@ -11,7 +11,7 @@ Deno.serve(async (req) => {
   if (!ENV.IG_TOKEN) return json({ conectado: false, erro: "Instagram não conectado" });
 
   // Seguidores atuais
-  const perfil = await graph(`/me?fields=user_id,username,followers_count,media_count`);
+  const perfil = await graph(`/${ENV.IG_ACCOUNT_ID || "me"}?fields=username,followers_count,media_count`);
   if (!perfil.ok) return json({ conectado: false, erro: perfil.error?.message });
 
   // Últimos 15 dias (a API aceita no máximo ~30 por chamada)
