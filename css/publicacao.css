@@ -1,0 +1,60 @@
+/* =====================================================================
+   Aba Publicação (Criação de Conteúdo): fila de posts que o robô publica
+   no Instagram, YouTube Shorts e TikTok. Reaproveita lb-*, cartao-fluxo,
+   btn-alternador e o celular do Link da bio; aqui só o que é novo.
+   ===================================================================== */
+.pub-redes{ display:flex; gap:8px; flex-wrap:wrap; }
+.pub-rede{ display:inline-flex; align-items:center; gap:7px; border:1.5px solid var(--borda); background: var(--branco); border-radius:999px; padding:7px 14px; font-family:inherit; font-size:.82rem; font-weight:700; color: var(--texto-suave); cursor:pointer; transition: all .15s; }
+.pub-rede:hover{ border-color: var(--texto-suave); }
+.pub-rede.ativa{ background: var(--grafite); border-color: var(--grafite); color: var(--branco); }
+.pub-rede i{ width:8px; height:8px; border-radius:50%; background: currentColor; opacity:.7; }
+.pub-rede:disabled{ opacity:.45; cursor:not-allowed; }
+
+.pub-midias{ display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px; margin-bottom:8px; }
+.pub-midia{ position:relative; aspect-ratio:9/16; border-radius:10px; overflow:hidden; background: var(--creme); }
+.pub-midia img, .pub-midia video{ width:100%; height:100%; object-fit:cover; display:block; }
+.pub-midia button{ position:absolute; top:4px; right:4px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(20,17,13,.7); color:#fff; cursor:pointer; font-size:.9rem; line-height:1; }
+.pub-midia span{ position:absolute; left:5px; bottom:5px; font-size:.62rem; font-weight:700; background:rgba(20,17,13,.65); color:#fff; padding:2px 6px; border-radius:6px; }
+.pub-envio{ display:flex; align-items:center; justify-content:center; gap:8px; border:1.5px dashed var(--borda); border-radius:12px; padding:16px; font-size:.84rem; font-weight:600; color: var(--texto-suave); cursor:pointer; background: var(--branco); }
+.pub-envio:hover{ border-color: var(--texto-suave); color: var(--grafite); }
+.pub-envio input{ display:none; }
+
+.pub-quando{ display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-top:10px; }
+.pub-quando .lb-campo{ flex:1; min-width:150px; }
+.pub-sub{ border-top:1px solid var(--borda); padding-top:12px; margin-top:4px; }
+.pub-sub h5{ margin:0 0 8px; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color: var(--texto-suave); }
+
+/* Status nas listas */
+.pub-st{ font-size:.66rem; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap; background: var(--creme); color: var(--texto-suave); }
+.pub-st.agendado{ background:#E3F0FD; color:#1F6CB0; }
+.pub-st.publicando{ background:#FFF4D2; color:#9A6B00; }
+.pub-st.publicado, .pub-st.ok{ background:#E4F7EC; color:#1B7A45; }
+.pub-st.parcial{ background:#FFEADF; color:#C2491D; }
+.pub-st.erro{ background:#FDF1EF; color:#9A3029; }
+.pub-redes-linha{ display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+
+/* Resultado por rede (post já publicado ou com erro) */
+.pub-resultado{ display:flex; flex-direction:column; gap:8px; }
+.pub-res-linha{ display:flex; align-items:flex-start; gap:10px; border:1.5px solid var(--borda); border-radius:12px; padding:10px 12px; font-size:.84rem; }
+.pub-res-linha b{ min-width:76px; }
+.pub-res-linha p{ margin:2px 0 0; font-size:.78rem; color: var(--texto-suave); }
+
+/* Contas */
+.pub-contas{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+@media (max-width:1000px){ .pub-contas{ grid-template-columns:1fr; } }
+.pub-contas .lb-cartao{ margin:0; display:flex; flex-direction:column; gap:10px; }
+.pub-contas p{ margin:0; font-size:.82rem; color: var(--texto-suave); line-height:1.5; }
+.pub-contas code{ background: var(--creme); padding:1px 5px; border-radius:4px; font-size:.74rem; word-break:break-all; }
+
+/* Prévia */
+.pub-tela{ flex:1; display:flex; flex-direction:column; background:#000; color:#fff; position:relative; }
+.pub-tela-midia{ flex:1; display:grid; place-items:center; overflow:hidden; }
+.pub-tela-midia img, .pub-tela-midia video{ width:100%; height:100%; object-fit:cover; }
+.pub-tela-midia.quadrada{ background:#fff; }
+.pub-tela-midia.quadrada img, .pub-tela-midia.quadrada video{ height:auto; aspect-ratio:4/5; }
+.pub-tela-vazia{ color:#888; font-size:.8rem; text-align:center; padding:20px; }
+.pub-tela-legenda{ position:absolute; left:0; right:0; bottom:0; padding:40px 14px 18px; background:linear-gradient(transparent, rgba(0,0,0,.75)); font-size:.76rem; line-height:1.4; white-space:pre-wrap; max-height:45%; overflow:hidden; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.pub-tela-legenda b{ display:block; margin-bottom:4px; }
+.pub-tela-pontos{ position:absolute; top:10px; left:0; right:0; display:flex; justify-content:center; gap:4px; }
+.pub-tela-pontos i{ width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.5); }
+.pub-tela-pontos i:first-child{ background:#fff; }

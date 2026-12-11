@@ -291,7 +291,7 @@ export function checkSchedSecret(req: Request): boolean {
 
 // Só quem pode ver a operação no painel (recurso 'ugc_operacao') chama as
 // funções de leitura (métricas e posts). Mesma regra das tabelas do painel.
-export async function podeVerPainel(req: Request): Promise<boolean> {
+export async function podeVerPainel(req: Request, acao: "ler" | "escrever" = "ler"): Promise<boolean> {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!jwt) return false;
   const { data: quem, error } = await db.auth.getUser(jwt);
@@ -300,7 +300,7 @@ export async function podeVerPainel(req: Request): Promise<boolean> {
     auth: { persistSession: false },
     global: { headers: { Authorization: `Bearer ${jwt}` } },
   });
-  const { data: pode, error: e2 } = await comoEla.rpc("pode", { p_recurso: "ugc_operacao", p_acao: "ler" });
+  const { data: pode, error: e2 } = await comoEla.rpc("pode", { p_recurso: "ugc_operacao", p_acao: acao });
   if (e2) {
     console.warn("Função pode() indisponível:", e2.message);
     return false;
