@@ -29,7 +29,11 @@ Deno.serve(async (req) => {
   try {
     const conta = await coletarConta();
     const posts = await coletarPosts();
-    return json({ ok: true, ...conta, ...posts });
+    const extra: Record<string, unknown> = {};
+    // comunidade: se falhar, não derruba o resto
+    try { Object.assign(extra, await coletarComentarios(conta.username)); } catch (e) { extra.erro_comentarios = String((e as Error)?.message ?? e); }
+    try { Object.assign(extra, await coletarMarcacoes()); } catch (e) { extra.erro_marcacoes = String((e as Error)?.message ?? e); }
+    return json({ ok: true, ...conta, ...posts, ...extra });
   } catch (e) {
     console.error("ig-coleta", e);
     return json({ ok: false, erro: String((e as Error)?.message ?? e) }, 500);
@@ -86,7 +90,7 @@ async function umDia(dia: string) {
 }
 
 async function coletarConta() {
-  const perfil = await graph(`/${CONTA}?fields=followers_count`);
+  const perfil = await graph(`/${CONTA}?fields=followers_count,username`);
   if (!perfil.ok) throw new Error("Meta recusou o perfil: " + perfil.error?.message);
   const seguidoresAgora = Number(perfil.data.followers_count ?? 0);
 
@@ -109,7 +113,7 @@ async function coletarConta() {
   // Dias já gravados fora da janela coletada mantêm o seguidores que tinham.
   const { error } = await db.from("ig_conta_diaria").upsert(linhas);
   if (error) throw new Error("Não consegui gravar ig_conta_diaria: " + error.message);
-  return { seguidores: seguidoresAgora, dias: linhas.length };
+  return { seguidores: seguidoresAgora, dias: linhas.length, username: String(perfil.data.username ?? "") };
 }
 
 // ---------------------------------------------------------------------
@@ -192,4 +196,55 @@ async function coletarPosts() {
     if (error) throw new Error("Não consegui gravar ig_posts: " + error.message);
   }
   return { posts: linhas.length };
+}
+
+// ---------------------------------------------------------------------
+// COMENTÁRIOS (posts dos últimos 30 dias) e MARCAÇÕES
+// ---------------------------------------------------------------------
+async function coletarComentarios(eu: string) {
+  const desde = new Date(Date.now() - 30 * DIA * 1000).toISOString();
+  const { data: posts } = await db.from("ig_posts").select("media_id, comentarios").gte("publicado_em", desde).gt("comentarios", 0);
+  let total = 0;
+  for (const p of posts ?? []) {
+    const base = `/${p.media_id}/comments?fields=${encodeURIComponent("id,text,username,from,timestamp,like_count,replies{username}")}&limit=100`;
+    let url: string | null = base;
+    const linhas: any[] = [];
+    for (let pag = 0; url && pag < 5; pag++) {
+      const r = await graph(url);
+      if (!r.ok) break;
+      for (const c of r.data?.data ?? []) {
+        if (c.username === eu) continue; // os seus próprios comentários não contam
+        linhas.push({
+          comment_id: c.id, media_id: p.media_id, username: c.username ?? c.from?.username ?? null, user_id: c.from?.id ?? null,
+          texto: c.text ?? "", ts: c.timestamp, curtidas: c.like_count ?? 0,
+          respondido: (c.replies?.data ?? []).some((x: any) => x.username === eu),
+          atualizado: new Date().toISOString(),
+        });
+      }
+      const depois = r.data?.paging?.next ? r.data?.paging?.cursors?.after : null;
+      url = depois ? base + "&after=" + encodeURIComponent(depois) : null;
+    }
+    // não apaga o que você marcou (ideia salva / ignorado): esses campos ficam fora do upsert
+    if (linhas.length) {
+      const { error } = await db.from("ig_comentarios").upsert(linhas);
+      if (error) throw new Error("ig_comentarios: " + error.message);
+    }
+    total += linhas.length;
+  }
+  return { comentarios: total };
+}
+
+async function coletarMarcacoes() {
+  const r = await graph(`/${CONTA}/tags?fields=id,username,caption,timestamp,permalink,media_type,media_product_type&limit=50`);
+  if (!r.ok) throw new Error(r.error?.message ?? "tags");
+  const linhas = (r.data?.data ?? []).map((m: any) => ({
+    media_id: m.id, username: m.username ?? null, legenda: m.caption ?? "", link: m.permalink ?? null, ts: m.timestamp,
+    formato: m.media_product_type === "REELS" ? "reel" : m.media_type === "CAROUSEL_ALBUM" ? "carrossel" : "foto",
+    atualizado: new Date().toISOString(),
+  }));
+  if (linhas.length) {
+    const { error } = await db.from("ig_marcacoes").upsert(linhas);
+    if (error) throw new Error("ig_marcacoes: " + error.message);
+  }
+  return { marcacoes: linhas.length };
 }

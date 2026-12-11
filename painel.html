@@ -6360,6 +6360,8 @@
             <button type="button" class="btn-alternador ativo" data-igp-vista="metricas">Visão geral</button>
             <button type="button" class="btn-alternador" data-igp-vista="series">Séries</button>
             <button type="button" class="btn-alternador" data-igp-vista="posts">Posts</button>
+            <button type="button" class="btn-alternador" data-igp-vista="comunidade">Comunidade</button>
+            <button type="button" class="btn-alternador" data-igp-vista="pessoas">Pessoas</button>
             <button type="button" class="btn-alternador" data-igp-vista="automacoes">Automações</button>
           </div>
           <p class="igp-dica" id="igpDicaVista">O placar do plano: crescimento de verdade rumo à meta.</p>
@@ -33419,7 +33421,7 @@ ${videos}`;
   function cartao(i, n) {
     const naLixeira = !!i.deletadaEm;
     const cor = naLixeira ? "" : i.status === "video" ? "alerta-verde" : i.origem === "radar" ? (i.tipoRadar === "continuidade" ? "alerta-rosa" : "alerta-lilas") : "alerta-amarelo";
-    const origem = i.origem === "radar" ? "Radar · " + (i.tipoRadar === "continuidade" ? "Continuidade" : "Externo") : "Minha ideia";
+    const origem = /^Comentário no Instagram/.test(i.fonte || "") ? "Pedido nos comentários" : i.origem === "radar" ? "Radar · " + (i.tipoRadar === "continuidade" ? "Continuidade" : "Externo") : "Minha ideia";
     const tags = (i.etiquetas || []).length ? '<div class="bs-tags">' + i.etiquetas.map((e) => '<span class="bs-tag" style="' + corEt(e) + '">#' + esc(e) + "</span>").join("") + "</div>" : "";
     let acoes;
     if (naLixeira) {
@@ -33642,6 +33644,7 @@ ${videos}`;
 })();
 </script>
 <script src="js/instagram-estrategia.js"></script>
+<script src="js/instagram-comunidade.js"></script>
 <script src="js/instagram-painel.js"></script>
 <script src="js/publicacao-painel.js"></script>
 </body>

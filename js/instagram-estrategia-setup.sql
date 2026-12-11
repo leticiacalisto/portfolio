@@ -75,3 +75,54 @@ end $$;
 
 -- O agendamento (pg_cron chamando a ig-coleta todo dia às 6h) fica fora do
 -- repositório porque leva a chave SCHED_SECRET.
+
+-- =====================================================================
+-- FASE 2: comunidade (aba Instagram > Interações e Comunidade)
+-- ig_comentarios  comentários dos posts dos últimos 30 dias (quem comenta,
+--                 o que pedem, se você já respondeu)
+-- ig_marcacoes    posts de outras contas que marcaram você (marcas!)
+-- =====================================================================
+create table if not exists public.ig_comentarios (
+  comment_id   text primary key,
+  media_id     text,
+  username     text,
+  user_id      text,
+  texto        text,
+  ts           timestamptz,
+  curtidas     int,
+  respondido   boolean not null default false,  -- você respondeu na thread
+  ideia_salva  boolean not null default false,  -- virou ideia no Brainstorm
+  ignorado     boolean not null default false,  -- tirado da lista de pedidos
+  atualizado   timestamptz not null default now()
+);
+create index if not exists idx_ig_coment_ts on public.ig_comentarios (ts desc);
+create index if not exists idx_ig_coment_user on public.ig_comentarios (username);
+
+create table if not exists public.ig_marcacoes (
+  media_id     text primary key,
+  username     text,
+  legenda      text,
+  link         text,
+  ts           timestamptz,
+  formato      text,
+  empresa_id   uuid,      -- quando virou oportunidade
+  ignorada     boolean not null default false,
+  atualizado   timestamptz not null default now()
+);
+create index if not exists idx_ig_marc_ts on public.ig_marcacoes (ts desc);
+
+alter table public.ig_comentarios enable row level security;
+alter table public.ig_marcacoes   enable row level security;
+revoke all on public.ig_comentarios, public.ig_marcacoes from anon;
+do $$
+begin
+  if to_regprocedure('public.aplicar_politicas(text, text[], text)') is not null then
+    perform public.aplicar_politicas('ig_comentarios', array['ugc_operacao'], 'ugc_operacao');
+    perform public.aplicar_politicas('ig_marcacoes',   array['ugc_operacao'], 'ugc_operacao');
+  else
+    drop policy if exists "painel_logado" on public.ig_comentarios;
+    create policy "painel_logado" on public.ig_comentarios for all to authenticated using (true) with check (true);
+    drop policy if exists "painel_logado" on public.ig_marcacoes;
+    create policy "painel_logado" on public.ig_marcacoes for all to authenticated using (true) with check (true);
+  end if;
+end $$;

@@ -192,3 +192,31 @@
 .ige-post-num .foco b{ color:#C2491D; }
 .ige-post-leg{ font-size:.78rem; color: var(--texto-suave); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin:0; }
 .ige-mais{ display:flex; justify-content:center; margin-top:16px; }
+
+/* Comunidade e Pessoas: js/instagram-comunidade.js */
+.igc-fas{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+.igc-fa{ display:grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) auto; gap:12px; align-items:center; font-size:.86rem; }
+.igc-fa a{ color: var(--grafite); font-weight:700; text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.igc-fa .ige-mini{ min-width:0; }
+.igc-resp{ font-size:.74rem; color:#1B7A45; white-space:nowrap; }
+.igc-resp.falta, .igc-falta{ color:#C2491D; font-weight:600; }
+.igc-marcas{ display:flex; flex-direction:column; gap:10px; margin-top:16px; max-height:520px; overflow:auto; padding-right:4px; }
+.igc-marca{ display:flex; justify-content:space-between; gap:12px; align-items:center; padding:10px 12px; border:1.5px solid var(--borda); border-radius:12px; }
+.igc-marca a{ color: var(--grafite); text-decoration:none; }
+.igc-marca p{ margin:2px 0 4px; font-size:.78rem; color: var(--texto-suave); }
+.igc-link{ font-size:.74rem; font-weight:600; }
+.igc-acoes{ display:flex; gap:6px; align-items:center; flex-shrink:0; }
+.igc-x{ border:0; background:transparent; color: var(--texto-suave); font-size:1.2rem; line-height:1; cursor:pointer; padding:4px 6px; border-radius:8px; }
+.igc-x:hover{ background: var(--creme); color: var(--grafite); }
+.igc-tag{ display:inline-block; font-size:.7rem; font-weight:700; padding:3px 9px; border-radius:999px; background: var(--creme); color: var(--texto-suave); white-space:nowrap; }
+.igc-tag.ok{ background:#E4F7EC; color:#1B7A45; }
+.igc-pedidos{ display:flex; flex-direction:column; margin-top:12px; }
+.igc-pedido{ display:flex; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--borda); }
+.igc-pedido:last-child{ border-bottom:0; }
+.igc-pedido-txt{ flex:1; min-width:0; }
+.igc-pedido-txt p{ margin:0 0 3px; font-size:.9rem; color: var(--grafite); }
+.igc-pedido-txt span{ font-size:.75rem; color: var(--texto-suave); }
+.igc-busca{ font:inherit; font-size:.84rem; border:1.5px solid var(--borda); border-radius:10px; padding:7px 10px; background: var(--branco); min-width:160px; }
+.igc-ultimo{ font-size:.74rem; color: var(--texto-suave); max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ige-ordem .btn-alternador small{ opacity:.6; margin-left:3px; }
+.igc-falta{ white-space:nowrap; }

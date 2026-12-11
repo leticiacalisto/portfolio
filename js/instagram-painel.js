@@ -53,12 +53,15 @@
       metricas: "O placar do plano: crescimento de verdade rumo à meta.",
       series: "Cada série da Linha editorial contra o alvo do mês.",
       posts: "Qual post entregou mais em cada objetivo.",
+      comunidade: "Quem comenta, o que pedem e as marcas que te marcaram.",
+      pessoas: "Todo mundo que interagiu, com a lista de espera.",
       automacoes: "Quem comentar a palavra certa recebe a DM sozinho.",
     }[v] || "";
     avisoTopo("");
     if (auto) return carregarAutomacoes();
     // Visão geral, Séries e Posts moram em js/instagram-estrategia.js
-    if (window.IGE) { const f = { metricas: IGE.geral, series: IGE.series, posts: IGE.posts }[v]; return f($("igpMetricas")); }
+    if (window.IGC && (v === "comunidade" || v === "pessoas")) return IGC[v]($("igpMetricas"));
+    if (window.IGE) { const f = { metricas: IGE.geral, series: IGE.series, posts: IGE.posts }[v]; if (f) return f($("igpMetricas")); }
     carregarMetricas();
   }
 
