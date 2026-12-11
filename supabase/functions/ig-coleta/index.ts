@@ -134,7 +134,7 @@ function chutarSerie(legenda: string): string | null {
 }
 
 async function coletarPosts() {
-  const campos = "id,caption,media_type,media_product_type,timestamp,permalink,thumbnail_url,media_url,like_count,comments_count,children{media_type,media_url,thumbnail_url}";
+  const campos = "id,caption,media_type,media_product_type,is_shared_to_feed,timestamp,permalink,thumbnail_url,media_url,like_count,comments_count,children{media_type,media_url,thumbnail_url}";
   const r = await graph(`/${CONTA}/media?fields=${encodeURIComponent(campos)}&limit=50`);
   if (!r.ok) throw new Error("Meta recusou a lista de posts: " + r.error?.message);
   const lista: any[] = r.data?.data ?? [];
@@ -159,6 +159,7 @@ async function coletarPosts() {
         media_id: m.id,
         publicado_em: m.timestamp,
         formato,
+        teste: reel && m.is_shared_to_feed === false, // Reel teste / fora do feed
         legenda: m.caption ?? "",
         link: m.permalink,
         miniatura: m.thumbnail_url || m.media_url || primeiro?.thumbnail_url || primeiro?.media_url || null,

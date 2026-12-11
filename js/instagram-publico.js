@@ -43,12 +43,13 @@
     box.innerHTML = '<div class="cartao"><p class="igp-dica">Carregando...</p></div>';
     const [pub, posts] = await Promise.all([
       sb.from("ig_publico").select("*"),
-      sb.from("ig_posts").select("media_id, publicado_em, formato, alcance, serie, link, miniatura").order("publicado_em", { ascending: false }).limit(400),
+      sb.from("ig_posts").select("media_id, publicado_em, formato, alcance, serie, link, miniatura, teste").order("publicado_em", { ascending: false }).limit(400),
     ]);
     if (minha !== vez) return;
     if (pub.error) { box.innerHTML = '<div class="cartao"><p class="rot-aviso alerta">Falta rodar o js/instagram-estrategia-setup.sql no Supabase (parte da Fase 3).</p></div>'; return; }
     const P = {}; (pub.data || []).forEach((r) => { P[r.chave] = r.dados; P[r.chave + "_em"] = r.atualizado; });
-    const lista = (posts.data || []).filter((p) => p.alcance != null);
+    // Reel teste só vai pra quem não segue: fica fora de horários e da dobradinha
+    const lista = (posts.data || []).filter((p) => p.alcance != null && !p.teste);
     if (!P.seg_age) {
       box.innerHTML = '<div class="cartao"><p class="igp-dica">Os dados do público chegam na próxima coleta. Clique em "Atualizar agora" em qualquer outra vista.</p></div>';
       return;

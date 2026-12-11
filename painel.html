@@ -32680,6 +32680,7 @@ ${videos}`;
     ["#E3F0FD", "#1F6CB0"], ["#EFE8FC", "#6B46C1"], ["#FFEADF", "#C2491D"], ["#E4F7EC", "#1B7A45"],
     ["#FDEBF4", "#C2367F"], ["#FFF4D2", "#9A6B00"], ["#EEF0F1", "#4A443C"], ["#E2F5F4", "#16756F"],
   ];
+  window.CORES_ETIQUETAS = CORES; // a aba Instagram usa as mesmas cores das etiquetas
   const MAX_SLOTS = 21;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();

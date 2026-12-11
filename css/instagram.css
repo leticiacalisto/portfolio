@@ -181,8 +181,10 @@
 .ige-ordem{ display:flex; gap:6px; flex-wrap:wrap; }
 .ige-grade{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; }
 .ige-post{ background: var(--branco); border:1.5px solid var(--borda); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
-.ige-post-capa{ position:relative; aspect-ratio:4/5; background: var(--creme); display:block; }
-.ige-post-capa img{ width:100%; height:100%; object-fit:cover; display:block; }
+.ige-post-capa{ position:relative; aspect-ratio:4/5; background: var(--creme); display:block; overflow:hidden; min-height:0; }
+.ige-post-capa img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.ige-post-capa .ige-teste{ position:absolute; left:8px; bottom:8px; background:#FFF4D2; color:#7A5212; font-size:.68rem; font-weight:800; padding:3px 9px; border-radius:999px; }
+.ige-post-leg{ min-height:2.6em; }
 .ige-post-capa .ige-formato{ position:absolute; top:8px; left:8px; background:rgba(20,17,13,.72); color:#fff; font-size:.66rem; font-weight:700; padding:3px 8px; border-radius:999px; }
 .ige-post-capa .ige-pos{ position:absolute; top:8px; right:8px; background: var(--branco); color: var(--grafite); font-size:.72rem; font-weight:800; padding:3px 8px; border-radius:999px; }
 .ige-post-corpo{ padding:10px 12px 12px; display:flex; flex-direction:column; gap:8px; }
@@ -248,3 +250,4 @@
 .igpu-col span{ font-size:.72rem; font-weight:600; }
 .igpu-col small{ font-size:.66rem; color: var(--texto-suave); }
 @media (max-width:700px){ .igpu-horas{ grid-template-columns:repeat(12,1fr); } }
+.igc-palavras{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } .igc-palavras button{ border:0; cursor:pointer; font-family:inherit; }

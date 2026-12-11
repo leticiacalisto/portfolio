@@ -3,7 +3,7 @@
 // O placar do plano 2027 (meu-sistema/materiais/plano-2027.md):
 //  - Visão geral: crescimento LÍQUIDO (quem entrou menos quem saiu) rumo à
 //    meta de seguidores, alcance de quem não segue, visitas ao perfil e a
-//    lista de espera do Meu Sistema.
+//    leads captados por qualquer automação.
 //  - Séries: posts de cada etiqueta da Linha editorial contra o alvo do mês,
 //    a média de cada série e os sinais de alerta do plano.
 //  - Posts: ranking por objetivo (alcance, salvos, compartilhamentos,
@@ -21,12 +21,14 @@
   const isoDe = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const hoje = () => isoDe(new Date());
   const diasEntre = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
-  const CORES = [
+  const CORES_PADRAO = [
     ["#E3F0FD", "#1F6CB0"], ["#EFE8FC", "#6B46C1"], ["#FFEADF", "#C2491D"], ["#E4F7EC", "#1B7A45"],
     ["#FDEBF4", "#C2367F"], ["#FFF4D2", "#9A6B00"], ["#EEF0F1", "#4A443C"], ["#E2F5F4", "#16756F"],
   ];
+  // mesma paleta da Linha editorial (painel.html); [fundo, forte]
+  const CORES = new Proxy([], { get: (o, k) => { const c = window.CORES_ETIQUETAS || CORES_PADRAO; return typeof c[k] === "function" ? c[k].bind(c) : c[k]; } });
   const SEM = { id: "", nome: "Sem série", cor: 6, tipo: "nenhum" };
-  const METAS_PADRAO = { seguidores: 5000, seguidores_ate: "2027-03-31", lista: 300, lista_ate: "2027-01-31", palavra_lista: "SISTEMA" };
+  const METAS_PADRAO = { seguidores: 5000, seguidores_ate: "2027-03-31", lista: 300, lista_ate: "2027-01-31" };
   const FORMATO = { reel: "Reel", carrossel: "Carrossel", foto: "Foto", video: "Vídeo" };
 
   let cache = { conta: null, posts: null, linha: null, metas: null };
@@ -138,7 +140,7 @@
     const ent = somar(dias, "entraram"), sai = somar(dias, "sairam");
     const alc = somar(dias, "alcance"), alcNao = somar(dias, "alcance_nao_seg");
     const vis = somar(dias, "visitas_perfil");
-    const [lista, leads7] = await Promise.all([contarLista(metas.palavra_lista), contar("ig_deliveries", (q) => q.eq("status", "ok").gte("ts", new Date(Date.now() - 7 * 864e5).toISOString()))]);
+    const [lista, leads7] = await Promise.all([contar("ig_leads"), contar("ig_deliveries", (q) => q.eq("status", "ok").gte("ts", new Date(Date.now() - 7 * 864e5).toISOString()))]);
     if (minha !== vez) return;
 
     const cartao = (rot, valor, nota, i) =>
@@ -158,9 +160,8 @@
         '<details><summary class="igp-dica" style="cursor:pointer;margin-top:10px">Mudar as metas</summary><div class="ige-editar">' +
           '<label>Seguidores<input type="number" min="1" data-meta="seguidores" value="' + metas.seguidores + '"></label>' +
           '<label>Até<input type="date" data-meta="seguidores_ate" value="' + metas.seguidores_ate + '"></label>' +
-          '<label>Lista de espera<input type="number" min="1" data-meta="lista" value="' + metas.lista + '"></label>' +
+          '<label>Leads das automações<input type="number" min="1" data-meta="lista" value="' + metas.lista + '"></label>' +
           '<label>Até<input type="date" data-meta="lista_ate" value="' + metas.lista_ate + '"></label>' +
-          '<label>Palavra da lista<input type="text" data-meta="palavra_lista" value="' + esc(metas.palavra_lista) + '"></label>' +
           '<button type="button" class="btn-salvar-quadro" data-ige="salvar-metas">Salvar</button></div></details>' +
       "</div></div></div>" +
 
@@ -168,8 +169,8 @@
         cartao("Ganho líquido", sinal(ent - sai), "30 dias · entraram " + nBR(ent) + ", saíram " + nBR(sai), 0) +
         cartao("Alcance", nBR(alc), "soma dos 30 dias · " + pct(alcNao, alc) + "% de quem não te segue", 1) +
         cartao("Visitas ao perfil", nBR(vis), vis ? pct(ent, vis) + "% das visitas viraram seguidor" : "30 dias", 2) +
-        cartao("Lista de espera", lista === null ? "Sem dados" : nBR(lista) + " / " + nBR(metas.lista),
-          "comentaram " + esc(metas.palavra_lista) + " · meta até " + diaCurto(metas.lista_ate), 3) +
+        cartao("Leads das automações", lista === null ? "Sem dados" : nBR(lista) + " / " + nBR(metas.lista),
+          "comentaram a palavra de qualquer automação · meta até " + diaCurto(metas.lista_ate), 3) +
       "</div>" +
       '<p class="ige-linha-auto">Automações: ' + (leads7 === null ? "sem dados" : nBR(leads7) + " DMs entregues nos últimos 7 dias") + ".</p>" +
 
@@ -203,7 +204,6 @@
       return count || 0;
     } catch (e) { return null; }
   }
-  const contarLista = (palavra) => contar("ig_leads", (q) => q.ilike("last_keyword", "%" + (palavra || "SISTEMA") + "%"));
 
   function graficoLiquido(dias) {
     if (!dias.length) return '<p class="igp-dica">Sem dados.</p>';
@@ -244,7 +244,9 @@
     if (!(await preparar(box, series)) || minha !== vez) return;
     const per = periodo(periodoSeries);
     const linha = cache.linha;
-    const doPeriodo = cache.posts.filter((p) => { const d = String(p.publicado_em).slice(0, 10); return d >= per.de && d <= per.ate; });
+    const noPeriodo = cache.posts.filter((p) => { const d = String(p.publicado_em).slice(0, 10); return d >= per.de && d <= per.ate; });
+    const doPeriodo = noPeriodo.filter((p) => !p.teste); // Reel teste não aparece no feed: fica fora da conta
+    const nTeste = noPeriodo.length - doPeriodo.length;
 
     // alvo por etiqueta: vagas por semana na linha editorial x semanas do período
     const porSemana = {};
@@ -278,7 +280,7 @@
     const cont = (id) => (grupos[id] || []).length;
     const vit = proprias.find((e) => e.id === "vitrine");
     if (vit && periodoSeries !== "30" && cont("vitrine") < 3) alertas.push(["alerta", "Vitrine pra marca com " + cont("vitrine") + " post" + (cont("vitrine") === 1 ? "" : "s") + " em " + per.nome + ". O plano pede pelo menos 3: é o tipo que mais traz marca sozinha."]);
-    if (proprias.find((e) => e.id === "meu-sistema") && semanasSemSerie("meu-sistema") >= 2) alertas.push(["alerta", "Duas semanas seguidas sem Meu Sistema. É ele que enche a lista de espera do produto."]);
+    if (proprias.find((e) => e.id === "meu-sistema") && semanasSemSerie("meu-sistema") >= 2) alertas.push(["alerta", "Duas semanas seguidas sem Meu Sistema. É ele que vende o seu produto."]);
     const propriosN = total - nPubli;
     if (nPubli && nPubli > Math.floor(propriosN / umaACada)) alertas.push(["alerta", nPubli + " publis pra " + propriosN + " posts seus. O plano pede no máximo 1 publi a cada " + umaACada + " posts."]);
     if (total >= 4 && pct(nSeries, total) < 60) alertas.push(["alerta", "As séries são " + pct(nSeries, total) + "% do feed em " + per.nome + ". O plano pede pelo menos 60% pra publi solta não bagunçar o perfil."]);
@@ -294,7 +296,7 @@
         [["mes", "Este mês"], ["30", "Últimos 30 dias"], ["passado", "Mês passado"]].map(([v, t]) => '<button type="button" class="btn-alternador' + (periodoSeries === v ? " ativo" : "") + '" data-per="' + v + '">' + t + "</button>").join("") +
       "</div></div>" +
 
-      '<div class="cartao"><h2>Equilíbrio do feed</h2><p class="igp-dica">' + total + " posts em " + per.nome + ": " + nSeries + " das séries, " + nPubli + " publi" + (nPubli === 1 ? "" : "s") + (nSem ? ", " + nSem + " sem série" : "") + ". A linha marca os 60% que o plano pede pras séries.</p>" +
+      '<div class="cartao"><h2>Equilíbrio do feed</h2><p class="igp-dica">' + total + " posts em " + per.nome + ": " + nSeries + " das séries, " + nPubli + " publi" + (nPubli === 1 ? "" : "s") + (nSem ? ", " + nSem + " sem série" : "") + (nTeste ? " (mais " + nTeste + " Reel" + (nTeste === 1 ? "" : "s") + " teste fora da conta)" : "") + ". A linha marca os 60% que o plano pede pras séries.</p>" +
         '<div class="ige-composicao">' + linhas.filter((l) => l.lista.length).map((l) => '<i title="' + esc(l.e.nome) + ": " + l.lista.length + '" style="width:' + (l.lista.length / Math.max(1, total)) * 100 + "%;background:" + (l.e.id ? corDe(l.e) : "#C9C3BA") + '"></i>').join("") + "<b></b></div>" +
         '<div class="ige-alertas" style="margin-top:14px">' + alertas.map(([t, txt]) => '<p class="rot-aviso ' + t + '">' + esc(txt) + "</p>").join("") + "</div>" +
       "</div>" +
@@ -353,7 +355,8 @@
     if (!(await preparar(box, posts)) || minha !== vez) return;
     const campo = (ORDENS.find((o) => o[0] === filtro.ordem) || ORDENS[0])[2];
     let lista = cache.posts.filter((p) =>
-      (filtro.serie === "*" || (p.serie || "") === filtro.serie) && (filtro.formato === "*" || p.formato === filtro.formato));
+      (filtro.serie === "*" || (p.serie || "") === filtro.serie) &&
+      (filtro.formato === "*" || (filtro.formato === "teste" ? p.teste : p.formato === filtro.formato && (filtro.formato !== "reel" || !p.teste))));
     if (campo) lista = lista.filter((p) => p[campo] != null).sort((a, b) => (b[campo] || 0) - (a[campo] || 0));
     const opcoesSerie = ['<option value="">Sem série</option>'].concat(etiquetas().map((e) => '<option value="' + esc(e.id) + '">' + esc(e.nome) + "</option>")).join("");
 
@@ -362,7 +365,7 @@
       '<div class="ige-filtros">' +
         '<div class="ige-ordem">' + ORDENS.map(([v, t]) => '<button type="button" class="btn-alternador' + (filtro.ordem === v ? " ativo" : "") + '" data-ordem="' + v + '">' + t + "</button>").join("") + "</div>" +
         '<select data-f="serie" aria-label="Filtrar por série"><option value="*">Todas as séries</option>' + opcoesSerie + "</select>" +
-        '<select data-f="formato" aria-label="Filtrar por formato"><option value="*">Todos os formatos</option><option value="reel">Reels</option><option value="carrossel">Carrosséis</option><option value="foto">Fotos</option></select>' +
+        '<select data-f="formato" aria-label="Filtrar por formato"><option value="*">Todos os formatos</option><option value="reel">Reels no feed</option><option value="teste">Reels teste</option><option value="carrossel">Carrosséis</option><option value="foto">Fotos</option></select>' +
       "</div>" +
       (filtro.ordem === "seguidores_ganhos" ? '<p class="rot-aviso alerta" style="margin:0 0 14px">A Meta só informa seguidores ganhos em carrossel e foto, então os Reels ficam fora deste ranking.</p>' : "") +
       (lista.length ? '<div class="ige-grade">' + lista.slice(0, filtro.qtd).map((p, i) => cartaoPost(p, campo ? i + 1 : null, campo, opcoesSerie)).join("") + "</div>" : '<div class="lb-vazio">Nenhum post com esse filtro.</div>') +
@@ -400,6 +403,7 @@
         (p.miniatura ? '<img src="' + esc(p.miniatura) + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
         '<span class="ige-formato">' + esc(FORMATO[p.formato] || p.formato) + " · " + diaCurto(p.publicado_em) + "</span>" +
         (pos ? '<span class="ige-pos">' + pos + "º</span>" : "") +
+        (p.teste ? '<span class="ige-teste" title="Reel fora do feed: só aparece pra quem não te segue">Reel teste</span>' : "") +
       "</a>" +
       '<div class="ige-post-corpo">' +
         '<select data-trocar-serie="' + esc(p.media_id) + '" aria-label="Série do post" style="background:' + c[0] + ";color:" + c[1] + '">' +

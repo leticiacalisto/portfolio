@@ -4,7 +4,7 @@
 //    Brainstorm com um clique) e as marcas que te marcaram (vira
 //    oportunidade no Comercial).
 //  - Pessoas: todo mundo que interagiu (comentários + automações), com a
-//    lista de espera do Meu Sistema, contato e onde parou. Baixa em CSV.
+//    os leads de qualquer automação, contato e onde parou. Baixa em CSV.
 // Dados: ig_comentarios, ig_marcacoes (ig-coleta), ig_leads, ig_deliveries,
 // ig_automations, ig_posts. Brainstorm pela ponte window.brainstorm.
 // =====================================================================
@@ -41,8 +41,8 @@
       sb.from("ig_marcacoes").select("*").order("ts", { ascending: false }).limit(200),
       sb.from("ig_posts").select("media_id, link, miniatura, serie, legenda, publicado_em").limit(400),
       sb.from("ig_leads").select("*").order("updated_at", { ascending: false }).limit(5000),
-      sb.from("ig_automations").select("id, nome"),
-      sb.from("ig_deliveries").select("ig_user_id, status, ts").gte("ts", desde).limit(10000),
+      sb.from("ig_automations").select("id, nome, keyword"),
+      sb.from("ig_deliveries").select("ig_user_id, automation_id, status, ts").gte("ts", desde).limit(10000),
       sb.from("empresas").select("id, nome, instagram"),
       sb.from("painel_config").select("valor").eq("chave", "linha_editorial").maybeSingle(),
     ]);
@@ -51,6 +51,7 @@
       com: com.data || [], marc: marc.data || [], leads: leads.data || [], entregas: entregas.data || [],
       posts: new Map((posts.data || []).map((p) => [p.media_id, p])),
       auts: new Map((auts.data || []).map((a) => [a.id, a.nome])),
+      kws: new Map((auts.data || []).map((a) => [a.id, String(a.keyword || "").split(",")[0].trim().toUpperCase()])),
       empresas: empresas.data || [],
       etiquetas: ((linha.data && linha.data.valor && linha.data.valor.etiquetas) || []),
     };
@@ -254,13 +255,20 @@
       p.origens.add("Comentou");
       if (!p.ult || x.ts > p.ult) { p.ult = x.ts; p.ultTexto = x.texto; }
     });
-    const dmsPor = new Map();
-    c.entregas.forEach((d) => { if (d.status === "ok") dmsPor.set(d.ig_user_id, (dmsPor.get(d.ig_user_id) || 0) + 1); });
+    // cada pessoa pode ter passado por várias automações (ROTEIRO, SISTEMA...): junta todas
+    const dmsPor = new Map(), autsPor = new Map();
+    c.entregas.forEach((d) => {
+      if (d.status !== "ok") return;
+      dmsPor.set(d.ig_user_id, (dmsPor.get(d.ig_user_id) || 0) + 1);
+      if (d.automation_id) { if (!autsPor.has(d.ig_user_id)) autsPor.set(d.ig_user_id, new Set()); autsPor.get(d.ig_user_id).add(d.automation_id); }
+    });
     c.leads.forEach((l) => {
       const p = pegar(l.username || l.ig_user_id);
       p.lead = l; p.origens.add("Automação");
       if (l.last_keyword) String(l.last_keyword).split(",").forEach((k) => k.trim() && p.palavras.add(k.trim().toUpperCase()));
       p.dms = dmsPor.get(l.ig_user_id) || 0;
+      p.automacoes = new Set([...(autsPor.get(l.ig_user_id) || []), ...(l.automation_id ? [l.automation_id] : [])]);
+      p.automacoes.forEach((id) => { const k = c.kws.get(id); if (k) p.palavras.add(k); });
       if (!p.ult || l.updated_at > p.ult) p.ult = l.updated_at;
     });
     return [...mapa.values()].sort((a, b) => String(b.ult).localeCompare(String(a.ult)));
@@ -271,28 +279,31 @@
   async function pessoas(box) {
     const minha = ++vez;
     if (!(await preparar(box)) || minha !== vez) return;
-    const metas = Object.assign({ lista: 300, palavra_lista: "SISTEMA" }, (await lerMetas()) || {});
+    const metas = Object.assign({ lista: 300 }, (await lerMetas()) || {});
     if (minha !== vez) return;
-    const palavra = String(metas.palavra_lista || "SISTEMA").toUpperCase();
     const todas = montarPessoas();
-    const naLista = todas.filter((p) => p.palavras.has(palavra));
+    const naLista = todas.filter((p) => p.lead);
+    const porPalavra = new Map();
+    naLista.forEach((p) => p.palavras.forEach((k) => porPalavra.set(k, (porPalavra.get(k) || 0) + 1)));
+    const palavras = [...porPalavra.entries()].sort((a, b) => b[1] - a[1]);
     const comContato = todas.filter((p) => contato(p.lead));
     const busca = norm(filtroP.busca);
     let lista = todas.filter((p) =>
-      (filtroP.tipo === "todos" || (filtroP.tipo === "lista" && p.palavras.has(palavra)) || (filtroP.tipo === "contato" && contato(p.lead)) ||
+      (filtroP.tipo === "todos" || (filtroP.tipo === "lista" && p.lead) || (filtroP.tipo.startsWith("kw:") && p.palavras.has(filtroP.tipo.slice(3))) || (filtroP.tipo === "contato" && contato(p.lead)) ||
         (filtroP.tipo === "semresp" && p.semResp > 0) || (filtroP.tipo === "fas" && p.comentarios >= 2)) &&
       (!busca || norm(p.username).includes(busca)));
-    const filtros = [["todos", "Todas", todas.length], ["lista", "Lista " + palavra, naLista.length], ["contato", "Com contato", comContato.length],
+    const filtros = [["todos", "Todas", todas.length], ["lista", "Pelas automações", naLista.length], ["contato", "Com contato", comContato.length],
       ["semresp", "Sem resposta", todas.filter((p) => p.semResp > 0).length], ["fas", "Comentaram 2+", todas.filter((p) => p.comentarios >= 2).length]];
 
     box.innerHTML =
       topo("Todo mundo que comentou ou passou pelas automações nos últimos 90 dias") +
-      '<div class="cartao"><div class="ige-meta"><div><h2>Lista de espera do ' + esc(palavra === "SISTEMA" ? "Meu Sistema" : palavra) + "</h2>" +
-        '<p class="igp-dica">Quem comentou ' + esc(palavra) + " e recebeu a DM. Meta do plano: " + nBR(metas.lista) + " até " + diaCurto((metas.lista_ate || "2027-01-31") + "T12:00:00") + ".</p>" +
+      '<div class="cartao"><div class="ige-meta"><div><h2>Leads das automações</h2>' +
+        '<p class="igp-dica">Quem comentou a palavra de qualquer automação (ROTEIRO, SISTEMA, o que for) e recebeu a DM. Meta: ' + nBR(metas.lista) + " até " + diaCurto((metas.lista_ate || "2027-01-31") + "T12:00:00") + ".</p>" +
         '<div class="ige-meta-num" style="margin-top:14px">' + nBR(naLista.length) + " <small>de " + nBR(metas.lista) + "</small></div>" +
         '<div class="ige-progresso"><i style="width:' + Math.min(100, (naLista.length / Math.max(1, metas.lista)) * 100) + '%"></i></div></div>' +
-        '<div><p class="igp-dica">' + (naLista.length ? nBR(naLista.filter((p) => contato(p.lead)).length) + " deixaram e-mail ou telefone." :
-          "Ainda ninguém. Crie em Automações uma com a palavra " + esc(palavra) + " e use a chamada \"Comenta " + esc(palavra) + "\" nos posts do Meu Sistema.") + "</p></div></div></div>" +
+        '<div>' + (naLista.length ? '<p class="igp-dica">' + nBR(naLista.filter((p) => contato(p.lead)).length) + " deixaram e-mail ou telefone. Por palavra:</p>" +
+          '<div class="igc-palavras">' + palavras.map(([k, n]) => '<button type="button" class="igc-tag' + (filtroP.tipo === "kw:" + k ? " ok" : "") + '" data-tipo="kw:' + esc(k) + '">' + esc(k) + " · " + n + "</button>").join("") + "</div>"
+          : '<p class="igp-dica">Ainda ninguém. Crie uma automação em Automações (ex.: palavra ROTEIRO) e use "Comenta ROTEIRO" no post: cada pessoa que comentar entra aqui.</p>') + "</div></div></div>" +
       '<div class="ige-filtros">' +
         '<div class="ige-ordem">' + filtros.map(([v, t, n]) => '<button type="button" class="btn-alternador' + (filtroP.tipo === v ? " ativo" : "") + '" data-tipo="' + v + '">' + t + " <small>" + n + "</small></button>").join("") + "</div>" +
         '<input type="search" class="igc-busca" placeholder="Buscar @" value="' + esc(filtroP.busca) + '" aria-label="Buscar pessoa">' +
@@ -304,7 +315,7 @@
           return '<tr><td><a href="' + perfil(p.username) + '" target="_blank" rel="noopener"><b>@' + esc(p.username) + "</b></a>" + (p.ultTexto ? '<div class="igc-ultimo">' + esc(p.ultTexto.slice(0, 60)) + "</div>" : "") + "</td>" +
             "<td>" + [...p.origens].join(" + ") + "</td>" +
             "<td>" + [...p.palavras].map((k) => '<span class="igc-tag">' + esc(k) + "</span>").join(" ") + "</td>" +
-            "<td>" + esc(l && l.automation_id ? cache.auts.get(l.automation_id) || "" : "") + "</td>" +
+            "<td>" + esc(p.automacoes ? [...p.automacoes].map((id) => cache.auts.get(id) || "").filter(Boolean).join(", ") : "") + "</td>" +
             "<td>" + esc(ondeParou(l)) + "</td>" +
             "<td>" + esc(contato(l)) + "</td>" +
             '<td class="num">' + (p.comentarios || "") + (p.semResp ? ' <span class="igc-falta">(' + p.semResp + " sem resp.)</span>" : "") + "</td>" +
@@ -321,20 +332,20 @@
     campo.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { filtroP.busca = campo.value; pessoas(box).then(() => { const c2 = box.querySelector(".igc-busca"); c2.focus(); c2.setSelectionRange(c2.value.length, c2.value.length); }); }, 250); });
     const mais = box.querySelector('[data-igc="mais"]');
     if (mais) mais.addEventListener("click", () => { filtroP.qtd += 50; pessoas(box); });
-    box.querySelector('[data-igc="csv"]').addEventListener("click", () => baixarCsv(lista, palavra));
+    box.querySelector('[data-igc="csv"]').addEventListener("click", () => baixarCsv(lista));
   }
 
   async function lerMetas() {
     try { const { data } = await sb.from("painel_config").select("valor").eq("chave", "ig_estrategia").maybeSingle(); return data ? data.valor : null; } catch (e) { return null; }
   }
 
-  function baixarCsv(lista, palavra) {
-    const col = ["username", "perfil", "origem", "palavras", "na_lista_" + palavra.toLowerCase(), "automacao", "onde_parou", "email", "telefone", "comentarios", "sem_resposta", "ultima_vez", "ultimo_comentario"];
+  function baixarCsv(lista) {
+    const col = ["username", "perfil", "origem", "palavras", "lead_de_automacao", "automacao", "onde_parou", "email", "telefone", "comentarios", "sem_resposta", "ultima_vez", "ultimo_comentario"];
     const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
     const linhas = lista.map((p) => {
       const l = p.lead || {};
-      return [p.username, perfil(p.username), [...p.origens].join(" + "), [...p.palavras].join(", "), p.palavras.has(palavra) ? "sim" : "não",
-        l.automation_id ? cache.auts.get(l.automation_id) || "" : "", ondeParou(p.lead), l.email || "", l.telefone || "", p.comentarios, p.semResp,
+      return [p.username, perfil(p.username), [...p.origens].join(" + "), [...p.palavras].join(", "), p.lead ? "sim" : "não",
+        p.automacoes ? [...p.automacoes].map((id) => cache.auts.get(id) || "").filter(Boolean).join(", ") : "", ondeParou(p.lead), l.email || "", l.telefone || "", p.comentarios, p.semResp,
         p.ult ? new Date(p.ult).toLocaleString("pt-BR") : "", p.ultTexto].map(q).join(";");
     });
     const blob = new Blob(["﻿" + col.join(";") + "\n" + linhas.join("\n")], { type: "text/csv;charset=utf-8" });

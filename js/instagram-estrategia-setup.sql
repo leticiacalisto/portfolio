@@ -51,6 +51,8 @@ create table if not exists public.ig_posts (
   atualizado      timestamptz not null default now()
 );
 create index if not exists idx_ig_posts_data on public.ig_posts (publicado_em desc);
+-- Reel fora do feed (Reel teste: só aparece pra quem não te segue)
+alter table public.ig_posts add column if not exists teste boolean not null default false;
 
 -- Série escolhida no editor da Publicação (vai junto pro ig_posts quando publica)
 alter table public.pub_posts add column if not exists serie text;
