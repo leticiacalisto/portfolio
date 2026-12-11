@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O prompt do meu roteiro na Dola | Letícia Calisto</title>
+<meta name="description" content="O passo a passo e os prompts que eu uso na Dola pra transformar o briefing da marca num roteiro com link, mood board e troca de idioma.">
+<meta name="theme-color" content="#FAF5EC">
+<meta property="og:title" content="O roteiro que a marca recebe de mim">
+<meta property="og:description" content="Passo a passo e prompts pra copiar e fazer o teu na Dola.">
+<meta property="og:image" content="https://www.leticiacalisto.com/dola/og.jpg">
+<link rel="icon" href="../imagens/icone.svg" type="image/svg+xml">
+<link rel="icon" href="../imagens/icone-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../imagens/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Instrument+Serif:ital@1&family=Inter+Tight:wght@500;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* Marca da @byleticiaacalisto (marrom, fundo creme, Inter Tight + Instrument Serif + Caveat)
+   com o roxo da Dola como destaque, igual ao título do vídeo. */
+:root{
+  --fundo:#FAF5EC; --creme:#EFE3C6; --marrom:#4A3226; --marrom-rgb:74,50,38;
+  --roxo:#7234C7; --roxo-claro:#F1E8FC; --escuro:#1E1630;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--fundo)}
+body{
+  min-height:100vh;background:var(--fundo);color:var(--marrom);
+  font-family:"Inter Tight",system-ui,-apple-system,sans-serif;font-weight:500;
+  -webkit-font-smoothing:antialiased;line-height:1.5;
+}
+.pagina{max-width:560px;margin:0 auto;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+
+
+.corpo{padding:0 22px}
+.selo{
+  display:flex;align-items:center;justify-content:center;gap:8px;padding-top:calc(34px + env(safe-area-inset-top));
+  font-size:13px;font-weight:700;letter-spacing:.02em;color:rgba(var(--marrom-rgb),.75);
+}
+.selo img{width:22px;height:22px}
+h1{
+  margin-top:14px;text-align:center;font-size:clamp(30px,8.4vw,44px);line-height:1.02;letter-spacing:-.045em;font-weight:900;
+}
+h1 em{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-style:italic;letter-spacing:-.01em;font-size:.92em;margin-bottom:4px}
+h1 mark{background:var(--roxo);color:#fff;padding:0 .14em;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.intro{margin:16px auto 0;max-width:40ch;text-align:center;font-size:16px;color:rgba(var(--marrom-rgb),.85)}
+.intro b{font-weight:800;color:var(--marrom)}
+
+.botao{
+  display:flex;align-items:center;justify-content:center;gap:10px;margin:22px auto 0;
+  min-height:58px;padding:0 26px;border-radius:999px;max-width:340px;
+  background:var(--roxo);color:#fff;text-decoration:none;font-weight:800;font-size:16.5px;letter-spacing:-.01em;
+  transition:transform .15s,box-shadow .15s;box-shadow:0 12px 26px -14px rgba(114,52,199,.8);
+}
+.botao:hover{transform:translateY(-2px)}
+.botao:active{transform:scale(.98)}
+.botao svg{width:19px;height:19px}
+.obs{text-align:center;font-size:13px;margin-top:8px;color:rgba(var(--marrom-rgb),.6)}
+
+/* passos */
+.passos{margin-top:40px;display:flex;flex-direction:column;gap:18px;counter-reset:passo}
+.passo{background:#fff;border-radius:22px;padding:22px 20px 20px;box-shadow:0 1px 0 rgba(var(--marrom-rgb),.06),0 14px 30px -24px rgba(var(--marrom-rgb),.5)}
+.passo-topo{display:flex;align-items:baseline;gap:10px}
+.num{font-family:"Caveat",cursive;font-weight:700;font-size:30px;line-height:1;color:var(--roxo);flex:none}
+h2{font-size:21px;font-weight:900;letter-spacing:-.035em;line-height:1.15}
+h2 em{font-family:"Instrument Serif",serif;font-weight:400;font-style:italic;letter-spacing:0;font-size:1.1em}
+.passo p{margin-top:10px;font-size:15.5px;color:rgba(var(--marrom-rgb),.88)}
+.passo p b{font-weight:800;color:var(--marrom)}
+.passo ol{margin:12px 0 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:sub}
+.passo ol li{position:relative;padding-left:30px;font-size:15.5px;counter-increment:sub}
+.passo ol li::before{
+  content:counter(sub);position:absolute;left:0;top:1px;width:21px;height:21px;border-radius:50%;
+  background:var(--roxo-claro);color:var(--roxo);font-weight:800;font-size:12px;display:grid;place-items:center;
+}
+.passo ol li b{font-weight:800}
+.dica{
+  margin-top:14px;padding:10px 14px;border-radius:14px;background:var(--creme);
+  font-size:14.5px;line-height:1.45;
+}
+.dica i{font-family:"Caveat",cursive;font-style:normal;font-weight:700;font-size:19px;margin-right:4px}
+
+.campo{display:block;margin-top:16px;font-size:13.5px;font-weight:800}
+.campo span{font-weight:500;opacity:.65}
+.campo-input{display:block;width:100%;margin-top:6px;min-height:48px;padding:0 16px;border-radius:14px;border:1.5px solid rgba(74,50,38,.18);background:var(--fundo);font:inherit;font-size:16px;color:var(--marrom);outline:none;transition:border-color .2s}
+.campo-input:focus{border-color:var(--roxo)}
+#zap-texto.ok{color:#fff;background:rgba(185,147,240,.28);border-radius:4px;padding:0 3px}
+/* caixa do prompt */
+.prompt{margin-top:16px;border-radius:18px;background:var(--escuro);color:#F4EEFC;overflow:hidden}
+.prompt-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 0 16px}
+.prompt-rotulo{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#B993F0}
+.copiar{
+  display:inline-flex;align-items:center;gap:7px;border:0;cursor:pointer;
+  min-height:40px;padding:0 16px;border-radius:999px;background:#fff;color:var(--escuro);
+  font:inherit;font-weight:800;font-size:14px;transition:transform .15s,background .2s,color .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.copiar:active{transform:scale(.96)}
+.copiar svg{width:16px;height:16px}
+.copiar.ok{background:var(--roxo);color:#fff}
+.prompt-texto{padding:12px 16px 18px;font-size:14.5px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word;user-select:all;-webkit-user-select:all}
+
+.rodape{margin-top:40px;text-align:center;font-size:13px;color:rgba(var(--marrom-rgb),.65)}
+.rodape i{display:block;font-family:"Caveat",cursive;font-style:normal;font-weight:700;font-size:24px;color:var(--marrom);margin-bottom:4px}
+.rodape a{color:var(--marrom);font-weight:800;text-decoration:none}
+.rodape small{display:block;margin-top:10px;font-size:11.5px;opacity:.75}
+
+@keyframes sobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.anima{animation:sobe .5s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.anima{animation:none}.botao,.copiar{transition:none}}
+</style>
+</head>
+<body>
+<main class="pagina">
+
+  <div class="corpo">
+    <div class="selo anima"><img src="dola.png" alt="" width="22" height="22"> feito na Dola</div>
+
+    <h1 class="anima"><em>pra fazer o teu na Dola:</em><mark>passo a passo</mark></h1>
+
+    <p class="intro anima">Aqui tá o passo a passo do vídeo e os prompts pra tu copiar. Você manda o <b>briefing da marca</b> e a Dola monta um roteiro com link, mood board, cores, gancho em destaque e troca de idioma.</p>
+
+    <a class="botao anima" href="https://www.dola.com/download" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+      Baixar a Dola no computador
+    </a>
+    <p class="obs">É de graça pra baixar. Usa o app de computador, que é onde tem o Work Mode.</p>
+
+    <div class="passos">
+
+      <section class="passo">
+        <div class="passo-topo"><span class="num">01</span><h2>Abre a Dola no <em>Work Mode</em></h2></div>
+        <ol>
+          <li>Abre a <b>Dola no computador</b> e entra no <b>Work Mode</b> (no app em português aparece como <b>Trabalho</b>).</li>
+          <li>Sobe o <b>PDF do briefing</b> que a marca te mandou.</li>
+          <li>Escolhe a <b>Skill HTML</b>.</li>
+          <li>Cola o prompt abaixo e manda.</li>
+        </ol>
+        <div class="prompt">
+          <div class="prompt-topo"><span class="prompt-rotulo">Prompt 1 · o roteiro</span><button class="copiar" type="button" data-alvo="p1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copiar</span></button></div>
+          <div class="prompt-texto" id="p1">Vou te enviar o briefing que eu recebi da marca. Com a Skill HTML, cria uma página de roteiro UGC pra eu mandar pra marca aprovar, com: 1) no topo, o nome da marca, o produto e uma ficha com duração, objetivo e onde o vídeo vai rodar; 2) um mood board com o clima do vídeo, as cores da marca (em hex) e as fontes; 3) o gancho em destaque, num bloco escuro; 4) as cenas numeradas, cada uma com o que aparece, o que eu falo e o texto na tela. Usa as cores da marca só como destaque, fundo claro e uma fonte limpa, e deixa fácil de ler no celular. Não inventa nada que não esteja no briefing: o que faltar, lista no fim em "Para confirmar com a marca".</div>
+        </div>
+      </section>
+
+      <section class="passo">
+        <div class="passo-topo"><span class="num">02</span><h2>Ajusta <em>conversando</em></h2></div>
+        <p>A página fica pronta e você vai pedindo ajustes até ficar do teu jeitinho. Esse foi o ajuste que eu pedi no vídeo, pra marca poder ler em inglês:</p>
+        <div class="prompt">
+          <div class="prompt-topo"><span class="prompt-rotulo">Prompt 2 · o ajuste</span><button class="copiar" type="button" data-alvo="p2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copiar</span></button></div>
+          <div class="prompt-texto" id="p2">Agora coloca no topo um botão pra alternar entre português e inglês, com o roteiro inteiro traduzido, e usa as cores da marca nos destaques.</div>
+        </div>
+        <div class="dica"><i>dica:</i> pode pedir do teu jeito também, tipo "troca a fonte", "deixa o gancho maior" ou "tira essa cena".</div>
+      </section>
+
+      <section class="passo">
+        <div class="passo-topo"><span class="num">03</span><h2>Extra: pra <em>editar e receber comentários</em></h2></div>
+        <p>Com esse pedido, você consegue <b>editar o roteiro direto na página</b> e a marca <b>comenta cena por cena</b>. Os comentários chegam prontos no teu WhatsApp. Não precisa de login nem de servidor.</p>
+        <label class="campo" for="zap">Teu WhatsApp com DDD <span>(entra sozinho no prompt)</span></label>
+        <input class="campo-input" id="zap" type="tel" inputmode="numeric" autocomplete="off" placeholder="ex.: 48 99999-9999">
+        <div class="prompt">
+          <div class="prompt-topo"><span class="prompt-rotulo">Prompt 3 · editar e comentar</span><button class="copiar" type="button" data-alvo="p4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copiar</span></button></div>
+          <div class="prompt-texto" id="p4">Agora quero duas coisas nessa página, sem servidor e sem login, mantendo o visual que já está.
+1) Modo edição só pra mim: quando eu abrir o link com ?editar no fim do endereço, aparece uma barrinha discreta no topo com o botão "Editar textos". Clicando nele, todos os textos do roteiro ficam editáveis direto na página: título, ficha, cenas, falas e texto na tela. Quando eu terminar, o botão "Baixar versão nova" baixa o arquivo HTML já com as minhas mudanças, pra eu subir no lugar do antigo. Sem o ?editar, ninguém vê essa barrinha.
+2) Comentários da marca: embaixo de cada cena, um botão "Comentar esta cena" que abre uma caixinha de texto. O que a marca escrever fica guardado no navegador dela até ela enviar. No fim da página, coloca um campo de comentário geral e o botão "Enviar comentários", que junta tudo numa mensagem só, organizada por cena (número, nome da cena e o comentário), e abre o WhatsApp <span id="zap-texto">[teu número com DDD, só números, ex.: 5548999999999]</span> com a mensagem pronta. Coloca também um botão "Aprovar roteiro" que abre o WhatsApp com "Roteiro aprovado ✅" e o nome do roteiro.</div>
+        </div>
+        <div class="dica"><i>como usar:</i> pra editar, abre o teu link com <b>?editar</b> no fim (ex.: teusite.com/roteiro<b>?editar</b>), muda o que quiser, baixa a versão nova e sobe no lugar da antiga. Se o roteiro tiver inglês, pede pra Dola atualizar a tradução depois.</div>
+      </section>
+
+      <section class="passo">
+        <div class="passo-topo"><span class="num">04</span><h2>Exporta e <em>manda o link</em></h2></div>
+        <ol>
+          <li><b>Exporta</b> o arquivo HTML pela Dola.</li>
+          <li>Sobe na <b>tua hospedagem</b> (o teu site, por exemplo).</li>
+          <li>Manda o <b>link</b> pra marca. Ela abre no celular, no idioma dela, com tudo num lugar só.</li>
+        </ol>
+      </section>
+
+      <section class="passo">
+        <div class="passo-topo"><span class="num">05</span><h2>Bônus: o <em>checklist de gravação</em></h2></div>
+        <p>Na mesma conversa, pede pra Dola ler o briefing de novo e usa a função de <b>criar PDF</b>. Ela separa tudo que você não pode esquecer: a cor da roupa, o B-roll obrigatório, a frase da legenda, a fonte da marca, o que pode e o que não pode aparecer.</p>
+        <div class="prompt">
+          <div class="prompt-topo"><span class="prompt-rotulo">Prompt 4 · o checklist</span><button class="copiar" type="button" data-alvo="p3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copiar</span></button></div>
+          <div class="prompt-texto" id="p3">Agora lê o briefing de novo e cria um PDF separado do roteiro: o meu checklist de gravação. Separa tudo que eu não posso esquecer: cor de roupa pedida ou proibida, os B-rolls obrigatórios, as frases e hashtags que precisam estar na legenda, as falas obrigatórias, a tipografia e as cores da marca, o que eu posso e o que eu não posso falar ou mostrar, formato, duração e prazo de entrega. Organiza em caixinhas pra eu conferir depois de gravar, e cita em cada item de qual parte do briefing ele saiu.</div>
+        </div>
+        <div class="dica"><i>dica:</i> grava com ele do lado e, no fim, confere se marcou todas as caixinhas.</div>
+      </section>
+
+    </div>
+
+    <a class="botao" href="https://www.dola.com/download" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+      Baixar a Dola
+    </a>
+    <p class="obs">As conversas sincronizam com o celular, então dá pra continuar de onde você tiver.</p>
+
+    <footer class="rodape">
+      <i>bora fazer o teu?</i>
+      Me conta como ficou no <a href="https://www.tiktok.com/@byleticiacalisto" target="_blank" rel="noopener">@byleticiacalisto</a>
+      <small>Conteúdo em parceria com a Dola.</small>
+    </footer>
+  </div>
+</main>
+
+<script>
+var zap=document.getElementById('zap'),zapTexto=document.getElementById('zap-texto'),zapPadrao=zapTexto.textContent;
+zap.addEventListener('input',function(){
+  var n=zap.value.replace(/\D/g,'');
+  if(n.length>=10&&n.length<=11)n='55'+n;
+  var ok=n.length>=12;
+  zapTexto.textContent=ok?n:zapPadrao;zapTexto.classList.toggle('ok',ok);
+});
+document.querySelectorAll('.copiar').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var texto=document.getElementById(btn.dataset.alvo).innerText.trim();
+    var rotulo=btn.querySelector('span');
+    function pronto(){
+      btn.classList.add('ok');rotulo.textContent='Copiado!';
+      clearTimeout(btn._t);btn._t=setTimeout(function(){btn.classList.remove('ok');rotulo.textContent='Copiar'},2200);
+    }
+    function reserva(){
+      var area=document.createElement('textarea');
+      area.value=texto;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';
+      document.body.appendChild(area);area.select();area.setSelectionRange(0,texto.length);
+      try{document.execCommand('copy')}catch(e){}
+      document.body.removeChild(area);pronto();
+    }
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(texto).then(pronto,reserva)}else{reserva()}
+  });
+});
+</script>
+</body>
+</html>
