@@ -14,7 +14,7 @@ import { db, ENV, graph, json, podeVerPainel } from "../_shared/ig.ts";
 import { lerConta, PUB, salvarTokensTikTok } from "../_shared/pub.ts";
 
 const ESCOPO_YT = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly";
-const ESCOPO_TK = "user.info.basic,video.upload,video.publish";
+const ESCOPO_TK = "user.info.basic,user.info.profile,user.info.stats,video.list,video.upload,video.publish";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return json({});

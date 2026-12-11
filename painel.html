@@ -4830,6 +4830,12 @@
         </svg>
         <span class="rotulo-item">Instagram</span>
       </button>
+      <button class="item-nav item-pagina" data-tab="cc-tiktok">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 12a4 4 0 1 0 4 4V3c.5 2.5 2.5 4.5 5 5"/>
+        </svg>
+        <span class="rotulo-item">TikTok</span>
+      </button>
       <button class="item-nav item-pagina" data-tab="cc-publicacao">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>
@@ -6374,6 +6380,19 @@
       <div id="igpMetricas"></div>
       <div id="igpAutomacoes" hidden></div>
       <div id="igpEditor" hidden></div>
+    </section>
+    <section id="painel-cc-tiktok" class="painel-aba" hidden>
+      <div class="igp-topo">
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <div class="alternador-visualizacao">
+            <button type="button" class="btn-alternador ativo" data-tk-vista="geral">Visão geral</button>
+            <button type="button" class="btn-alternador" data-tk-vista="series">Séries</button>
+            <button type="button" class="btn-alternador" data-tk-vista="videos">Vídeos</button>
+          </div>
+          <p class="igp-dica" id="tkDica">O placar do TikTok: seguidores e visualizações rumo à meta.</p>
+        </div>
+      </div>
+      <div id="tkConteudo"></div>
     </section>
     <section id="painel-cc-criacao" class="painel-aba" hidden>
       <div class="le-vistas">
@@ -8355,6 +8374,7 @@
     "crm-contratos": "Campanhas",
     "cc-insights": "Metricool",
     "cc-instagram": "Instagram",
+    "cc-tiktok": "TikTok",
     "cc-publicacao": "Publicação",
     "cc-criacao": "Linha editorial",
     "cc-brainstorm": "Brainstorm",
@@ -33652,5 +33672,6 @@ ${videos}`;
 <script src="js/instagram-publico.js"></script>
 <script src="js/instagram-painel.js"></script>
 <script src="js/publicacao-painel.js?v=2026121102"></script>
+<script src="js/tiktok-estrategia.js?v=2026121101"></script>
 </body>
 </html>
