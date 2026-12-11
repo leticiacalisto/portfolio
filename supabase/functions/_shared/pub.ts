@@ -10,10 +10,10 @@
 import { db, ENV } from "./ig.ts";
 
 export const PUB = {
-  YT_CLIENT_ID: Deno.env.get("YT_CLIENT_ID") ?? "",
-  YT_CLIENT_SECRET: Deno.env.get("YT_CLIENT_SECRET") ?? "",
-  TK_CLIENT_KEY: Deno.env.get("TIKTOK_CLIENT_KEY") ?? "",
-  TK_CLIENT_SECRET: Deno.env.get("TIKTOK_CLIENT_SECRET") ?? "",
+  YT_CLIENT_ID: (Deno.env.get("YT_CLIENT_ID") ?? "").trim(),
+  YT_CLIENT_SECRET: (Deno.env.get("YT_CLIENT_SECRET") ?? "").trim(),
+  TK_CLIENT_KEY: (Deno.env.get("TIKTOK_CLIENT_KEY") ?? "").trim(),
+  TK_CLIENT_SECRET: (Deno.env.get("TIKTOK_CLIENT_SECRET") ?? "").trim(),
   // Endereço de volta do "Conectar conta" (cadastre este mesmo link no Google e no TikTok)
   REDIRECT: `${ENV.SUPABASE_URL}/functions/v1/pub-conectar`,
   PAINEL: Deno.env.get("PAINEL_URL") ?? "https://www.leticiacalisto.com/painel.html",
