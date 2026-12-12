@@ -174,7 +174,8 @@
       return;
     }
     box.innerHTML = '<div class="lb-lista">' + automacoes.map((a) => {
-      const palavras = (a.espera_post ? '<span class="lb-tag igp-tag-espera">esperando o vídeo</span>' : "") +
+      const rascunho = !((a.keyword || "").trim() || a.match_any || a.gatilho === "direct") || !((a.flow && a.flow.steps) || []).length;
+      const palavras = (rascunho ? '<span class="lb-tag igp-tag-espera">rascunho: configurar</span>' : "") + (a.espera_post ? '<span class="lb-tag igp-tag-espera">esperando o vídeo</span>' : "") +
         (a.gatilho === "direct" ? '<span class="lb-tag igp-tag-direct">no direct</span>' : "") +
         (a.match_any && a.gatilho !== "direct" ? '<span class="lb-tag">qualquer palavra</span>'
         : (a.keyword || "").split(",").filter(Boolean).map((k) => '<span class="lb-tag">' + esc(k.trim()) + "</span>").join("") || '<span class="lb-tag">sem palavra</span>');
