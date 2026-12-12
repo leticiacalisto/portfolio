@@ -139,7 +139,7 @@
     if (!p) return;
     if (e.target.closest('[data-pub="apagar"]')) {
       if (!confirm("Tirar este post da fila? Os arquivos dele também são apagados. O que já saiu nas redes continua lá.")) return;
-      if (!p.midias_limpas) { await apagarArquivos(p.midias || []); carregarEspaco(); }
+      if (!p.midias_limpas) { await apagarArquivos((p.midias || []).concat(p.opcoes && p.opcoes.capa_arq ? [p.opcoes.capa_arq] : [])); carregarEspaco(); }
       const r = await sb.from("pub_posts").delete().eq("id", p.id);
       if (r.error) return alert("Não consegui apagar: " + r.error.message);
       posts = posts.filter((x) => x.id !== p.id);
@@ -380,6 +380,7 @@
       '<div class="lb-campo igp-campo" style="margin-top:14px"><label for="pubLegenda">Legenda</label>' +
       '<textarea id="pubLegenda" data-campo="legenda" rows="6" placeholder="A legenda que vai junto (a mesma nas redes marcadas)"' + ro + ">" + esc(d.legenda) + "</textarea>" +
       '<span class="igp-contador' + (d.legenda.length > LIMITE_LEGENDA ? " estourou" : "") + '" id="pubLegCont">' + d.legenda.length + "/" + LIMITE_LEGENDA + "</span></div>" +
+      blocoCapa(ro) +
       "</div>";
 
     // Ajustes por rede
@@ -419,6 +420,76 @@
 
     f.innerHTML = h;
     atualizarPrevia();
+  }
+
+  // ---------- Capa ----------
+  // Imagem dela (capa_url, arquivo em opcoes.capa_arq) ou um momento do vídeo (opcoes.capa_ms).
+  const videoDoPost = () => d.midias.find((m) => m.tipo === "video");
+  const temCapa = () => !!videoDoPost() && ((d.redes.includes("ig") && d.formato === "reel") || d.redes.includes("yt") || d.redes.includes("tk"));
+  const modoCapa = () => (d.capa_url || d._capaImagem ? "imagem" : d.opcoes.capa_ms != null ? "momento" : "padrao");
+  let duracaoVideo = 0;
+
+  function blocoCapa(ro) {
+    if (!temCapa()) return "";
+    const modo = modoCapa();
+    const v = videoDoPost();
+    let h = '<div class="lb-campo igp-campo pub-capa" style="margin-top:14px"><label>Capa</label>' +
+      '<div class="alternador-visualizacao" style="display:inline-flex;flex-wrap:wrap">' +
+      [["padrao", "A que a rede escolher"], ["momento", "Um momento do vídeo"], ["imagem", "Minha imagem"]].map(([k, t]) =>
+        '<button type="button" class="btn-alternador' + (modo === k ? " ativo" : "") + '" data-pe="capa-modo" data-v="' + k + '"' + ro + ">" + t + "</button>").join("") +
+      "</div>";
+    if (modo === "momento") {
+      const seg = (d.opcoes.capa_ms || 0) / 1000;
+      h += '<div class="pub-capa-quadros">' +
+        '<figure><video id="pubCapaVideo" src="' + esc(v.url) + "#t=" + seg.toFixed(2) + '" muted playsinline preload="auto"></video><figcaption>No Reels</figcaption></figure>' +
+        '<figure class="grade"><video id="pubCapaGrade" src="' + esc(v.url) + "#t=" + seg.toFixed(2) + '" muted playsinline preload="auto"></video><figcaption>No grid do perfil</figcaption></figure></div>' +
+        '<input type="range" id="pubCapaMs" min="0" max="' + Math.max(1000, Math.round(duracaoVideo * 1000)) + '" step="100" value="' + Math.round(seg * 1000) + '"' + ro + ">" +
+        '<p class="lb-dica" id="pubCapaSeg">Arraste pra escolher o quadro: ' + seg.toFixed(1).replace(".", ",") + " s</p>";
+    } else if (modo === "imagem") {
+      h += d.capa_url
+        ? '<div class="pub-capa-quadros"><figure><img src="' + esc(d.capa_url) + '" alt=""><figcaption>No Reels</figcaption></figure>' +
+          '<figure class="grade"><img src="' + esc(d.capa_url) + '" alt=""><figcaption>No grid do perfil</figcaption></figure></div>' +
+          (ro ? "" : '<button type="button" class="igp-link-sec" data-pe="tirar-capa">Trocar ou tirar a capa</button>')
+        : (ro ? "" : '<label class="pub-envio">' + (enviandoCapa ? "Subindo a capa..." : "+ Escolher a imagem da capa") +
+          '<input type="file" id="pubCapaArquivo" accept="image/jpeg,image/png,image/webp"></label>');
+    }
+    // O que cada rede faz com a capa
+    const notas = [];
+    if (d.redes.includes("ig") && d.formato === "reel") notas.push("Instagram: usa a capa no Reel. No grid do perfil aparece só o meio (3:4), então deixe rosto e título no centro.");
+    if (d.redes.includes("yt")) notas.push(modo === "imagem" ? "YouTube: manda a imagem como miniatura (o canal precisa estar verificado)." : "YouTube: escolhe a miniatura sozinho; só aceita imagem, não um momento do vídeo.");
+    if (d.redes.includes("tk")) notas.push(modo === "momento" && d.opcoes.tk_modo === "direto" ? "TikTok: usa esse momento do vídeo como capa."
+      : "TikTok: a API não aceita imagem. " + (d.opcoes.tk_modo === "direto" ? "Escolha \"Um momento do vídeo\" pra mandar a capa." : "No rascunho, você escolhe a capa no app."));
+    if (modo !== "padrao") h += '<p class="lb-dica">' + notas.map(esc).join("<br>") + "</p>";
+    return h + "</div>";
+  }
+
+  // Imagem da capa: vira JPEG (o Instagram pede JPEG) de até 1080 de largura antes de subir
+  let enviandoCapa = false;
+  async function paraJpeg(arq) {
+    const url = URL.createObjectURL(arq);
+    try {
+      const img = await new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => falha(new Error("não consegui abrir a imagem")); i.src = url; });
+      const esc1 = Math.min(1, 1080 / img.naturalWidth);
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * esc1); c.height = Math.round(img.naturalHeight * esc1);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.9));
+      return new File([blob], (arq.name.replace(/\.[^.]+$/, "") || "capa") + "-capa.jpg", { type: "image/jpeg" });
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function subirCapa(arq) {
+    enviandoCapa = true; enviando++; desenharForm();
+    try {
+      const m = await subirArquivo(await paraJpeg(arq));
+      if (m && d) { d.capa_url = m.url; d.opcoes.capa_arq = { path: m.path, r2: !!m.r2 }; delete d.opcoes.capa_ms; }
+    } catch (e) {
+      alert("Não consegui subir a capa: " + e.message);
+    }
+    enviandoCapa = false; enviando--; desenharForm();
+  }
+  function tirarCapaImagem() {
+    if (d.opcoes.capa_arq && !d.id) apagarArquivos([d.opcoes.capa_arq]).then(carregarEspaco); // post novo: limpa na hora
+    d.capa_url = null; delete d.opcoes.capa_arq;
   }
 
   function regraMidia() {
@@ -464,7 +535,19 @@
     else if (c === "ig_collab") d.opcoes.ig_collab = el.value;
     else if (c === "data") d.data = el.value;
     else if (c === "hora") d.hora = el.value;
+    else if (el.id === "pubCapaMs") {
+      d.opcoes.capa_ms = Number(el.value);
+      const seg = d.opcoes.capa_ms / 1000;
+      ["pubCapaVideo", "pubCapaGrade"].forEach((id) => { const v = $(id); if (v) v.currentTime = seg; });
+      $("pubCapaSeg").textContent = "Arraste pra escolher o quadro: " + seg.toFixed(1).replace(".", ",") + " s";
+    }
   });
+  // Duração do vídeo pro controle da capa (ajusta o máximo quando o vídeo carrega)
+  ed.addEventListener("loadedmetadata", (e) => {
+    if (e.target.id !== "pubCapaVideo") return;
+    duracaoVideo = e.target.duration || 0;
+    const r = $("pubCapaMs"); if (r && duracaoVideo) r.max = String(Math.round(duracaoVideo * 1000));
+  }, true);
   ed.addEventListener("change", async (e) => {
     if (!d) return;
     const el = e.target, c = el.dataset.campo;
@@ -473,6 +556,7 @@
     else if ((c === "data" || c === "hora") && !d.serie) desenharForm();
     else if (c === "tk_modo") { d.opcoes.tk_modo = el.value; desenharForm(); }
     else if (el.id === "pubArquivo") { await subir([...el.files]); }
+    else if (el.id === "pubCapaArquivo" && el.files[0]) { await subirCapa(el.files[0]); }
   });
 
   ed.addEventListener("click", (e) => {
@@ -492,11 +576,21 @@
     else if (a === "quando") { d.quando = el.dataset.v; desenharForm(); }
     else if (a === "tirar-midia") {
       const m = d.midias.splice(+el.dataset.i, 1)[0];
+      if (!videoDoPost()) delete d.opcoes.capa_ms;
       if (m && m.path && !d.id) apagarArquivos([m]).then(carregarEspaco); // post novo: limpa na hora
       desenharForm();
     }
     else if (a === "tentar") tentarDeNovo(el);
     else if (a === "usar-serie") { d.serie = el.dataset.v; desenharForm(); }
+    else if (a === "capa-modo") {
+      const v = el.dataset.v;
+      if (v !== "imagem" && d.capa_url) tirarCapaImagem();
+      if (v === "momento") { if (d.opcoes.capa_ms == null) d.opcoes.capa_ms = 0; } else delete d.opcoes.capa_ms;
+      if (v === "imagem" && !d.capa_url) d.capa_url = null;
+      d._capaImagem = v === "imagem";
+      desenharForm();
+    }
+    else if (a === "tirar-capa") { tirarCapaImagem(); d._capaImagem = true; desenharForm(); }
   });
 
   // Sobe os arquivos pro Storage (bucket publicacoes)
@@ -577,6 +671,7 @@
       if (d.formato === "carrossel" && (d.midias.length < 2 || d.midias.length > 10)) return "O carrossel precisa de 2 a 10 arquivos.";
     }
     if (d.legenda.length > LIMITE_LEGENDA) return "A legenda passou de " + LIMITE_LEGENDA + " caracteres.";
+    if (temCapa() && d._capaImagem && !d.capa_url) return "Suba a imagem da capa (ou escolha outra opção de capa).";
     if (d.yt_titulo.length > 100) return "O título do YouTube passou de 100 caracteres.";
     if (d.quando === "agendar") {
       if (!d.data || !d.hora) return "Escolha o dia e a hora.";
@@ -591,7 +686,7 @@
     if (erro) return alert(erro);
     const reg = {
       titulo_interno: d.titulo_interno.trim() || null, redes: d.redes, formato: d.redes.includes("ig") ? d.formato : "reel",
-      legenda: d.legenda, yt_titulo: d.yt_titulo.trim() || null, opcoes: d.opcoes, midias: d.midias, capa_url: d.capa_url,
+      legenda: d.legenda, yt_titulo: d.yt_titulo.trim() || null, opcoes: d.opcoes, midias: d.midias, capa_url: d.capa_url || null,
       serie: d.serie || null,
       card_id: d.card_id || null,
       status: d.quando === "rascunho" ? "rascunho" : "agendado",

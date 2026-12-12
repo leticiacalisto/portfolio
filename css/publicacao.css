@@ -74,3 +74,11 @@
 /* Post ligado a um vídeo da Produção */
 .pub-do-card{ margin:0 0 14px; padding:10px 14px; border-radius:12px; background:var(--creme); font-size:.84rem; color:var(--texto-suave); }
 .pub-do-card b{ color:var(--grafite); }
+
+/* Capa do post: como fica no Reels (9:16) e no grid do perfil (3:4, só o meio) */
+.pub-capa-quadros{ display:flex; gap:14px; align-items:flex-end; margin:12px 0 8px; }
+.pub-capa-quadros figure{ margin:0; text-align:center; }
+.pub-capa-quadros video, .pub-capa-quadros img{ display:block; width:112px; aspect-ratio:9/16; object-fit:cover; border-radius:10px; background:#111; }
+.pub-capa-quadros .grade video, .pub-capa-quadros .grade img{ aspect-ratio:3/4; width:112px; }
+.pub-capa-quadros figcaption{ margin-top:5px; font-size:.72rem; color:var(--texto-suave); }
+.pub-capa input[type="range"]{ width:100%; max-width:360px; accent-color: var(--grafite); }

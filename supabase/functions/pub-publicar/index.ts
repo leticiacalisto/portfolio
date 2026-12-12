@@ -121,7 +121,8 @@ async function passoInstagram(p: Post, e: Estado): Promise<Estado> {
       if (collab.length) corpo.collaborators = collab;
     } else {
       corpo = { media_type: "REELS", video_url: m.url, caption: p.legenda, share_to_feed: p.opcoes?.ig_feed !== false };
-      if (p.capa_url) corpo.cover_url = p.capa_url;
+      if (p.capa_url) corpo.cover_url = p.capa_url;                      // capa: imagem dela
+      else if (capaMs(p) !== null) corpo.thumb_offset = capaMs(p);      // capa: um momento do vídeo
       if (collab.length) corpo.collaborators = collab;
     }
     return { status: "processando", fase: "container", container: await criar(corpo) };
@@ -195,7 +196,30 @@ async function passoYouTube(p: Post, e: Estado, marcar: (e: Estado) => Promise<v
   } as RequestInit);
   const j = await envio.json().catch(() => ({}));
   if (!envio.ok || !j.id) throw new Error("YouTube recusou o vídeo: " + JSON.stringify(j).slice(0, 300));
-  return { status: "ok", id: j.id, link: `https://youtube.com/shorts/${j.id}`, privacidade: j.status?.privacyStatus };
+  const aviso = p.capa_url ? await capaYouTube(j.id, p.capa_url, token) : undefined;
+  return { status: "ok", id: j.id, link: `https://youtube.com/shorts/${j.id}`, privacidade: j.status?.privacyStatus, aviso };
+}
+
+// Miniatura personalizada. O YouTube só aceita em canal verificado; se recusar,
+// o vídeo já saiu e só fica o aviso.
+async function capaYouTube(videoId: string, url: string, token: string): Promise<string | undefined> {
+  try {
+    const img = await fetch(url);
+    if (!img.ok) return "Não consegui ler a capa pra mandar pro YouTube.";
+    const bytes = await img.arrayBuffer();
+    const r = await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${videoId}&uploadType=media`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": img.headers.get("content-type") || "image/jpeg" },
+      body: bytes,
+    });
+    if (r.ok) return undefined;
+    const t = await r.text();
+    return /verif|forbidden|permission/i.test(t)
+      ? "O vídeo saiu, mas o YouTube não aceitou a capa: o canal precisa estar verificado (youtube.com/verify)."
+      : "O vídeo saiu, mas o YouTube não aceitou a capa.";
+  } catch {
+    return "O vídeo saiu, mas a capa não foi pro YouTube.";
+  }
 }
 
 // =====================================================================
@@ -241,7 +265,10 @@ async function passoTikTok(p: Post, e: Estado): Promise<Estado> {
       const opcoesPriv: string[] = criador.privacy_level_options ?? ["SELF_ONLY"];
       const priv = opcoesPriv.includes(p.opcoes?.tk_privacidade) ? p.opcoes.tk_privacidade : opcoesPriv.includes("SELF_ONLY") ? "SELF_ONLY" : opcoesPriv[0];
       dados = await tkPost("/post/publish/video/init/", token, {
-        post_info: { title: p.legenda.slice(0, 2200), privacy_level: priv, disable_comment: false, disable_duet: false, disable_stitch: false },
+        post_info: {
+          title: p.legenda.slice(0, 2200), privacy_level: priv, disable_comment: false, disable_duet: false, disable_stitch: false,
+          ...(capaMs(p) !== null ? { video_cover_timestamp_ms: capaMs(p) } : {}),
+        },
         source_info,
       });
     } else {
@@ -278,12 +305,18 @@ async function passoTikTok(p: Post, e: Estado): Promise<Estado> {
 // =====================================================================
 // Limpeza: apaga do Storage os arquivos de posts publicados há mais de 7 dias
 // =====================================================================
+// Capa escolhida como um momento do vídeo (milissegundos), ou null
+function capaMs(p: Post): number | null {
+  const v = Number(p.opcoes?.capa_ms);
+  return p.opcoes?.capa_ms === undefined || p.opcoes?.capa_ms === null || !Number.isFinite(v) || v < 0 ? null : Math.round(v);
+}
+
 async function limparArquivosAntigos() {
   const antes = new Date(Date.now() - 7 * 864e5).toISOString();
-  const { data } = await db.from("pub_posts").select("id, midias, capa_url")
+  const { data } = await db.from("pub_posts").select("id, midias, capa_url, opcoes")
     .in("status", ["publicado", "parcial", "erro"]).eq("midias_limpas", false).lt("updated_at", antes).limit(10);
   for (const p of data ?? []) {
-    const midias = (p.midias ?? []) as (Midia & { r2?: boolean })[];
+    const midias = ((p.midias ?? []) as (Midia & { r2?: boolean })[]).concat(p.opcoes?.capa_arq ? [p.opcoes.capa_arq] : []);
     const doR2 = midias.filter((m) => m.r2 && m.path).map((m) => m.path) as string[];
     const caminhos = midias.filter((m) => !m.r2 && m.path).map((m) => m.path) as string[];
     if (doR2.length) await apagarR2(doR2);
