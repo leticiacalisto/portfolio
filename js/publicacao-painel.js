@@ -42,15 +42,11 @@
   function mostrar(v) {
     vista = v;
     aba.querySelectorAll("[data-pub-vista]").forEach((b) => b.classList.toggle("ativo", b.dataset.pubVista === v));
-    $("pubLista").hidden = v === "contas";
-    $("pubContas").hidden = v !== "contas";
+    $("pubLista").hidden = false;
     $("pubEditor").hidden = true;
-    $("pubNovo").hidden = v === "contas";
-    $("pubDica").textContent = v === "fila" ? "O robô confere a fila a cada minuto e publica na hora marcada."
-      : v === "publicados" ? "O que já saiu, com o link de cada rede."
-      : "Onde o painel publica. Cada rede se conecta uma vez só.";
+    $("pubNovo").hidden = false;
     aviso("");
-    if (v === "contas") carregarContas(); else carregarPosts();
+    carregarPosts();
     carregarEspaco();
   }
 
@@ -72,8 +68,7 @@
     box.className = "pub-espaco " + nivel;
     box.innerHTML = '<div class="pub-espaco-topo"><b>Espaço no Cloudflare</b><span>' + gb(data.bytes) + " GB de 10 GB grátis · " +
       data.arquivos + " arquivo(s) · cabem mais " + gb(livre) + " GB</span></div>" +
-      '<div class="pub-espaco-barra"><i style="width:' + pct.toFixed(1) + '%"></i><em style="left:' + pctTrava + '%" title="Trava em 9 GB"></em></div>' +
-      '<p>O painel não aceita arquivo novo depois de 9 GB, então nunca chega na cobrança. Os arquivos somem sozinhos 7 dias depois de publicados; tirar um post da fila também libera o espaço.</p>';
+      '<div class="pub-espaco-barra" title="O painel trava em 9 GB pra nunca chegar na cobrança. Os arquivos somem 7 dias depois de publicados."><i style="width:' + pct.toFixed(1) + '%"></i><em style="left:' + pctTrava + '%"></em></div>';
   }
 
   // ===================================================================
@@ -90,13 +85,40 @@
       const { data, error } = await q;
       if (error) throw error;
       posts = data || [];
+      await buscarMiniaturasIG(posts);
     } catch (e) {
       console.warn("pub_posts indisponível:", e);
       posts = [];
       aviso("Falta rodar o js/publicacao-setup.sql no Supabase. Dá pra abrir o editor, mas salvar só funciona depois disso.");
     }
-    if (vista === "contas") return;
     desenharLista();
+  }
+
+  // Prévia de cada post: capa escolhida > capa da rede (YouTube, Instagram) > a foto > um quadro do vídeo
+  let miniIG = {};
+  async function buscarMiniaturasIG(lista) {
+    const ids = lista.map((p) => p.resultado && p.resultado.ig && p.resultado.ig.id).filter((id) => id && !miniIG[id]);
+    if (!ids.length) return;
+    try {
+      const { data } = await sb.from("ig_posts").select("media_id, miniatura").in("media_id", ids);
+      (data || []).forEach((x) => { if (x.miniatura) miniIG[x.media_id] = x.miniatura; });
+    } catch (e) {}
+  }
+  function previa(p) {
+    const r = p.resultado || {};
+    const midias = p.midias_limpas ? [] : (p.midias || []);
+    const img = p.capa_url
+      || (r.yt && r.yt.id ? "https://i.ytimg.com/vi/" + r.yt.id + "/hqdefault.jpg" : null)
+      || (r.ig && r.ig.id && miniIG[r.ig.id])
+      || ((midias.find((m) => m.tipo !== "video") || {}).url);
+    const tit = esc(FORMATOS[p.formato] || "");
+    if (img) return '<div class="pub-thumb" title="' + tit + '"><img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.remove()"></div>';
+    const vid = midias.find((m) => m.tipo === "video");
+    if (vid) {
+      const ms = p.opcoes && p.opcoes.capa_ms != null ? p.opcoes.capa_ms / 1000 : 1;
+      return '<div class="pub-thumb" title="' + tit + '"><video src="' + esc(vid.url) + "#t=" + ms + '" preload="metadata" muted playsinline></video></div>';
+    }
+    return '<div class="lb-ic" title="' + tit + '">' + iconeFormato(p.formato) + "</div>";
   }
 
   function desenharLista() {
@@ -115,7 +137,7 @@
       }).join("");
       const quando = p.status === "publicado" ? "publicado " + dataHora(p.publicado_em) : p.status === "rascunho" ? "rascunho" : dataHora(p.agendado_para);
       return '<div class="lb-item" data-pub-id="' + esc(p.id) + '">' +
-        '<div class="lb-ic" title="' + esc(FORMATOS[p.formato] || "") + '">' + iconeFormato(p.formato) + "</div>" +
+        previa(p) +
         '<div class="lb-txt"><div class="lb-tit">' + esc(nome) + '</div><div class="lb-url">' + esc(FORMATOS[p.formato] || "") + " · " + esc(quando) + '</div><div class="pub-redes-linha">' + redes + "</div></div>" +
         '<span class="pub-st ' + esc(p.status) + '">' + esc(STATUS[p.status] || p.status) + "</span>" +
         (p.status === "publicando" ? "" : '<button type="button" class="igp-btn-apagar" data-pub="apagar" title="Apagar da fila">×</button>') +
@@ -154,40 +176,45 @@
   // ===================================================================
   // CONTAS
   // ===================================================================
+  // Balões: um por rede, com o estado da conexão e o botão de conectar
+  const BALOES = [
+    ["ig", "Instagram", "pub-balao-ig", '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>'],
+    ["yt", "YouTube", "pub-balao-yt", '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor"/>'],
+    ["tk", "TikTok", "pub-balao-tk", '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.4 4.4 5 4.6"/>'],
+  ];
   async function carregarContas() {
     const box = $("pubContas");
     box.innerHTML = '<div class="lb-vazio">Conferindo as contas...</div>';
     contas = await lerContas();
-    if (vista !== "contas") return;
     const c = contas || { ig: {}, yt: {}, tk: {} };
-    const estado = (x) => x.conectado ? '<span class="pub-st ok">Conectado' + (x.nome ? ": " + esc(x.nome) : "") + "</span>"
-      : x.configurado ? '<span class="pub-st agendado">Pronto pra conectar</span>' : '<span class="pub-st">Falta a chave</span>';
-    box.innerHTML = '<div class="pub-contas">' +
-      '<div class="lb-cartao"><div class="lb-cartao-topo"><h4>Instagram</h4>' + estado(c.ig) + "</div>" +
-      "<p>Usa o mesmo token da Meta da aba Instagram (segredo <code>IG_ACCESS_TOKEN</code>), com a permissão <code>instagram_business_content_publish</code>.</p>" +
-      "<p>Publica Reel, foto, carrossel e story. Não dá pra pôr música da biblioteca do Instagram pela API: o áudio precisa já estar no vídeo.</p></div>" +
-
-      '<div class="lb-cartao"><div class="lb-cartao-topo"><h4>YouTube Shorts</h4>' + estado(c.yt) + "</div>" +
-      "<p>Precisa dos segredos <code>YT_CLIENT_ID</code> e <code>YT_CLIENT_SECRET</code> (Google Cloud). No Google, cadastre este endereço de retorno:</p>" +
-      "<p><code>" + esc(c.redirect || "") + "</code></p>" +
-      "<p>Atenção: enquanto o projeto do Google não passar na auditoria da API do YouTube, os vídeos enviados ficam privados.</p>" +
-      botoesConta("yt", c.yt) + "</div>" +
-
-      '<div class="lb-cartao"><div class="lb-cartao-topo"><h4>TikTok</h4>' + estado(c.tk) + "</div>" +
-      "<p>Precisa dos segredos <code>TIKTOK_CLIENT_KEY</code> e <code>TIKTOK_CLIENT_SECRET</code> (TikTok for Developers, Content Posting API). Endereço de retorno:</p>" +
-      "<p><code>" + esc(c.redirect || "") + "</code></p>" +
-      "<p>Padrão: o vídeo vai pro <b>rascunho</b> do app e você põe a música e publica lá. Publicar direto só sai como privado até o app ser auditado pelo TikTok.</p>" +
-      (c.tk.vence ? "<p>A conexão vale até " + esc(new Date(c.tk.vence).toLocaleDateString("pt-BR")) + ": depois, é só conectar de novo.</p>" : "") +
-      botoesConta("tk", c.tk) + "</div>" +
-      "</div>" +
-      (contas ? "" : '<p class="rot-aviso alerta">Não consegui falar com a função pub-conectar. Ela já foi publicada no Supabase?</p>');
+    $("contasAlerta").hidden = !!contas && ["ig", "yt", "tk"].every((r) => c[r] && c[r].conectado);
+    box.innerHTML = '<div class="pub-baloes">' + BALOES.map(([r, nome, cls, ic]) => {
+      const x = c[r] || {};
+      const st = x.conectado ? "ok" : "off";
+      return '<div class="pub-balao ' + cls + " " + st + '">' +
+        '<div class="pub-balao-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + ic + "</svg>" +
+          '<span class="pub-balao-st">' + (x.conectado ? "✓" : "!") + "</span></div>" +
+        "<b>" + nome + "</b><small>" + (x.conectado ? esc(x.nome || "Conectado") : "Desconectado") + "</small>" +
+        (r === "tk" && x.vence ? "<small>vale até " + esc(new Date(x.vence).toLocaleDateString("pt-BR")) + "</small>" : "") +
+        botoesConta(r, x) + "</div>";
+    }).join("") + "</div>" +
+      (contas ? "" : '<p class="rot-aviso alerta">Não consegui conferir as conexões agora.</p>');
   }
+  function abrirContas(msg, tipo) {
+    $("overlayContasRedes").hidden = false;
+    const a = $("contasAviso"); a.hidden = !msg; a.textContent = msg || ""; a.className = "rot-aviso " + (tipo || "alerta");
+    carregarContas();
+  }
+  $("btnContasRedes").addEventListener("click", () => abrirContas());
+  $("btnFecharContasRedes").addEventListener("click", () => { $("overlayContasRedes").hidden = true; });
+  $("overlayContasRedes").addEventListener("click", (e) => { if (e.target.id === "overlayContasRedes") e.target.hidden = true; });
+  setTimeout(() => lerContas().then((c) => { if (c) $("contasAlerta").hidden = ["ig", "yt", "tk"].every((r) => c[r] && c[r].conectado); }), 4000);
 
   function botoesConta(rede, x) {
-    if (!x.configurado) return "";
-    return '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-      '<button type="button" class="btn-novo-card" data-conectar="' + rede + '">' + (x.conectado ? "Conectar de novo" : "Conectar conta") + "</button>" +
-      (x.conectado ? '<button type="button" class="lb-btn-sec" data-desconectar="' + rede + '">Desconectar</button>' : "") + "</div>";
+    if (rede === "ig" || !x.configurado) return "";
+    return '<div class="pub-balao-acoes">' +
+      '<button type="button" class="lb-btn-sec" data-conectar="' + rede + '">' + (x.conectado ? "Reconectar" : "Conectar") + "</button>" +
+      (x.conectado ? '<button type="button" class="pub-balao-sair" data-desconectar="' + rede + '">Desconectar</button>' : "") + "</div>";
   }
 
   async function lerContas() {
@@ -219,11 +246,7 @@
     if (!q) return;
     history.replaceState(null, "", location.pathname + location.hash);
     const msg = { "yt-ok": "YouTube conectado!", "tk-ok": "TikTok conectado!", "yt-erro": "Não deu pra conectar o YouTube. Tente de novo.", "tk-erro": "Não deu pra conectar o TikTok. Tente de novo.", expirou: "A conexão demorou demais. Tente de novo.", cancelado: "A conexão foi cancelada." }[q];
-    setTimeout(() => {
-      botaoNav.click();
-      mostrar("contas");
-      if (msg) aviso(msg, /ok$/.test(q) ? "ok" : "alerta");
-    }, 600);
+    setTimeout(() => abrirContas(msg, /ok$/.test(q) ? "ok" : "alerta"), 600);
   })();
 
   // ===================================================================
@@ -286,7 +309,6 @@
     d = p ? deRegistro(p) : novo();
     foto = JSON.stringify(d);
     $("pubLista").hidden = true;
-    $("pubContas").hidden = true;
     $("pubNovo").hidden = true;
     const ed = $("pubEditor");
     ed.hidden = false;

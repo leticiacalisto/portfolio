@@ -19,7 +19,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="js/auth.js"></script>
 <link rel="stylesheet" href="css/instagram.css?v=2026121202">
-<link rel="stylesheet" href="css/publicacao.css?v=2026121203">
+<link rel="stylesheet" href="css/publicacao.css?v=2026121301">
 <!-- SheetJS: só usado pra exportar a tabela de Marcas em .xlsx -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -4934,6 +4934,10 @@
         <button type="button" class="btn-ferramenta-tabela btn-chave-supadata" id="btnChaveSupadata" title="Chave da Supadata" aria-label="Chave da Supadata" hidden>
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3"/><path d="M17 6l3 3"/><path d="M14.5 8.5l2 2"/></svg>
         </button>
+        <button type="button" class="btn-ferramenta-tabela btn-contas-redes" id="btnContasRedes" title="Contas conectadas" aria-label="Contas conectadas">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8 15.7 7.2M8.3 13.2l7.4 3.6"/></svg>
+          <i class="contas-alerta" id="contasAlerta" hidden></i>
+        </button>
         <button type="button" class="btn-ferramenta-tabela" id="btnAtalhos" title="Atalhos do teclado" aria-label="Atalhos do teclado">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.2"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></svg>
         </button>
@@ -6353,16 +6357,13 @@
           <div class="alternador-visualizacao">
             <button type="button" class="btn-alternador ativo" data-pub-vista="fila">Fila</button>
             <button type="button" class="btn-alternador" data-pub-vista="publicados">Publicados</button>
-            <button type="button" class="btn-alternador" data-pub-vista="contas">Contas</button>
           </div>
-          <p class="igp-dica" id="pubDica">O robô confere a fila a cada minuto e publica na hora marcada.</p>
         </div>
         <button type="button" class="btn-novo-card" id="pubNovo">+ Novo post</button>
       </div>
       <div class="pub-espaco" id="pubEspaco" hidden></div>
       <p class="rot-aviso alerta" id="pubAviso" hidden></p>
       <div id="pubLista"></div>
-      <div id="pubContas" hidden></div>
       <div id="pubEditor" hidden></div>
     </section>
     <!-- Instagram: métricas pela API da Meta + automações de DM (js/instagram-painel.js) -->
@@ -7172,6 +7173,18 @@
 </div>
 
 <!-- ===================== MODAL: OPORTUNIDADES ARQUIVADAS ===================== -->
+<div class="overlay-modal" id="overlayContasRedes" hidden>
+  <div class="modal-quadro contas-modal">
+    <h3>Contas conectadas</h3>
+    <div id="pubContas"></div>
+    <p class="rot-aviso" id="contasAviso" hidden></p>
+    <div class="acoes-modal-quadro">
+      <span style="flex-grow:1"></span>
+      <button type="button" class="btn-salvar-quadro" id="btnFecharContasRedes">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay-modal" id="overlayOpsArquivadas" hidden>
   <div class="modal-quadro modal-quadro-grande">
     <h3>Oportunidades arquivadas</h3>
@@ -33788,7 +33801,7 @@ ${videos}`;
 <script src="js/instagram-comunidade.js"></script>
 <script src="js/instagram-publico.js"></script>
 <script src="js/instagram-painel.js?v=2026121202"></script>
-<script src="js/publicacao-painel.js?v=2026121203"></script>
+<script src="js/publicacao-painel.js?v=2026121301"></script>
 <script src="js/tiktok-estrategia.js?v=2026121102"></script>
 <script src="js/youtube-estrategia.js?v=2026121202"></script>
 </body>
