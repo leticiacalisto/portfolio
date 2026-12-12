@@ -97,6 +97,8 @@ begin
             'assinado_em', k.autentique_assinado_em),
           'briefing', (select jsonb_build_object('token', b.token, 'status', b.status, 'respondido_em', b.respondido_em)
                          from briefings b where b.contrato_id = k.id order by b.created_at desc limit 1),
+          'briefing_pronto', case when k.briefing_texto is not null or k.briefing_link is not null
+                               then jsonb_build_object('texto', k.briefing_texto, 'link', k.briefing_link, 'recebido_em', k.briefing_recebido_em) end,
           'produto', jsonb_build_object('enviado_em', k.produto_enviado_em, 'rastreio', k.produto_rastreio, 'recebido_em', k.produto_recebido_em),
           'videos', coalesce((
             select jsonb_agg(jsonb_build_object(

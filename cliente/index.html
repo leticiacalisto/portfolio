@@ -121,6 +121,7 @@ a.etapa:hover{background:#ececf0;}
 .extra{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;border-radius:18px;border:1.5px solid var(--linha);background:#fff;text-align:left;cursor:pointer;}
 .extra:hover{border-color:var(--marca);}
 .extra b{font-size:.95rem;} .extra span{font-size:.8rem;color:var(--tinta-suave);}
+.briefing-texto{max-height:320px;overflow:auto;padding:14px 16px;border-radius:14px;background:var(--cinza);font-size:.9rem;white-space:pre-wrap;margin-bottom:10px;}
 .adicionais{margin:10px 0 0;padding:0;list-style:none;font-size:.88rem;}
 .adicionais li{padding:6px 0;border-top:1px solid var(--linha);}
 
@@ -194,7 +195,7 @@ a.etapa:hover{background:#ececf0;}
 
   // ---------- estados de cada etapa ----------
   function stContrato(k) { var c = k.contrato || {}; return c.status === "assinado" ? ["verde", "assinado"] : c.link ? ["amarelo", "aguardando assinatura"] : ["", "em preparação"]; }
-  function stBriefing(k) { var b = k.briefing; return !b ? ["", "em preparação"] : b.status !== "aguardando" ? ["verde", "preenchido"] : ["amarelo", "esperando vocês"]; }
+  function stBriefing(k) { var b = k.briefing; return k.briefing_pronto ? ["verde", "recebido"] : !b ? ["", "em preparação"] : b.status !== "aguardando" ? ["verde", "preenchido"] : ["amarelo", "esperando vocês"]; }
   function stProduto(k) { var p = k.produto || {}; return p.recebido_em ? ["verde", "recebido"] : p.enviado_em ? ["amarelo", "a caminho"] : ["", "esperando envio"]; }
   function stRoteiro(v) { var r = v.roteiro; return !r ? ["", "em criação"] : r.status === "aprovado" ? ["verde", "aprovado"] : r.status === "ajuste" ? ["vermelho", "em ajuste"] : ["amarelo", "esperando aprovação"]; }
   function stEntrega(v) { var e = v.entrega; return !e ? ["", "em produção"] : e.status === "aprovado" ? ["verde", "aprovado"] : e.status === "revisao" ? ["vermelho", "em revisão"] : ["amarelo", "esperando aprovação"]; }
@@ -222,7 +223,7 @@ a.etapa:hover{background:#ececf0;}
     var videos = k.videos || [];
     if (id === "roteiros") { var r = videos.filter(function (v) { return v.roteiro; }); return r.length === 1 && videos.length === 1 ? comVolta("../roteiro/?r=" + encodeURIComponent(r[0].roteiro.token)) : link("roteiros"); }
     if (id === "aprovacao") { var e = videos.filter(function (v) { return v.entrega; }); return e.length === 1 && videos.length === 1 ? comVolta("../entrega/?e=" + encodeURIComponent(e[0].entrega.token)) : link("aprovacao"); }
-    if (id === "briefing" && k.briefing) return comVolta("../briefing/?b=" + encodeURIComponent(k.briefing.token));
+    if (id === "briefing" && k.briefing && !k.briefing_pronto) return comVolta("../briefing/?b=" + encodeURIComponent(k.briefing.token));
     return link(id);
   }
 
@@ -317,7 +318,14 @@ a.etapa:hover{background:#ececf0;}
       '<div class="acoes">' + (c.pdf ? '<a class="btn" href="' + esc(c.pdf) + '" target="_blank" rel="noopener">Baixar contrato assinado</a>' : c.link && c.status !== "assinado" ? '<a class="btn" href="' + esc(c.link) + '" target="_blank" rel="noopener">Assinar o contrato</a>' : "") + "</div></div>";
   }
   function cartaoBriefing(k) {
-    var b = k.briefing, st = stBriefing(k);
+    var b = k.briefing, st = stBriefing(k), bp = k.briefing_pronto;
+    if (bp) {
+      var linkOk = /^https:\/\//i.test(bp.link || "");
+      return '<div class="cartao"><h2>Briefing</h2><span class="selo verde">recebido' + (bp.recebido_em ? " em " + dataBr(bp.recebido_em) : "") + "</span>" +
+        '<p class="dica">O briefing que vocês me mandaram.</p>' +
+        (bp.texto ? '<div class="briefing-texto">' + esc(bp.texto) + "</div>" : "") +
+        (linkOk ? '<div class="acoes"><a class="btn" href="' + esc(bp.link) + '" target="_blank" rel="noopener">Abrir o arquivo ↗</a></div>' : "") + "</div>";
+    }
     return '<div class="cartao"><h2>Briefing</h2><span class="selo ' + st[0] + '">' + st[1] + (b && b.respondido_em ? " em " + dataBr(b.respondido_em) : "") + "</span>" +
       '<p class="dica">' + (!b ? "O formulário aparece aqui quando a campanha começar." : b.status !== "aguardando" ? "Recebi! Se precisar mudar algo, dá pra abrir de novo." : "Conte sobre o produto, o público e o que não pode faltar.") + "</p>" +
       (b ? '<div class="acoes"><a class="btn' + (b.status !== "aguardando" ? " btn-claro" : "") + '" href="' + esc(comVolta("../briefing/?b=" + encodeURIComponent(b.token))) + '">' + (b.status !== "aguardando" ? "Ver o briefing" : "Preencher o briefing") + "</a></div>" : "") + "</div>";

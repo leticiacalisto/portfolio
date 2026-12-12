@@ -937,23 +937,41 @@ input[type=range]{width:100%;accent-color:var(--marca);}
 })();
 </script>
 <script>
-// Veio da página do cliente (?c=): faixa pra voltar e o c= segue nos links entre roteiro e entrega
+// Veio da página do cliente (?c=): botão "Campanha" junto de Roteiro | Entrega, e o c= segue nos links
 (function () {
   var c = new URLSearchParams(location.search).get("c");
   if (!c || !/^[\w-]{8,80}$/.test(c)) return;
-  var a = document.createElement("a");
-  a.href = "../cliente/?c=" + encodeURIComponent(c);
-  a.textContent = "← Página da campanha";
-  a.style.cssText = "display:block;padding:11px 20px;background:#1d1d1f;color:#fff;font:600 .86rem/1.2 -apple-system,BlinkMacSystemFont,Inter,Arial,sans-serif;text-decoration:none;text-align:center;letter-spacing:.01em";
-  document.body.insertBefore(a, document.body.firstChild);
-  function marcar() {
+  var href = "../cliente/?c=" + encodeURIComponent(c);
+  var ESTILO_NAV = "display:inline-flex;padding:3px;border-radius:99px;background:#f5f5f7;border:1px solid #e5e5ea";
+  var ESTILO_LINK = "padding:6px 14px;border-radius:99px;font-size:.78rem;font-weight:600;color:#6e6e73;text-decoration:none";
+  var mexendo = false;
+  function aplicar() {
+    if (mexendo) return;
+    mexendo = true;
     document.querySelectorAll('a[href*="/roteiro/?"], a[href*="/entrega/?"], a[href*="/briefing/?"]').forEach(function (l) {
-      if (l === a || /[?&]c=/.test(l.getAttribute("href"))) return;
-      l.setAttribute("href", l.getAttribute("href") + "&c=" + encodeURIComponent(c));
+      if (!/[?&]c=/.test(l.getAttribute("href"))) l.setAttribute("href", l.getAttribute("href") + "&c=" + encodeURIComponent(c));
     });
+    if (!document.querySelector("[data-volta-campanha]")) {
+      var nav = document.querySelector(".abas-video");
+      var a = document.createElement("a");
+      a.href = href; a.textContent = "Campanha"; a.setAttribute("data-volta-campanha", "");
+      if (nav) { nav.insertBefore(a, nav.firstChild); }
+      else {
+        var topo = document.querySelector(".topo-dir") || document.querySelector("#topo") || document.querySelector(".barra-topo");
+        if (topo) {
+          nav = document.createElement("nav");
+          nav.className = "abas-video"; nav.setAttribute("aria-label", "Campanha"); nav.style.cssText = ESTILO_NAV;
+          a.style.cssText = ESTILO_LINK;
+          nav.appendChild(a);
+          var assina = topo.querySelector(".assina");
+          topo.insertBefore(nav, assina || null);
+        }
+      }
+    }
+    mexendo = false;
   }
-  marcar();
-  new MutationObserver(marcar).observe(document.body, { childList: true, subtree: true });
+  aplicar();
+  new MutationObserver(aplicar).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>

@@ -20,7 +20,7 @@
 <script src="js/auth.js"></script>
 <link rel="stylesheet" href="css/instagram.css?v=2026121202">
 <link rel="stylesheet" href="css/publicacao.css?v=2026121301">
-<link rel="stylesheet" href="css/linha-do-tempo.css?v=2026121303">
+<link rel="stylesheet" href="css/linha-do-tempo.css?v=2026121304">
 <!-- SheetJS: só usado pra exportar a tabela de Marcas em .xlsx -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -6746,8 +6746,6 @@
           </div>
         </div>
 
-        <div id="linhaTempoCard" class="linha-tempo" hidden></div>
-
         <label for="campoDescricaoCard" class="rotulo-limpo rotulo-descricao">Descrição</label>
         <textarea id="campoDescricaoCard" class="textarea-limpa" rows="4" placeholder="Briefing, links, observações..."></textarea>
 
@@ -6796,6 +6794,7 @@
             <button type="button" class="btn-verificar-assinatura" id="btnAutomacaoCard">Criar automação</button>
           </div>
         </div>
+        <div id="linhaTempoCard" class="linha-tempo" hidden></div>
        </div>
        <div id="painelListaVideosDetalhes" hidden></div>
       </div>
@@ -6836,7 +6835,6 @@
         <button type="button" class="btn-novo-card" id="btnCriarCampanhaVideo">+ Criar campanha para este vídeo</button>
       </div>
       <form id="formContrato">
-        <div id="linhaTempoCampanha" class="linha-tempo" hidden></div>
         <div class="grade-propriedades-limpa">
           <div class="prop-limpa" style="position:relative;">
             <span class="rotulo-limpo">Marca</span>
@@ -6913,6 +6911,8 @@
 
         <label for="campoEscopoContrato" class="rotulo-limpo rotulo-descricao">Escopo</label>
         <textarea id="campoEscopoContrato" class="textarea-limpa" rows="2" placeholder="Ex: 5 vídeos de UGC + 2 stories"></textarea>
+
+        <div id="linhaTempoCampanha" class="linha-tempo" hidden></div>
 
         <div id="blocoAutentiqueContrato" class="bloco-autentique" hidden>
           <span class="rotulo-limpo">Contrato para assinatura (Autentique)</span>
@@ -27345,19 +27345,43 @@ ${botao}
   function tlEtapasCampanha(c) {
     const ass = c.autentique_status === "assinado", gerado = !!(c.autentique_link_assinatura || c.autentique_link_assinatura_contratada);
     const b = typeof briefingDaCampanha === "function" ? briefingDaCampanha(c.id) : null;
-    const resp = b && b.status !== "aguardando";
+    const pronto = !!(c.briefing_texto || c.briefing_link);
+    const resp = pronto || (b && b.status !== "aguardando");
     const n = quadroCache.filter((k) => k.contrato_id === c.id).length, q = Number(c.qtde_videos) || 0;
     return [
       { id: "contrato", nome: "Contrato", cor: ass ? "verde" : gerado ? "amarelo" : "cinza", nota: ass ? "assinado" : gerado ? "aguardando assinaturas" : "não gerado" },
-      { id: "briefing", nome: "Briefing", cor: resp ? "verde" : b ? "amarelo" : "cinza", nota: resp ? "preenchido" : b ? "link enviado" : "não enviado" },
+      { id: "briefing", nome: "Briefing", cor: resp ? "verde" : b ? "amarelo" : "cinza", nota: pronto ? "a marca mandou pronto" : resp ? "preenchido" : b ? "link enviado" : "não enviado" },
       { id: "producao", nome: "Iniciar produção", cor: n && n >= q ? "verde" : n ? "amarelo" : "cinza", nota: n ? n + (q ? " de " + q : "") + " vídeo" + (n === 1 && !q ? "" : "s") + " no quadro" : "vídeos não criados" },
     ];
   }
+  const TL_ICONES = {
+    contrato: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 17c1.2-1.8 2.2-1.8 2.8 0s1.6.8 3.2-1"/>',
+    briefing: '<rect x="5.5" y="4" width="13" height="17" rx="2.2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 13.5h6M9 17h3.5"/>',
+    producao: '<circle cx="12" cy="12" r="9"/><path d="m10 8.3 5.6 3.7-5.6 3.7z"/>',
+    produto: '<path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 21v-9"/>',
+    roteiro: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+    aprovacao: '<path d="M7 11v9H4v-9z"/><path d="m7 11 4-7a2 2 0 0 1 3.3 2.2L13.5 10h5.6a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 17.9 20H7"/>',
+    postagem: '<path d="M21 3 3 10.5l7 3 3 7z"/><path d="M10.5 13.5 21 3"/>',
+    metricas: '<path d="M4 20V11M10 20V5M16 20v-6M2.5 20h19"/>',
+  };
+  // Uma etapa nova começou: as de trás ficam verdes; a linha vai colorindo até a etapa atual
   function tlHtmlTrilho(etapas) {
-    return '<div class="tl-trilho">' + etapas.map((e, i) =>
-      '<button type="button" class="tl-etapa tl-' + e.cor + '" data-tl="' + e.id + '"' + (e.cor === "x" ? " disabled" : "") + ">" +
-        '<span class="tl-bola">' + (e.cor === "verde" ? "✓" : e.cor === "x" ? "×" : e.cor === "vermelho" ? "!" : i + 1) + "</span>" +
-        "<b>" + esc(e.nome) + "</b><small>" + esc(e.nota) + "</small></button>").join("") + "</div>";
+    let ult = -1;
+    etapas.forEach((e, i) => { if (e.cor !== "cinza" && e.cor !== "x") ult = i; });
+    const vis = etapas.map((e, i) => (i < ult && e.cor !== "x" ? Object.assign({}, e, { cor: "verde" }) : e));
+    let h = '<div class="tl-trilho">';
+    vis.forEach((e, i) => {
+      if (i) {
+        const seg = i <= ult ? (i === ult && e.cor !== "verde" ? e.cor : "verde") : "cinza";
+        h += '<span class="tl-seg tl-seg-' + seg + '"></span>';
+      }
+      const dica = e.nome + " · " + e.nota;
+      h += '<button type="button" class="tl-etapa tl-' + e.cor + (i === ult ? " tl-atual" : "") + '" data-tl="' + e.id + '" aria-label="' + esc(dica) + '"' + (e.cor === "x" ? " disabled" : "") + ">" +
+        '<span class="tl-bola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TL_ICONES[e.id] || "") + "</svg>" +
+          (e.cor === "vermelho" ? '<i class="tl-alerta">!</i>' : e.cor === "x" ? '<i class="tl-alerta tl-alerta-x">×</i>' : "") + "</span>" +
+        '<span class="tl-dica"><b>' + esc(e.nome) + "</b>" + esc(e.nota) + "</span></button>";
+    });
+    return h + "</div>";
   }
   function tlHtmlCliente(cc) {
     if (!cc) return "";
@@ -27456,6 +27480,7 @@ ${botao}
       if (bloco.hidden) tlConteudo.insertAdjacentHTML("beforeend", '<p class="texto-pequeno">Ainda não enviado. Gere o link e mande pra marca preencher.</p>');
       tlEmprestar(bloco);
       if (bloco.hidden && briefingVinculadoDisponivel) tlConteudo.insertAdjacentHTML("beforeend", '<div class="tl-acoes"><button type="button" class="btn-verificar-assinatura" data-tl-proxy="btnEnviarBriefing">Gerar link do briefing</button></div>');
+      tlBriefingPronto(c);
     } else if (qual === "producao") {
       titulo.textContent = "Iniciar produção";
       const videos = quadroCache.filter((k) => k.contrato_id === c.id);
@@ -27505,6 +27530,33 @@ ${botao}
     const qual = { btnGerarContratoAutentique: "contrato", btnEnviarBriefing: "briefing" }[px.dataset.tlProxy];
     setTimeout(() => { if (!tlJanela.hidden && qual) tlAbrir(qual); }, 2500);
   });
+
+  // ---- briefing que a marca já mandou pronto (aparece na página do cliente) ----
+  function tlBriefingPronto(c) {
+    const box = document.createElement("div");
+    box.className = "tl-briefing-pronto";
+    box.innerHTML = '<span class="rotulo-limpo">A marca mandou o briefing pronto?</span>' +
+      '<p class="texto-pequeno">Cole o texto ou o link do arquivo (Drive, PDF). Fica na página do cliente e a bolinha fica verde.</p>' +
+      '<input type="url" class="input-limpo" id="tlBriefingLink" placeholder="Link do arquivo (https://drive.google.com/...)" value="' + esc(c.briefing_link || "") + '" autocomplete="off">' +
+      '<textarea class="textarea-limpa" id="tlBriefingTexto" rows="5" placeholder="Ou cole o texto do briefing aqui">' + esc(c.briefing_texto || "") + "</textarea>" +
+      '<div class="tl-acoes"><button type="button" class="btn-verificar-assinatura" id="tlBriefingSalvar">Salvar briefing</button>' +
+        (c.briefing_link ? '<a class="lb-btn-sec" href="' + esc(c.briefing_link) + '" target="_blank" rel="noopener">Abrir arquivo ↗</a>' : "") +
+        '<span class="texto-pequeno" id="tlBriefingMsg"></span></div>';
+    tlConteudo.appendChild(box);
+    document.getElementById("tlBriefingSalvar").addEventListener("click", async (ev) => {
+      const link = document.getElementById("tlBriefingLink").value.trim(), texto = document.getElementById("tlBriefingTexto").value.trim();
+      const msg = document.getElementById("tlBriefingMsg");
+      if (link && !/^https:\/\//i.test(link)) { msg.textContent = "O link precisa começar com https://"; return; }
+      const dados = { briefing_link: link || null, briefing_texto: texto || null, briefing_recebido_em: link || texto ? c.briefing_recebido_em || new Date().toISOString() : null };
+      ev.target.disabled = true;
+      const r = await Auth.sb.from("contratos").update(dados).eq("id", c.id);
+      ev.target.disabled = false;
+      if (r.error) { msg.textContent = "Não consegui salvar. Confira se o js/linha-do-tempo-setup.sql já rodou."; return; }
+      Object.assign(c, dados);
+      msg.textContent = "Salvo!";
+      tlDesenhar();
+    });
+  }
 
   // ---- produto ----
   function tlProduto(card, c) {

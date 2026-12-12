@@ -105,3 +105,10 @@ drop trigger if exists trg_post_para_etapa_publicacao on public.pub_posts;
 create trigger trg_post_para_etapa_publicacao
   after insert or update of agendado_para, card_id on public.pub_posts
   for each row execute function public.post_para_etapa_publicacao();
+
+-- ---------------------------------------------------------------------
+-- Briefing pronto que a marca mandou (texto colado ou link do Drive)
+-- ---------------------------------------------------------------------
+alter table public.contratos add column if not exists briefing_texto       text;
+alter table public.contratos add column if not exists briefing_link        text;
+alter table public.contratos add column if not exists briefing_recebido_em timestamptz;
