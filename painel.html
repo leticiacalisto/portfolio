@@ -4836,6 +4836,12 @@
         </svg>
         <span class="rotulo-item">TikTok</span>
       </button>
+      <button class="item-nav item-pagina" data-tab="cc-youtube">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>
+        </svg>
+        <span class="rotulo-item">YouTube</span>
+      </button>
       <button class="item-nav item-pagina" data-tab="cc-publicacao">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>
@@ -6393,6 +6399,19 @@
         </div>
       </div>
       <div id="tkConteudo"></div>
+    </section>
+    <section id="painel-cc-youtube" class="painel-aba" hidden>
+      <div class="igp-topo">
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <div class="alternador-visualizacao">
+            <button type="button" class="btn-alternador ativo" data-yt-vista="geral">Visão geral</button>
+            <button type="button" class="btn-alternador" data-yt-vista="series">Séries</button>
+            <button type="button" class="btn-alternador" data-yt-vista="videos">Vídeos</button>
+          </div>
+          <p class="igp-dica" id="ytDica">O placar do YouTube: inscritos e visualizações rumo à meta.</p>
+        </div>
+      </div>
+      <div id="ytConteudo"></div>
     </section>
     <section id="painel-cc-criacao" class="painel-aba" hidden>
       <div class="le-vistas">
@@ -8387,6 +8406,7 @@
     "cc-insights": "Metricool",
     "cc-instagram": "Instagram",
     "cc-tiktok": "TikTok",
+    "cc-youtube": "YouTube",
     "cc-publicacao": "Publicação",
     "cc-criacao": "Linha editorial",
     "cc-brainstorm": "Brainstorm",
@@ -33769,5 +33789,6 @@ ${videos}`;
 <script src="js/instagram-painel.js?v=2026121202"></script>
 <script src="js/publicacao-painel.js?v=2026121203"></script>
 <script src="js/tiktok-estrategia.js?v=2026121102"></script>
+<script src="js/youtube-estrategia.js?v=2026121201"></script>
 </body>
 </html>
