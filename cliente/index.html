@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nossas campanhas | Letícia Calisto</title>
+<meta name="description" content="Página da marca com as campanhas feitas com a Letícia Calisto.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../imagens/icone.svg" type="image/svg+xml">
+<link rel="icon" href="../imagens/icone-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../imagens/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   Mesmo visual das páginas de roteiro e entrega: branca, limpa,
+   com a cor e o logo da marca (do moodboard do roteiro mais recente).
+   ========================================================= */
+:root{
+  --fundo:#ffffff; --cinza:#f5f5f7; --tinta:#1d1d1f; --tinta-suave:#6e6e73; --linha:#e5e5ea;
+  --verde:#1e7a3e; --verde-claro:#e6f4ea; --amarelo:#b7791f; --amarelo-claro:#fdf3dc; --vermelho:#b3261e; --vermelho-claro:#fbe9e7;
+  --marca:#991a0e; --marca-escura:#1d1d1f; --marca-clara:#f6e4e2; --marca-texto:#991a0e;
+  --sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;background:var(--fundo);color:var(--tinta);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip;}
+button,input,select,textarea{font:inherit;color:inherit;}
+:focus-visible{outline:3px solid var(--marca);outline-offset:3px;border-radius:6px;}
+[hidden]{display:none !important;}
+a{color:inherit;}
+.pagina{max-width:1040px;margin:0 auto;padding:0 20px 88px;}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;border-bottom:1px solid var(--linha);}
+.topo .assina{font-size:.8rem;color:var(--tinta-suave);text-align:right;line-height:1.35;}
+.topo .assina b{display:block;color:var(--tinta);font-weight:600;}
+.marca-logo{display:inline-flex;align-items:center;height:44px;}
+.marca-logo img{display:block;height:100%;width:auto;max-width:180px;object-fit:contain;}
+.marca-logo.escuro{height:52px;padding:8px 14px;border-radius:12px;background:var(--marca-escura);}
+.marca-nome{font-size:1.05rem;font-weight:700;letter-spacing:-.01em;}
+.estado{padding:90px 0;text-align:center;color:var(--tinta-suave);}
+.estado b{display:block;color:var(--tinta);font-size:1.3rem;margin-bottom:6px;}
+
+.cabeca{padding:40px 0 22px;}
+.eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--marca-texto);}
+.cabeca h1{font-size:clamp(2rem,5.6vw,3rem);font-weight:700;line-height:1.05;letter-spacing:-.03em;margin:10px 0 8px;}
+.cabeca .sub{margin:0;font-size:1.05rem;color:var(--tinta-suave);}
+
+.campanhas{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 30px;}
+.campanhas button{padding:9px 16px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;font-size:.88rem;font-weight:600;cursor:pointer;}
+.campanhas button.atual{background:var(--tinta);border-color:var(--tinta);color:#fff;}
+.campanhas small{font-weight:500;opacity:.7;margin-left:6px;}
+
+/* progresso */
+.trilho{position:relative;display:flex;justify-content:space-between;gap:6px;overflow-x:auto;padding:4px 2px 18px;margin-bottom:34px;border-bottom:1px solid var(--linha);}
+.trilho::before{content:"";position:absolute;left:36px;right:36px;top:21px;height:4px;border-radius:4px;background:var(--linha);}
+.passo{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:86px;text-align:center;}
+.bola{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9rem;color:#fff;background:#d2d2d7;box-shadow:0 0 0 5px #fff;}
+.passo.amarelo .bola{background:#e9a823;} .passo.vermelho .bola{background:#d9483b;} .passo.verde .bola{background:var(--verde);}
+.passo b{margin-top:6px;font-size:.82rem;} .passo small{font-size:.72rem;color:var(--tinta-suave);white-space:nowrap;}
+
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+@media (max-width:760px){.grade{grid-template-columns:1fr;}}
+.cartao{border:1px solid var(--linha);border-radius:22px;padding:22px 22px 20px;}
+.cartao h2{margin:0 0 2px;font-size:1.12rem;font-weight:700;letter-spacing:-.02em;}
+.cartao .dica{margin:0 0 14px;font-size:.88rem;color:var(--tinta-suave);}
+.selo{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.74rem;font-weight:600;background:var(--cinza);color:var(--tinta-suave);margin-bottom:10px;}
+.selo.verde{background:var(--verde-claro);color:var(--verde);} .selo.amarelo{background:var(--amarelo-claro);color:var(--amarelo);} .selo.vermelho{background:var(--vermelho-claro);color:var(--vermelho);}
+.info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:0;}
+.info dt{font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-suave);}
+.info dd{margin:2px 0 0;font-size:.95rem;font-weight:500;white-space:pre-wrap;}
+.info .largo{grid-column:1/-1;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:999px;border:0;background:var(--tinta);color:#fff;font-size:.86rem;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap;}
+.btn:hover{background:#000;}
+.btn-claro{background:#fff;color:var(--tinta);border:1.5px solid var(--linha);}
+.btn-claro:hover{background:var(--cinza);}
+.btn:disabled{opacity:.5;cursor:default;}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.campo{width:100%;padding:11px 14px;border-radius:14px;border:1.5px solid var(--linha);font-size:.92rem;margin-bottom:10px;}
+.campo:focus{outline:none;border-color:var(--tinta-suave);}
+
+.secao{margin-top:40px;}
+.secao > h2{margin:0 0 4px;font-size:1.3rem;font-weight:700;letter-spacing:-.02em;}
+.secao > .dica{margin:0 0 16px;font-size:.92rem;color:var(--tinta-suave);}
+.videos{display:flex;flex-direction:column;gap:12px;}
+.video{border:1px solid var(--linha);border-radius:20px;padding:18px 20px;}
+.video-topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.video-topo h3{margin:0;font-size:1rem;font-weight:700;}
+.video-topo span{font-size:.8rem;color:var(--tinta-suave);}
+.etapas-video{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.etapa{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:14px;background:var(--cinza);font-size:.84rem;text-decoration:none;}
+.etapa i{width:9px;height:9px;border-radius:50%;background:#c7c7cc;}
+.etapa.verde i{background:var(--verde);} .etapa.amarelo i{background:#e9a823;} .etapa.vermelho i{background:#d9483b;}
+a.etapa:hover{background:#ececf0;}
+.metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:14px;}
+.metricas div{padding:12px 14px;border-radius:14px;background:var(--marca-clara);}
+.metricas b{display:block;font-size:1.25rem;letter-spacing:-.02em;}
+.metricas span{font-size:.74rem;color:var(--tinta-suave);}
+.metricas-nota{margin:8px 0 0;font-size:.78rem;color:var(--tinta-suave);}
+
+.extras{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;}
+.extra{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;border-radius:18px;border:1.5px solid var(--linha);background:#fff;text-align:left;cursor:pointer;}
+.extra:hover{border-color:var(--marca);}
+.extra b{font-size:.95rem;} .extra span{font-size:.8rem;color:var(--tinta-suave);}
+.adicionais{margin:10px 0 0;padding:0;list-style:none;font-size:.88rem;}
+.adicionais li{padding:6px 0;border-top:1px solid var(--linha);}
+
+.fundo-janela{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;}
+.janela{width:100%;max-width:480px;background:#fff;border-radius:24px;padding:26px 26px 22px;box-shadow:0 30px 80px -30px rgba(0,0,0,.45);}
+.janela h3{margin:0 0 4px;font-size:1.3rem;font-weight:700;letter-spacing:-.02em;}
+.janela p{margin:0 0 16px;color:var(--tinta-suave);font-size:.92rem;}
+.janela textarea{width:100%;min-height:120px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--linha);resize:vertical;font-size:.95rem;line-height:1.5;}
+.janela .acoes{justify-content:flex-end;margin-top:14px;}
+.rodape{margin-top:56px;padding-top:22px;border-top:1px solid var(--linha);font-size:.8rem;color:var(--tinta-suave);text-align:center;}
+.ok-msg{color:var(--verde);font-size:.88rem;font-weight:600;}
+.erro{color:var(--vermelho);font-size:.88rem;}
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header class="topo" id="topo"><span class="marca-nome">Nossas campanhas</span></header>
+  <div id="conteudo"><div class="estado"><b>Carregando…</b></div></div>
+</div>
+<div class="fundo-janela" id="janela" hidden></div>
+<script>
+(function () {
+  // =====================================================================
+  // PÁGINA DO CLIENTE. O link /cliente/?c=TOKEN é gerado no painel (linha
+  // do tempo do card, na campanha). Lê pela função cliente_abrir e escreve
+  // só por cliente_produto (rastreio) e cliente_pedir (extras)
+  // (js/cliente-pagina-setup.sql).
+  // =====================================================================
+  var SUPABASE_URL = "https://yqshjfzcoyiqikjnukyb.supabase.co";
+  var SUPABASE_ANON_KEY =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlxc2hqZnpjb3lpcWlram51a3liIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5NzIzNDgsImV4cCI6MjEwNDU0ODM0OH0.QBseFaGdtG_6g2c_7EUeGnbhb9_JIa0hBsA2AzGnkp4";
+  var CABECALHOS = { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY };
+  var CRIADORA = "Letícia Calisto";
+  var token = new URLSearchParams(location.search).get("c") || "";
+  var dados = null, atual = 0;
+  var conteudo = document.getElementById("conteudo"), janela = document.getElementById("janela");
+
+  function rpc(nome, corpo) {
+    return fetch(SUPABASE_URL + "/rest/v1/rpc/" + nome, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, CABECALHOS), body: JSON.stringify(corpo) })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  }
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function dataBr(iso) { if (!iso) return ""; var p = String(iso).slice(0, 10).split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+  function num(v) { return Number(v || 0).toLocaleString("pt-BR"); }
+  function dinheiro(v, moeda) {
+    if (v == null) return "";
+    try { return Number(v).toLocaleString("pt-BR", { style: "currency", currency: moeda && moeda !== "OUTRA" ? moeda : "BRL" }); } catch (e) { return "R$ " + num(v); }
+  }
+
+  // ---------- cor e logo da marca ----------
+  function corValida(c) { return typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c); }
+  function rgb(c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); }
+  function hex(v) { return "#" + v.map(function (x) { return Math.round(x).toString(16).padStart(2, "0"); }).join(""); }
+  function misturar(a, b, p) { var x = rgb(a), y = rgb(b); return hex(x.map(function (v, i) { return v + (y[i] - v) * p; })); }
+  function luz(c) { var v = rgb(c).map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
+  function aplicarTema(t) {
+    t = t || {};
+    var principal = corValida(t.principal) ? t.principal : "#991a0e", raiz = document.documentElement.style;
+    raiz.setProperty("--marca", principal);
+    raiz.setProperty("--marca-escura", corValida(t.escura) ? t.escura : misturar(principal, "#000000", 0.55));
+    raiz.setProperty("--marca-clara", corValida(t.clara) ? t.clara : misturar(principal, "#ffffff", 0.86));
+    raiz.setProperty("--marca-texto", luz(principal) < 0.18 ? principal : misturar(principal, "#000000", 0.35));
+  }
+  function desenharTopo() {
+    var logo = dados.logo, temLogo = logo && /^(data:image\/(jpeg|png|webp|svg\+xml);base64,|https:\/\/)/.test(logo.src || "");
+    document.getElementById("topo").innerHTML =
+      (temLogo ? '<span class="marca-logo' + (logo.fundo === "escuro" ? " escuro" : "") + '"><img src="' + esc(logo.src) + '" alt="' + esc(dados.marca) + '"></span>'
+        : '<span class="marca-nome">' + esc(dados.marca || "Nossas campanhas") + "</span>") +
+      '<span class="assina"><b>Campanhas UGC</b>com ' + esc(CRIADORA) + "</span>";
+  }
+
+  // ---------- estados de cada etapa ----------
+  function stContrato(k) { var c = k.contrato || {}; return c.status === "assinado" ? ["verde", "assinado"] : c.link ? ["amarelo", "aguardando assinatura"] : ["", "em preparação"]; }
+  function stBriefing(k) { var b = k.briefing; return !b ? ["", "em preparação"] : b.status !== "aguardando" ? ["verde", "preenchido"] : ["amarelo", "esperando vocês"]; }
+  function stProduto(k) { var p = k.produto || {}; return p.recebido_em ? ["verde", "recebido"] : p.enviado_em ? ["amarelo", "a caminho"] : ["", "esperando envio"]; }
+  function stRoteiro(v) { var r = v.roteiro; return !r ? ["", "em criação"] : r.status === "aprovado" ? ["verde", "aprovado"] : r.status === "ajuste" ? ["vermelho", "em ajuste"] : ["amarelo", "esperando aprovação"]; }
+  function stEntrega(v) { var e = v.entrega; return !e ? ["", "em produção"] : e.status === "aprovado" ? ["verde", "aprovado"] : e.status === "revisao" ? ["vermelho", "em revisão"] : ["amarelo", "esperando aprovação"]; }
+  function resumo(lista, fn) { // a pior situação entre os vídeos
+    if (!lista.length) return ["", "sem vídeos"];
+    var s = lista.map(fn), ordem = ["vermelho", "amarelo", "", "verde"];
+    var pior = s.slice().sort(function (a, b) { return ordem.indexOf(a[0]) - ordem.indexOf(b[0]); })[0];
+    var prontos = s.filter(function (x) { return x[0] === "verde"; }).length;
+    return lista.length > 1 ? [pior[0], prontos + " de " + lista.length + " prontos"] : pior;
+  }
+
+  function desenhar() {
+    aplicarTema(dados.tema);
+    desenharTopo();
+    var camps = dados.campanhas || [];
+    if (!camps.length) { conteudo.innerHTML = '<div class="estado"><b>Ainda não há campanhas aqui.</b>Assim que a próxima começar, ela aparece nesta página.</div>'; return; }
+    var k = camps[atual];
+    var videos = k.videos || [];
+    var publi = videos.some(function (v) { return v.formato === "publipost"; });
+    var passos = [["Contrato", stContrato(k)], ["Briefing", stBriefing(k)], ["Produto", stProduto(k)], ["Roteiros", resumo(videos, stRoteiro)], ["Aprovação", resumo(videos, stEntrega)]];
+    if (publi) passos.push(["Postagem", resumo(videos.filter(function (v) { return v.formato === "publipost"; }), function (v) { return v.metricas ? ["verde", "no ar"] : v.postagem ? ["amarelo", dataBr(v.postagem)] : ["", "a combinar"]; })]);
+
+    conteudo.innerHTML =
+      '<section class="cabeca"><div class="eyebrow">' + esc(dados.marca) + " × " + esc(CRIADORA) + "</div><h1>Tudo das nossas campanhas, num lugar só.</h1>" +
+        '<p class="sub">Contrato, briefing, roteiros, entregas' + (publi ? " e os números dos posts" : "") + ". Esta página fica ativa até " + dataBr(dados.expira_em) + " e renova a cada uso.</p></section>" +
+      (camps.length > 1 ? '<nav class="campanhas" aria-label="Campanhas">' + camps.map(function (c, i) {
+        return '<button type="button" data-camp="' + i + '" class="' + (i === atual ? "atual" : "") + '">' + esc(c.nome) + "<small>" + esc(dataBr(c.data_assinatura || c.ordem).slice(3)) + "</small></button>"; }).join("") + "</nav>" : "") +
+      '<div class="trilho">' + passos.map(function (p, i) {
+        return '<div class="passo ' + p[1][0] + '"><span class="bola">' + (p[1][0] === "verde" ? "✓" : p[1][0] === "vermelho" ? "!" : i + 1) + "</span><b>" + p[0] + "</b><small>" + esc(p[1][1]) + "</small></div>"; }).join("") + "</div>" +
+
+      '<div class="grade">' + cartaoInfo(k) + cartaoContrato(k) + cartaoBriefing(k) + cartaoProduto(k) + "</div>" +
+
+      '<section class="secao"><h2>Vídeos</h2><p class="dica">Clique em cada etapa pra abrir o roteiro ou a entrega.</p><div class="videos">' +
+        (videos.length ? videos.map(cartaoVideo).join("") : '<div class="video"><span class="dica">Os vídeos aparecem aqui quando a produção começar.</span></div>') + "</div></section>" +
+
+      '<section class="secao"><h2>Quer algo a mais?</h2><p class="dica">Peça um extra e eu te mando o orçamento.</p><div class="extras">' +
+        [["foto", "Fotos do produto", "imagens pra site, anúncio ou rede"], ["video", "Mais um vídeo", "um novo vídeo nesta campanha"], ["gancho", "Gancho extra", "outra abertura pro mesmo vídeo"], ["cta", "CTA extra", "outro fechamento pro mesmo vídeo"], ["direito", "Mais tempo de uso", "estender o direito de uso"], ["outro", "Outra ideia", "me conta o que vocês precisam"]]
+          .map(function (x) { return '<button type="button" class="extra" data-extra="' + x[0] + '"><b>' + x[1] + "</b><span>" + x[2] + "</span></button>"; }).join("") + "</div></section>" +
+      '<p class="rodape">Página da ' + esc(dados.marca) + " com " + esc(CRIADORA) + ". Guarde este link: ele mostra também as próximas campanhas.</p>";
+
+    conteudo.querySelectorAll("[data-camp]").forEach(function (b) { b.addEventListener("click", function () { atual = Number(b.dataset.camp); desenhar(); window.scrollTo({ top: 0, behavior: "smooth" }); }); });
+    conteudo.querySelectorAll("[data-extra]").forEach(function (b) { b.addEventListener("click", function () { abrirExtra(b.dataset.extra, b.querySelector("b").textContent, k); }); });
+    var form = document.getElementById("formProduto");
+    if (form) form.addEventListener("submit", function (ev) { ev.preventDefault(); enviarProduto(k, form); });
+  }
+
+  function cartaoInfo(k) {
+    var adic = [];
+    (k.videos || []).forEach(function (v) {
+      var a = v.roteiro && v.roteiro.adicionais;
+      (a && a.itens || []).forEach(function (x) { adic.push((x.tipo === "cta" ? "CTA" : "Gancho") + " adicional · " + v.titulo + (x.fala ? ': "' + x.fala + '"' : "")); });
+    });
+    var linhas = [
+      ["Escopo", k.escopo, true], ["Valor", dinheiro(k.valor, k.moeda)], ["Vídeos", k.qtde_videos], ["Pagamento", k.pagamento],
+      ["Direito de uso", k.direito_uso_meses ? k.direito_uso_meses + (k.direito_uso_meses == 1 ? " mês" : " meses") : ""], ["Prazo de entrega", k.prazo_dias_uteis ? k.prazo_dias_uteis + " dias úteis" : ""],
+      ["Início", dataBr(k.data_assinatura)],
+    ].filter(function (x) { return x[1] != null && x[1] !== ""; });
+    return '<div class="cartao"><h2>' + esc(k.nome) + '</h2><p class="dica">O que combinamos.</p><dl class="info">' +
+      linhas.map(function (x) { return '<div class="' + (x[2] ? "largo" : "") + '"><dt>' + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>" +
+      (adic.length ? '<ul class="adicionais">' + adic.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
+  }
+  function cartaoContrato(k) {
+    var c = k.contrato || {}, st = stContrato(k);
+    return '<div class="cartao"><h2>Contrato</h2><span class="selo ' + st[0] + '">' + st[1] + (c.assinado_em ? " em " + dataBr(c.assinado_em) : "") + "</span>" +
+      '<p class="dica">' + (c.status === "assinado" ? "Tudo certo. A cópia assinada fica aqui." : c.link ? "Assine pela Autentique, leva um minutinho." : "Eu te aviso assim que o contrato estiver pronto.") + "</p>" +
+      '<div class="acoes">' + (c.pdf ? '<a class="btn" href="' + esc(c.pdf) + '" target="_blank" rel="noopener">Baixar contrato assinado</a>' : c.link && c.status !== "assinado" ? '<a class="btn" href="' + esc(c.link) + '" target="_blank" rel="noopener">Assinar o contrato</a>' : "") + "</div></div>";
+  }
+  function cartaoBriefing(k) {
+    var b = k.briefing, st = stBriefing(k);
+    return '<div class="cartao"><h2>Briefing</h2><span class="selo ' + st[0] + '">' + st[1] + (b && b.respondido_em ? " em " + dataBr(b.respondido_em) : "") + "</span>" +
+      '<p class="dica">' + (!b ? "O formulário aparece aqui quando a campanha começar." : b.status !== "aguardando" ? "Recebi! Se precisar mudar algo, dá pra abrir de novo." : "Conte sobre o produto, o público e o que não pode faltar.") + "</p>" +
+      (b ? '<div class="acoes"><a class="btn' + (b.status !== "aguardando" ? " btn-claro" : "") + '" href="../briefing/?b=' + encodeURIComponent(b.token) + '">' + (b.status !== "aguardando" ? "Ver o briefing" : "Preencher o briefing") + "</a></div>" : "") + "</div>";
+  }
+  function cartaoProduto(k) {
+    var p = k.produto || {}, st = stProduto(k), link = /^https?:\/\//i.test(p.rastreio || "") ? p.rastreio : "";
+    return '<div class="cartao"><h2>Produto</h2><span class="selo ' + st[0] + '">' + st[1] + (p.recebido_em ? " em " + dataBr(p.recebido_em) : p.enviado_em ? " desde " + dataBr(p.enviado_em) : "") + "</span>" +
+      (p.recebido_em ? '<p class="dica">Chegou certinho, obrigada!</p>'
+        : '<p class="dica">' + (p.enviado_em ? "Rastreio: " + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">abrir ↗</a>' : esc(p.rastreio || "sem código")) + ". Dá pra corrigir abaixo." : "Quando enviarem, colem o código ou o link de rastreio aqui.") + "</p>" +
+          '<form id="formProduto"><input class="campo" name="rastreio" placeholder="Código ou link de rastreio" value="' + esc(p.rastreio || "") + '" maxlength="300" autocomplete="off">' +
+          '<div class="acoes"><button class="btn" type="submit">' + (p.enviado_em ? "Atualizar rastreio" : "Avisar que enviamos") + '</button><span class="ok-msg" id="produtoMsg"></span></div></form>') + "</div>";
+  }
+  function cartaoVideo(v) {
+    var r = stRoteiro(v), e = stEntrega(v);
+    var etapas = '<' + (v.roteiro ? 'a href="../roteiro/?r=' + encodeURIComponent(v.roteiro.token) + '"' : "span") + ' class="etapa ' + r[0] + '"><i></i>Roteiro · ' + r[1] + "</" + (v.roteiro ? "a" : "span") + ">" +
+      "<" + (v.entrega ? 'a href="../entrega/?e=' + encodeURIComponent(v.entrega.token) + '"' : "span") + ' class="etapa ' + e[0] + '"><i></i>Vídeo · ' + e[1] + "</" + (v.entrega ? "a" : "span") + ">";
+    var dataPost = v.entrega && v.entrega.data_postagem || v.postagem;
+    if (v.formato === "publipost") etapas += '<span class="etapa ' + (v.metricas ? "verde" : dataPost ? "amarelo" : "") + '"><i></i>Post · ' + (v.metricas ? "publicado " + dataBr(v.metricas.publicado_em) : dataPost ? dataBr(dataPost) : "data a combinar") + "</span>";
+    return '<article class="video"><div class="video-topo"><h3>' + esc(v.titulo) + "</h3><span>" + (v.formato === "publipost" ? "Publipost" : "UGC") + "</span></div>" +
+      '<div class="etapas-video">' + etapas + "</div>" + (v.metricas ? metricas(v.metricas) : "") + "</article>";
+  }
+  function metricas(m) {
+    var redes = [m.instagram && ["Instagram", m.instagram], m.youtube && ["YouTube", m.youtube]].filter(Boolean);
+    if (!redes.length) return '<p class="metricas-nota">Os números do post aparecem aqui no dia seguinte à publicação.</p>';
+    var soma = function (k) { return redes.reduce(function (s, r) { return s + Number(r[1][k] || 0); }, 0); };
+    var itens = [["views", "visualizações"], ["curtidas", "curtidas"], ["comentarios", "comentários"], ["compartilhamentos", "compartilhamentos"], ["salvos", "salvos"], ["alcance", "alcance"]]
+      .filter(function (x) { return soma(x[0]) > 0 || x[0] === "views"; });
+    var quando = redes.map(function (r) { return r[1].atualizado; }).filter(Boolean).sort().pop();
+    return '<div class="metricas">' + itens.map(function (x) { return "<div><b>" + num(soma(x[0])) + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>" +
+      '<p class="metricas-nota">Somando ' + redes.map(function (r) { return r[1].link ? '<a href="' + esc(r[1].link) + '" target="_blank" rel="noopener">' + r[0] + "</a>" : r[0]; }).join(" e ") + (quando ? ". Atualizado em " + dataBr(quando) : "") + ".</p>";
+  }
+
+  function enviarProduto(k, form) {
+    var btn = form.querySelector("button"), msg = document.getElementById("produtoMsg"), valor = form.rastreio.value.trim();
+    btn.disabled = true; msg.textContent = "";
+    rpc("cliente_produto", { p_token: token, p_contrato: k.id, p_rastreio: valor }).then(function (r) {
+      if (r !== "ok") throw new Error(r);
+      k.produto = Object.assign({}, k.produto, { rastreio: valor, enviado_em: (k.produto && k.produto.enviado_em) || new Date().toISOString() });
+      desenhar();
+      var m = document.getElementById("produtoMsg"); if (m) m.textContent = "Recebido, obrigada!";
+    }).catch(function () { btn.disabled = false; msg.className = "erro"; msg.textContent = "Não consegui salvar. Tente de novo."; });
+  }
+
+  function abrirExtra(tipo, nome, k) {
+    janela.innerHTML = '<div class="janela" role="dialog" aria-modal="true" aria-labelledby="tituloExtra"><h3 id="tituloExtra">' + esc(nome) + "</h3>" +
+      "<p>Conte o que vocês precisam (quantidade, prazo, onde vai ser usado). Eu respondo com o orçamento.</p>" +
+      '<textarea id="msgExtra" maxlength="2000"></textarea><div class="acoes"><span class="erro" id="erroExtra"></span>' +
+      '<button type="button" class="btn btn-claro" id="cancelaExtra">Cancelar</button><button type="button" class="btn" id="enviaExtra">Enviar pedido</button></div></div>';
+    janela.hidden = false;
+    document.getElementById("msgExtra").focus();
+    var fechar = function () { janela.hidden = true; janela.innerHTML = ""; };
+    document.getElementById("cancelaExtra").onclick = fechar;
+    janela.onclick = function (ev) { if (ev.target === janela) fechar(); };
+    document.getElementById("enviaExtra").onclick = function () {
+      var b = this; b.disabled = true;
+      rpc("cliente_pedir", { p_token: token, p_contrato: k.id, p_tipo: tipo, p_mensagem: document.getElementById("msgExtra").value.trim() }).then(function (r) {
+        if (r !== "ok") throw new Error(r);
+        janela.querySelector(".janela").innerHTML = "<h3>Pedido enviado!</h3><p>Já recebi aqui e te respondo com o orçamento.</p>" + '<div class="acoes"><button type="button" class="btn" id="okExtra">Fechar</button></div>';
+        document.getElementById("okExtra").onclick = fechar;
+      }).catch(function (e) { b.disabled = false; document.getElementById("erroExtra").textContent = e.message === "limite" ? "Muitos pedidos hoje. Me chama no WhatsApp." : "Não consegui enviar. Tente de novo."; });
+    };
+  }
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !janela.hidden) { janela.hidden = true; janela.innerHTML = ""; } });
+
+  if (!token) { conteudo.innerHTML = '<div class="estado"><b>Link incompleto.</b>Confira se copiou o endereço inteiro.</div>'; return; }
+  rpc("cliente_abrir", { p_token: token }).then(function (r) {
+    if (r && r.erro) { conteudo.innerHTML = '<div class="estado"><b>Página não encontrada.</b>Confira o link ou me peça um novo.</div>'; return; }
+    if (r && r.expirada) { conteudo.innerHTML = '<div class="estado"><b>Esta página expirou.</b>Ela fica ativa por 12 meses depois do último uso. Me chama que eu reativo.</div>'; return; }
+    dados = r;
+    document.title = (r.marca ? r.marca + " | " : "") + "Campanhas com " + CRIADORA;
+    desenhar();
+  }).catch(function () { conteudo.innerHTML = '<div class="estado"><b>Não consegui abrir agora.</b>Tente de novo em alguns minutos.</div>'; });
+})();
+</script>
+</body>
+</html>

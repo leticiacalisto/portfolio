@@ -20,7 +20,7 @@
 <script src="js/auth.js"></script>
 <link rel="stylesheet" href="css/instagram.css?v=2026121202">
 <link rel="stylesheet" href="css/publicacao.css?v=2026121301">
-<link rel="stylesheet" href="css/linha-do-tempo.css?v=2026121301">
+<link rel="stylesheet" href="css/linha-do-tempo.css?v=2026121302">
 <!-- SheetJS: só usado pra exportar a tabela de Marcas em .xlsx -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -27346,14 +27346,42 @@ ${botao}
     const card = cardEmEdicaoObjeto;
     if (!card || !card.id || contextoRaizModal !== "video") { tlBox.hidden = true; tlBox.innerHTML = ""; return; }
     const etapas = tlEtapas(card);
+    const cc = tlContrato();
     tlBox.hidden = false;
-    tlBox.innerHTML = '<div class="tl-trilho">' + etapas.map((e, i) =>
+    const pedidos = cc ? (window.pedidosClienteCache || []).filter((x) => x.empresa_id === cc.empresa_id && x.status === "novo").length : 0;
+    tlBox.innerHTML = (cc ? '<div class="tl-cliente"><span><b>Página do cliente</b>' + (cc.empresa_id ? "tudo desta marca num link só" + (pedidos ? ' · <em>' + pedidos + " pedido" + (pedidos > 1 ? "s" : "") + " de extra</em>" : "") : "ligue a campanha a uma marca pra ter o link") + "</span>" +
+      (cc.empresa_id ? '<span class="tl-cliente-acoes"><button type="button" class="lb-btn-sec" data-tl-cliente="copiar">Copiar link</button><button type="button" class="lb-btn-sec" data-tl-cliente="abrir">Abrir ↗</button></span>' : "") + "</div>" : "") +
+      '<div class="tl-trilho">' + etapas.map((e, i) =>
       '<button type="button" class="tl-etapa tl-' + e.cor + '" data-tl="' + e.id + '"' + (e.cor === "x" ? " disabled" : "") + ">" +
         '<span class="tl-bola">' + (e.cor === "verde" ? "✓" : e.cor === "x" ? "×" : e.cor === "vermelho" ? "!" : i + 1) + "</span>" +
         '<b>' + esc(e.nome) + "</b><small>" + esc(e.nota) + "</small></button>").join("") + "</div>";
   }
 
-  tlBox && tlBox.addEventListener("click", (ev) => {
+  // Link da página do cliente (um por marca; nasce no primeiro clique)
+  async function tlLinkCliente() {
+    const c = tlContrato();
+    if (!c || !c.empresa_id) return null;
+    let { data } = await Auth.sb.from("cliente_paginas").select("token").eq("empresa_id", c.empresa_id).maybeSingle();
+    if (!data) {
+      const tok = Array.from(crypto.getRandomValues(new Uint8Array(18)), (n) => n.toString(16).padStart(2, "0")).join("");
+      const r = await Auth.sb.from("cliente_paginas").insert({ empresa_id: c.empresa_id, token: tok }).select("token").single();
+      if (r.error) { alert("Não consegui criar a página. Confira se o js/cliente-pagina-setup.sql já rodou."); return null; }
+      data = r.data;
+    }
+    await Auth.sb.from("cliente_pedidos").update({ status: "visto" }).eq("empresa_id", c.empresa_id).eq("status", "novo");
+    (window.pedidosClienteCache || []).forEach((x) => { if (x.empresa_id === c.empresa_id) x.status = "visto"; });
+    return "https://www.leticiacalisto.com/cliente/?c=" + data.token;
+  }
+  tlBox && tlBox.addEventListener("click", async (ev) => {
+    const cl = ev.target.closest("[data-tl-cliente]");
+    if (cl) {
+      const janelaNova = cl.dataset.tlCliente === "abrir" ? window.open("about:blank", "_blank") : null;
+      const link = await tlLinkCliente();
+      if (!link) { if (janelaNova) janelaNova.close(); return; }
+      if (janelaNova) janelaNova.location = link;
+      else { try { await navigator.clipboard.writeText(link); cl.textContent = "Copiado!"; } catch (e) { prompt("Copie o link:", link); } setTimeout(tlDesenhar, 1500); }
+      return;
+    }
     const b = ev.target.closest("[data-tl]");
     if (b && !b.disabled) tlAbrir(b.dataset.tl);
   });
@@ -27634,6 +27662,20 @@ ${botao}
     try { await baixar(); } catch (e) { desenhar(null); await baixar().catch(() => alert("Não consegui gerar a imagem.")); }
   }
   window.baixarImagemMetricas = baixarImagemMetricas;
+
+  // Pedidos de extra feitos na página do cliente (viram notificação)
+  window.pedidosClienteCache = [];
+  async function carregarPedidosCliente() {
+    try {
+      const { data, error } = await Auth.sb.from("cliente_pedidos").select("id,empresa_id,contrato_id,tipo,mensagem,status,created_at").order("created_at", { ascending: false }).limit(50);
+      if (error) return;
+      window.pedidosClienteCache = data || [];
+      if (typeof atualizarNotificacoes === "function") atualizarNotificacoes();
+      tlDesenhar();
+    } catch (e) {}
+  }
+  setTimeout(carregarPedidosCliente, 4000);
+  setInterval(carregarPedidosCliente, 5 * 60 * 1000);
 
   // Redesenha a linha do tempo sempre que um bloco se atualiza
   {
@@ -28048,6 +28090,13 @@ ${botao}
     } catch (erro) {
       console.error("Avisos comerciais:", erro);
     }
+
+    const NOMES_EXTRA = { foto: "fotos", video: "mais um vídeo", gancho: "gancho extra", cta: "CTA extra", direito: "mais tempo de uso", outro: "outra ideia" };
+    (window.pedidosClienteCache || []).forEach((p) => {
+      const emp = (typeof empresasCache !== "undefined" ? empresasCache : []).find((e) => e.id === p.empresa_id);
+      lista.push({ chave: "pedido:" + p.id, tipo: "lead", titulo: "Pedido de extra na página do cliente", texto: (emp ? emp.nome + " · " : "") + (NOMES_EXTRA[p.tipo] || p.tipo) + (p.mensagem ? ": " + p.mensagem.slice(0, 80) : ""),
+        em: p.created_at, ordem: new Date(p.created_at).getTime(), destino: p.contrato_id ? { tipo: "campanha", id: p.contrato_id } : null });
+    });
 
     return lista.sort((a, b) => b.ordem - a.ordem).slice(0, 50);
   }

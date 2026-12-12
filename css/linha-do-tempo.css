@@ -50,3 +50,11 @@
 .tl-met-rede{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; font-size:.84rem; }
 .tl-met-rede small{ color:var(--cinza-texto, #6B6259); }
 .tl-met-rede a{ margin-left:auto; font-size:.78rem; }
+
+/* página do cliente (em cima da linha do tempo, quando o vídeo é de campanha) */
+.tl-cliente{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:-4px 0 16px; padding-bottom:14px; border-bottom:1px solid var(--linha, #E8E1D8); }
+.tl-cliente b{ display:block; font-size:.86rem; }
+.tl-cliente span{ font-size:.76rem; color:var(--cinza-texto, #6B6259); }
+.tl-cliente em{ font-style:normal; font-weight:600; color:#B3261E; }
+.tl-cliente-acoes{ display:flex; gap:6px; }
+.tl-cliente-acoes .lb-btn-sec{ padding:6px 14px; font-size:.78rem; }
