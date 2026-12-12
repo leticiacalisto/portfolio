@@ -1242,5 +1242,25 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
     });
 })();
 </script>
+<script>
+// Veio da página do cliente (?c=): faixa pra voltar e o c= segue nos links entre roteiro e entrega
+(function () {
+  var c = new URLSearchParams(location.search).get("c");
+  if (!c || !/^[\w-]{8,80}$/.test(c)) return;
+  var a = document.createElement("a");
+  a.href = "../cliente/?c=" + encodeURIComponent(c);
+  a.textContent = "← Página da campanha";
+  a.style.cssText = "display:block;padding:11px 20px;background:#1d1d1f;color:#fff;font:600 .86rem/1.2 -apple-system,BlinkMacSystemFont,Inter,Arial,sans-serif;text-decoration:none;text-align:center;letter-spacing:.01em";
+  document.body.insertBefore(a, document.body.firstChild);
+  function marcar() {
+    document.querySelectorAll('a[href*="/roteiro/?"], a[href*="/entrega/?"], a[href*="/briefing/?"]').forEach(function (l) {
+      if (l === a || /[?&]c=/.test(l.getAttribute("href"))) return;
+      l.setAttribute("href", l.getAttribute("href") + "&c=" + encodeURIComponent(c));
+    });
+  }
+  marcar();
+  new MutationObserver(marcar).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>

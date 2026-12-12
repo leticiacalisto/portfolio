@@ -58,3 +58,14 @@
 .tl-cliente em{ font-style:normal; font-weight:600; color:#B3261E; }
 .tl-cliente-acoes{ display:flex; gap:6px; }
 .tl-cliente-acoes .lb-btn-sec{ padding:6px 14px; font-size:.78rem; }
+
+/* aba Campanha: contrato, briefing e iniciar produção abrem pelas bolinhas */
+#formContrato #blocoAutentiqueContrato,
+#formContrato #blocoBriefingCampanha,
+#formContrato .acoes-modal-quadro #btnGerarCardsContrato,
+#formContrato .acoes-modal-quadro #btnGerarContratoAutentique,
+#formContrato .acoes-modal-quadro #btnEnviarBriefing{ display:none !important; }
+#formContrato > .linha-tempo{ margin-top:0; }
+.tl-videos{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.tl-video{ padding:8px 14px; border-radius:12px; border:1.5px solid var(--linha, #E8E1D8); background:#fff; font:inherit; font-size:.84rem; font-weight:600; cursor:pointer; }
+.tl-video:hover{ border-color:#1E1915; }

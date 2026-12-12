@@ -20,7 +20,7 @@
 <script src="js/auth.js"></script>
 <link rel="stylesheet" href="css/instagram.css?v=2026121202">
 <link rel="stylesheet" href="css/publicacao.css?v=2026121301">
-<link rel="stylesheet" href="css/linha-do-tempo.css?v=2026121302">
+<link rel="stylesheet" href="css/linha-do-tempo.css?v=2026121303">
 <!-- SheetJS: só usado pra exportar a tabela de Marcas em .xlsx -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -6836,6 +6836,7 @@
         <button type="button" class="btn-novo-card" id="btnCriarCampanhaVideo">+ Criar campanha para este vídeo</button>
       </div>
       <form id="formContrato">
+        <div id="linhaTempoCampanha" class="linha-tempo" hidden></div>
         <div class="grade-propriedades-limpa">
           <div class="prop-limpa" style="position:relative;">
             <span class="rotulo-limpo">Marca</span>
@@ -6948,7 +6949,7 @@
 
         <div class="acoes-modal-quadro">
           <button type="button" id="btnExcluirContrato" class="btn-excluir-quadro" hidden>Excluir</button>
-          <button type="button" id="btnGerarCardsContrato" class="btn-gerar-cards" hidden>Gerar cards</button>
+          <button type="button" id="btnGerarCardsContrato" class="btn-gerar-cards" hidden>Iniciar produção</button>
           <button type="button" id="btnGerarContratoAutentique" class="btn-gerar-cards" hidden>Gerar contrato p/ assinatura</button>
           <button type="button" id="btnEnviarBriefing" class="btn-gerar-cards" hidden>Enviar briefing</button>
           <span style="flex-grow:1"></span>
@@ -27305,11 +27306,6 @@ ${botao}
     const c = tlContrato();
     const etapas = [];
     if (c) {
-      const ass = c.autentique_status === "assinado", gerado = !!(c.autentique_link_assinatura || c.autentique_link_assinatura_contratada);
-      etapas.push({ id: "contrato", nome: "Contrato", cor: ass ? "verde" : gerado ? "amarelo" : "cinza", nota: ass ? "assinado" : gerado ? "aguardando assinaturas" : "não gerado" });
-      const b = typeof briefingDaCampanha === "function" ? briefingDaCampanha(c.id) : null;
-      const resp = b && b.status !== "aguardando";
-      etapas.push({ id: "briefing", nome: "Briefing", cor: resp ? "verde" : b ? "amarelo" : "cinza", nota: resp ? "preenchido" : b ? "link enviado" : "não enviado" });
       const rec = c.produto_recebido_em || card.recebido_em, env = c.produto_enviado_em;
       etapas.push({ id: "produto", nome: "Produto", cor: rec ? "verde" : env ? "amarelo" : "cinza", nota: rec ? "recebido" : env ? "a caminho" : "não enviado" });
     }
@@ -27341,25 +27337,54 @@ ${botao}
     return etapas;
   }
 
+  // Linha do tempo da CAMPANHA (aba Campanha): contrato, briefing, iniciar produção
+  const tlBoxCamp = document.getElementById("linhaTempoCampanha");
+  function tlContratoCampanha() {
+    return (idContratoEmEdicao && contratosCache.find((k) => k.id === idContratoEmEdicao)) || tlContrato();
+  }
+  function tlEtapasCampanha(c) {
+    const ass = c.autentique_status === "assinado", gerado = !!(c.autentique_link_assinatura || c.autentique_link_assinatura_contratada);
+    const b = typeof briefingDaCampanha === "function" ? briefingDaCampanha(c.id) : null;
+    const resp = b && b.status !== "aguardando";
+    const n = quadroCache.filter((k) => k.contrato_id === c.id).length, q = Number(c.qtde_videos) || 0;
+    return [
+      { id: "contrato", nome: "Contrato", cor: ass ? "verde" : gerado ? "amarelo" : "cinza", nota: ass ? "assinado" : gerado ? "aguardando assinaturas" : "não gerado" },
+      { id: "briefing", nome: "Briefing", cor: resp ? "verde" : b ? "amarelo" : "cinza", nota: resp ? "preenchido" : b ? "link enviado" : "não enviado" },
+      { id: "producao", nome: "Iniciar produção", cor: n && n >= q ? "verde" : n ? "amarelo" : "cinza", nota: n ? n + (q ? " de " + q : "") + " vídeo" + (n === 1 && !q ? "" : "s") + " no quadro" : "vídeos não criados" },
+    ];
+  }
+  function tlHtmlTrilho(etapas) {
+    return '<div class="tl-trilho">' + etapas.map((e, i) =>
+      '<button type="button" class="tl-etapa tl-' + e.cor + '" data-tl="' + e.id + '"' + (e.cor === "x" ? " disabled" : "") + ">" +
+        '<span class="tl-bola">' + (e.cor === "verde" ? "✓" : e.cor === "x" ? "×" : e.cor === "vermelho" ? "!" : i + 1) + "</span>" +
+        "<b>" + esc(e.nome) + "</b><small>" + esc(e.nota) + "</small></button>").join("") + "</div>";
+  }
+  function tlHtmlCliente(cc) {
+    if (!cc) return "";
+    const pedidos = (window.pedidosClienteCache || []).filter((x) => x.empresa_id === cc.empresa_id && x.status === "novo").length;
+    return '<div class="tl-cliente"><span><b>Página do cliente</b>' + (cc.empresa_id ? "tudo desta marca num link só" + (pedidos ? " · <em>" + pedidos + " pedido" + (pedidos > 1 ? "s" : "") + " de extra</em>" : "") : "ligue a campanha a uma marca pra ter o link") + "</span>" +
+      (cc.empresa_id ? '<span class="tl-cliente-acoes"><button type="button" class="lb-btn-sec" data-tl-cliente="copiar">Copiar link</button><button type="button" class="lb-btn-sec" data-tl-cliente="abrir">Ver página ↗</button></span>' : "") + "</div>";
+  }
+  function tlDesenharCampanha() {
+    if (!tlBoxCamp) return;
+    const c = idContratoEmEdicao ? contratosCache.find((k) => k.id === idContratoEmEdicao) : null;
+    if (!c) { tlBoxCamp.hidden = true; tlBoxCamp.innerHTML = ""; return; }
+    tlBoxCamp.hidden = false;
+    tlBoxCamp.innerHTML = tlHtmlCliente(c) + tlHtmlTrilho(tlEtapasCampanha(c));
+  }
+
   function tlDesenhar() {
+    tlDesenharCampanha();
     if (!tlBox) return;
     const card = cardEmEdicaoObjeto;
     if (!card || !card.id || contextoRaizModal !== "video") { tlBox.hidden = true; tlBox.innerHTML = ""; return; }
     const etapas = tlEtapas(card);
-    const cc = tlContrato();
     tlBox.hidden = false;
-    const pedidos = cc ? (window.pedidosClienteCache || []).filter((x) => x.empresa_id === cc.empresa_id && x.status === "novo").length : 0;
-    tlBox.innerHTML = (cc ? '<div class="tl-cliente"><span><b>Página do cliente</b>' + (cc.empresa_id ? "tudo desta marca num link só" + (pedidos ? ' · <em>' + pedidos + " pedido" + (pedidos > 1 ? "s" : "") + " de extra</em>" : "") : "ligue a campanha a uma marca pra ter o link") + "</span>" +
-      (cc.empresa_id ? '<span class="tl-cliente-acoes"><button type="button" class="lb-btn-sec" data-tl-cliente="copiar">Copiar link</button><button type="button" class="lb-btn-sec" data-tl-cliente="abrir">Abrir ↗</button></span>' : "") + "</div>" : "") +
-      '<div class="tl-trilho">' + etapas.map((e, i) =>
-      '<button type="button" class="tl-etapa tl-' + e.cor + '" data-tl="' + e.id + '"' + (e.cor === "x" ? " disabled" : "") + ">" +
-        '<span class="tl-bola">' + (e.cor === "verde" ? "✓" : e.cor === "x" ? "×" : e.cor === "vermelho" ? "!" : i + 1) + "</span>" +
-        '<b>' + esc(e.nome) + "</b><small>" + esc(e.nota) + "</small></button>").join("") + "</div>";
+    tlBox.innerHTML = tlHtmlCliente(tlContrato()) + (etapas.length ? tlHtmlTrilho(etapas) : "");
   }
 
   // Link da página do cliente (um por marca; nasce no primeiro clique)
-  async function tlLinkCliente() {
-    const c = tlContrato();
+  async function tlLinkCliente(c) {
     if (!c || !c.empresa_id) return null;
     let { data } = await Auth.sb.from("cliente_paginas").select("token").eq("empresa_id", c.empresa_id).maybeSingle();
     if (!data) {
@@ -27372,11 +27397,11 @@ ${botao}
     (window.pedidosClienteCache || []).forEach((x) => { if (x.empresa_id === c.empresa_id) x.status = "visto"; });
     return "https://www.leticiacalisto.com/cliente/?c=" + data.token;
   }
-  tlBox && tlBox.addEventListener("click", async (ev) => {
+  async function tlCliqueTrilho(ev, contrato) {
     const cl = ev.target.closest("[data-tl-cliente]");
     if (cl) {
       const janelaNova = cl.dataset.tlCliente === "abrir" ? window.open("about:blank", "_blank") : null;
-      const link = await tlLinkCliente();
+      const link = await tlLinkCliente(contrato());
       if (!link) { if (janelaNova) janelaNova.close(); return; }
       if (janelaNova) janelaNova.location = link;
       else { try { await navigator.clipboard.writeText(link); cl.textContent = "Copiado!"; } catch (e) { prompt("Copie o link:", link); } setTimeout(tlDesenhar, 1500); }
@@ -27384,7 +27409,9 @@ ${botao}
     }
     const b = ev.target.closest("[data-tl]");
     if (b && !b.disabled) tlAbrir(b.dataset.tl);
-  });
+  }
+  tlBox && tlBox.addEventListener("click", (ev) => tlCliqueTrilho(ev, tlContrato));
+  tlBoxCamp && tlBoxCamp.addEventListener("click", (ev) => tlCliqueTrilho(ev, tlContratoCampanha));
 
   // ---- janela por cima ----
   function tlEmprestar(el) {
@@ -27411,8 +27438,12 @@ ${botao}
     tlDevolver();
     tlConteudo.innerHTML = "";
     const titulo = document.getElementById("tlJanelaTitulo");
-    const c = tlContrato();
-    if ((qual === "contrato" || qual === "briefing") && c && idContratoEmEdicao !== c.id) sincronizarAbasRelacionadas();
+    let c = tlContrato();
+    if (qual === "contrato" || qual === "briefing" || qual === "producao") {
+      if (contextoRaizModal === "video" && c && idContratoEmEdicao !== c.id) sincronizarAbasRelacionadas();
+      c = tlContratoCampanha();
+      if (!c) return;
+    }
     if (qual === "contrato") {
       titulo.textContent = "Contrato";
       atualizarBlocoAutentique(c);
@@ -27425,6 +27456,14 @@ ${botao}
       if (bloco.hidden) tlConteudo.insertAdjacentHTML("beforeend", '<p class="texto-pequeno">Ainda não enviado. Gere o link e mande pra marca preencher.</p>');
       tlEmprestar(bloco);
       if (bloco.hidden && briefingVinculadoDisponivel) tlConteudo.insertAdjacentHTML("beforeend", '<div class="tl-acoes"><button type="button" class="btn-verificar-assinatura" data-tl-proxy="btnEnviarBriefing">Gerar link do briefing</button></div>');
+    } else if (qual === "producao") {
+      titulo.textContent = "Iniciar produção";
+      const videos = quadroCache.filter((k) => k.contrato_id === c.id);
+      const q = Number(c.qtde_videos) || 0;
+      tlConteudo.innerHTML = '<p class="texto-pequeno">' + (videos.length ? videos.length + " vídeo" + (videos.length > 1 ? "s" : "") + " no quadro" + (q ? " (o contrato prevê " + q + ")" : "") + ". Clique num vídeo pra abrir a linha do tempo dele."
+          : "Cria no quadro um card pra cada vídeo do contrato" + (q ? " (" + q + ")" : "") + ". Cada vídeo ganha a linha do tempo dele: produto, roteiro, aprovação e postagem.") + "</p>" +
+        (videos.length ? '<div class="tl-videos">' + videos.map((v) => '<button type="button" class="tl-video" data-tl-video="' + esc(v.id) + '">' + esc(v.titulo) + "</button>").join("") + "</div>" : "") +
+        '<div class="tl-acoes"><button type="button" class="btn-verificar-assinatura" data-tl-proxy="btnGerarCardsContrato">' + (videos.length ? "Criar mais vídeos" : "Iniciar produção") + "</button></div>";
     } else if (qual === "produto") {
       titulo.textContent = "Produto";
       tlProduto(card, c);
@@ -27447,7 +27486,18 @@ ${botao}
   }
 
   tlConteudo.addEventListener("click", (ev) => {
+    const vid = ev.target.closest("[data-tl-video]");
+    if (vid) {
+      const card = quadroCache.find((k) => k.id === vid.dataset.tlVideo);
+      if (!card) return;
+      const mexido = alteracoesModal.get(overlayModalQuadro);
+      if (mexido && mexido.size) { alert("Salve a campanha antes (tem alteração não salva)."); return; }
+      tlFechar();
+      abrirModalCard(card);
+      return;
+    }
     const px = ev.target.closest("[data-tl-proxy]");
+    if (px && px.dataset.tlProxy === "btnGerarCardsContrato") { tlFechar(); btnGerarCardsContrato.click(); return; }
     if (!px) return;
     const alvo = document.getElementById(px.dataset.tlProxy);
     if (!alvo) return;
@@ -27488,7 +27538,7 @@ ${botao}
       if (acao === "recebido" || acao === "desfazer") {
         const dia = acao === "recebido" ? agora.slice(0, 10) : null;
         await Auth.sb.from("quadro_cards").update({ recebido_em: dia }).eq("contrato_id", c.id);
-        (typeof cardsCache !== "undefined" ? cardsCache : []).forEach((k) => { if (k.contrato_id === c.id) k.recebido_em = dia; });
+        quadroCache.forEach((k) => { if (k.contrato_id === c.id) k.recebido_em = dia; });
         card.recebido_em = dia;
         campoRecebidoCard.value = dia || "";
       }
@@ -27684,6 +27734,8 @@ ${botao}
     atualizarBlocoEntrega = embrulha(atualizarBlocoEntrega);
     atualizarBlocoPublicar = embrulha(atualizarBlocoPublicar);
     campoContratoCard.addEventListener("change", tlDesenhar);
+    atualizarBlocoAutentique = embrulha(atualizarBlocoAutentique);
+    atualizarBlocoBriefing = embrulha(atualizarBlocoBriefing);
     campoFormatoCard.addEventListener("change", tlDesenhar);
   }
 

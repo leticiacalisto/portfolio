@@ -60,6 +60,24 @@ a{color:inherit;}
 .passo.amarelo .bola{background:#e9a823;} .passo.vermelho .bola{background:#d9483b;} .passo.verde .bola{background:var(--verde);}
 .passo b{margin-top:6px;font-size:.82rem;} .passo small{font-size:.72rem;color:var(--tinta-suave);white-space:nowrap;}
 
+.trilho a.passo{text-decoration:none;color:inherit;border-radius:14px;padding:2px 0;}
+.trilho a.passo:hover .bola{transform:scale(1.08);}
+.bola{transition:transform .15s ease;}
+.passo.aqui b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;}
+.passo.inicio .bola{background:#fff;color:var(--tinta);border:2px solid var(--linha);box-shadow:0 0 0 5px #fff;}
+.passo.inicio.aqui .bola{background:var(--tinta);color:#fff;border-color:var(--tinta);}
+.voltar{display:inline-flex;align-items:center;gap:6px;margin:0 0 18px;font-size:.88rem;font-weight:600;color:var(--tinta-suave);text-decoration:none;}
+.voltar:hover{color:var(--tinta);}
+.vista h2.titulo-vista{margin:0 0 4px;font-size:1.6rem;font-weight:700;letter-spacing:-.02em;}
+.vista > .dica{margin:0 0 20px;color:var(--tinta-suave);}
+.lista{display:flex;flex-direction:column;gap:10px;}
+.item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border:1px solid var(--linha);border-radius:18px;text-decoration:none;}
+a.item:hover{border-color:var(--tinta-suave);}
+.item b{display:block;font-size:.98rem;} .item small{font-size:.8rem;color:var(--tinta-suave);}
+.item .seta{font-size:1.2rem;color:var(--tinta-suave);}
+.proximo{display:flex;justify-content:space-between;gap:10px;margin-top:34px;padding-top:20px;border-top:1px solid var(--linha);}
+.proximo a{font-size:.9rem;font-weight:600;color:var(--tinta);text-decoration:none;}
+.proximo a:hover{text-decoration:underline;}
 .grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
 @media (max-width:760px){.grade{grid-template-columns:1fr;}}
 .cartao{border:1px solid var(--linha);border-radius:22px;padding:22px 22px 20px;}
@@ -188,6 +206,26 @@ a.etapa:hover{background:#ececf0;}
     return lista.length > 1 ? [pior[0], prontos + " de " + lista.length + " prontos"] : pior;
   }
 
+  // ---------- navegação: #campanha/vista (o voltar do navegador funciona) ----------
+  var vista = "";
+  function lerHash() {
+    var h = decodeURIComponent(location.hash.replace(/^#/, "")).split("/");
+    var i = Number(h[0]);
+    atual = isFinite(i) && dados && dados.campanhas[i] ? i : 0;
+    vista = h[1] || "";
+  }
+  function link(v, i) { return "#" + (i == null ? atual : i) + (v ? "/" + v : ""); }
+  function comVolta(url) { return url + "&c=" + encodeURIComponent(token); }
+
+  // Para onde cada bolinha leva (link direto quando é um só, senão a lista)
+  function destino(id, k) {
+    var videos = k.videos || [];
+    if (id === "roteiros") { var r = videos.filter(function (v) { return v.roteiro; }); return r.length === 1 && videos.length === 1 ? comVolta("../roteiro/?r=" + encodeURIComponent(r[0].roteiro.token)) : link("roteiros"); }
+    if (id === "aprovacao") { var e = videos.filter(function (v) { return v.entrega; }); return e.length === 1 && videos.length === 1 ? comVolta("../entrega/?e=" + encodeURIComponent(e[0].entrega.token)) : link("aprovacao"); }
+    if (id === "briefing" && k.briefing) return comVolta("../briefing/?b=" + encodeURIComponent(k.briefing.token));
+    return link(id);
+  }
+
   function desenhar() {
     aplicarTema(dados.tema);
     desenharTopo();
@@ -195,32 +233,66 @@ a.etapa:hover{background:#ececf0;}
     if (!camps.length) { conteudo.innerHTML = '<div class="estado"><b>Ainda não há campanhas aqui.</b>Assim que a próxima começar, ela aparece nesta página.</div>'; return; }
     var k = camps[atual];
     var videos = k.videos || [];
-    var publi = videos.some(function (v) { return v.formato === "publipost"; });
-    var passos = [["Contrato", stContrato(k)], ["Briefing", stBriefing(k)], ["Produto", stProduto(k)], ["Roteiros", resumo(videos, stRoteiro)], ["Aprovação", resumo(videos, stEntrega)]];
-    if (publi) passos.push(["Postagem", resumo(videos.filter(function (v) { return v.formato === "publipost"; }), function (v) { return v.metricas ? ["verde", "no ar"] : v.postagem ? ["amarelo", dataBr(v.postagem)] : ["", "a combinar"]; })]);
+    var publis = videos.filter(function (v) { return v.formato === "publipost"; });
+    var passos = [["contrato", "Contrato", stContrato(k)], ["briefing", "Briefing", stBriefing(k)], ["produto", "Produto", stProduto(k)], ["roteiros", "Roteiros", resumo(videos, stRoteiro)], ["aprovacao", "Aprovação", resumo(videos, stEntrega)]];
+    if (publis.length) passos.push(["postagem", "Postagem", resumo(publis, function (v) { return v.metricas ? ["verde", "no ar"] : (v.entrega && v.entrega.data_postagem) || v.postagem ? ["amarelo", dataBr((v.entrega && v.entrega.data_postagem) || v.postagem)] : ["", "a combinar"]; })]);
+    var nomes = {}; passos.forEach(function (p) { nomes[p[0]] = p[1]; });
+    if (vista && vista !== "extras" && !nomes[vista]) vista = "";
 
-    conteudo.innerHTML =
-      '<section class="cabeca"><div class="eyebrow">' + esc(dados.marca) + " × " + esc(CRIADORA) + "</div><h1>Tudo das nossas campanhas, num lugar só.</h1>" +
-        '<p class="sub">Contrato, briefing, roteiros, entregas' + (publi ? " e os números dos posts" : "") + ". Esta página fica ativa até " + dataBr(dados.expira_em) + " e renova a cada uso.</p></section>" +
+    var trilho = '<nav class="trilho" aria-label="Etapas da campanha">' +
+      '<a class="passo inicio' + (!vista ? " aqui" : "") + '" href="' + link("") + '"' + (!vista ? ' aria-current="page"' : "") + '><span class="bola">⌂</span><b>Início</b><small>resumo</small></a>' +
+      passos.map(function (p, i) {
+        return '<a class="passo ' + p[2][0] + (vista === p[0] ? " aqui" : "") + '" href="' + esc(destino(p[0], k)) + '"' + (vista === p[0] ? ' aria-current="page"' : "") + '><span class="bola">' + (p[2][0] === "verde" ? "✓" : p[2][0] === "vermelho" ? "!" : i + 1) + "</span><b>" + p[1] + "</b><small>" + esc(p[2][1]) + "</small></a>"; }).join("") + "</nav>";
+
+    var topo = (!vista ? '<section class="cabeca"><div class="eyebrow">' + esc(dados.marca) + " × " + esc(CRIADORA) + "</div><h1>Tudo das nossas campanhas, num lugar só.</h1>" +
+        '<p class="sub">Clique em cada etapa pra abrir. Esta página fica ativa até ' + dataBr(dados.expira_em) + " e renova a cada uso.</p></section>" : '<div style="height:26px"></div>') +
       (camps.length > 1 ? '<nav class="campanhas" aria-label="Campanhas">' + camps.map(function (c, i) {
-        return '<button type="button" data-camp="' + i + '" class="' + (i === atual ? "atual" : "") + '">' + esc(c.nome) + "<small>" + esc(dataBr(c.data_assinatura || c.ordem).slice(3)) + "</small></button>"; }).join("") + "</nav>" : "") +
-      '<div class="trilho">' + passos.map(function (p, i) {
-        return '<div class="passo ' + p[1][0] + '"><span class="bola">' + (p[1][0] === "verde" ? "✓" : p[1][0] === "vermelho" ? "!" : i + 1) + "</span><b>" + p[0] + "</b><small>" + esc(p[1][1]) + "</small></div>"; }).join("") + "</div>" +
+        return '<a href="' + link(vista, i) + '" class="' + (i === atual ? "atual" : "") + '" style="padding:9px 16px;border-radius:999px;border:1.5px solid ' + (i === atual ? "var(--tinta)" : "var(--linha)") + ";background:" + (i === atual ? "var(--tinta)" : "#fff") + ";color:" + (i === atual ? "#fff" : "var(--tinta)") + ';font-size:.88rem;font-weight:600;text-decoration:none">' + esc(c.nome) + "<small>" + esc(dataBr(c.data_assinatura || c.ordem).slice(3)) + "</small></a>"; }).join("") + "</nav>" : "");
 
-      '<div class="grade">' + cartaoInfo(k) + cartaoContrato(k) + cartaoBriefing(k) + cartaoProduto(k) + "</div>" +
-
-      '<section class="secao"><h2>Vídeos</h2><p class="dica">Clique em cada etapa pra abrir o roteiro ou a entrega.</p><div class="videos">' +
-        (videos.length ? videos.map(cartaoVideo).join("") : '<div class="video"><span class="dica">Os vídeos aparecem aqui quando a produção começar.</span></div>') + "</div></section>" +
-
-      '<section class="secao"><h2>Quer algo a mais?</h2><p class="dica">Peça um extra e eu te mando o orçamento.</p><div class="extras">' +
-        [["foto", "Fotos do produto", "imagens pra site, anúncio ou rede"], ["video", "Mais um vídeo", "um novo vídeo nesta campanha"], ["gancho", "Gancho extra", "outra abertura pro mesmo vídeo"], ["cta", "CTA extra", "outro fechamento pro mesmo vídeo"], ["direito", "Mais tempo de uso", "estender o direito de uso"], ["outro", "Outra ideia", "me conta o que vocês precisam"]]
-          .map(function (x) { return '<button type="button" class="extra" data-extra="' + x[0] + '"><b>' + x[1] + "</b><span>" + x[2] + "</span></button>"; }).join("") + "</div></section>" +
+    var corpo;
+    if (!vista) {
+      corpo = '<div class="grade">' + cartaoInfo(k) + cartaoContrato(k) + cartaoBriefing(k) + cartaoProduto(k) + "</div>" +
+        '<section class="secao"><h2>Vídeos</h2><p class="dica">Clique em cada etapa pra abrir o roteiro ou a entrega.</p><div class="videos">' +
+          (videos.length ? videos.map(cartaoVideo).join("") : '<div class="video"><span class="dica">Os vídeos aparecem aqui quando a produção começar.</span></div>') + "</div></section>" +
+        secaoExtras();
+    } else {
+      corpo = '<section class="vista">' + conteudoVista(vista, k, videos, publis) + "</section>";
+      var ordem = passos.map(function (p) { return p[0]; }), pos = ordem.indexOf(vista);
+      var ant = pos > 0 ? ordem[pos - 1] : "", prox = pos >= 0 && pos < ordem.length - 1 ? ordem[pos + 1] : "";
+      corpo += '<nav class="proximo"><a href="' + esc(ant ? destino(ant, k) : link("")) + '">← ' + (ant ? nomes[ant] : "Início") + "</a>" +
+        (prox ? '<a href="' + esc(destino(prox, k)) + '">' + nomes[prox] + " →</a>" : '<a href="' + link("") + '">Início →</a>') + "</nav>";
+    }
+    conteudo.innerHTML = topo + trilho + corpo +
       '<p class="rodape">Página da ' + esc(dados.marca) + " com " + esc(CRIADORA) + ". Guarde este link: ele mostra também as próximas campanhas.</p>";
 
-    conteudo.querySelectorAll("[data-camp]").forEach(function (b) { b.addEventListener("click", function () { atual = Number(b.dataset.camp); desenhar(); window.scrollTo({ top: 0, behavior: "smooth" }); }); });
     conteudo.querySelectorAll("[data-extra]").forEach(function (b) { b.addEventListener("click", function () { abrirExtra(b.dataset.extra, b.querySelector("b").textContent, k); }); });
     var form = document.getElementById("formProduto");
     if (form) form.addEventListener("submit", function (ev) { ev.preventDefault(); enviarProduto(k, form); });
+  }
+
+  function secaoExtras() {
+    return '<section class="secao" id="extras"><h2>Quer algo a mais?</h2><p class="dica">Peça um extra e eu te mando o orçamento.</p><div class="extras">' +
+      [["foto", "Fotos do produto", "imagens pra site, anúncio ou rede"], ["video", "Mais um vídeo", "um novo vídeo nesta campanha"], ["gancho", "Gancho extra", "outra abertura pro mesmo vídeo"], ["cta", "CTA extra", "outro fechamento pro mesmo vídeo"], ["direito", "Mais tempo de uso", "estender o direito de uso"], ["outro", "Outra ideia", "me conta o que vocês precisam"]]
+        .map(function (x) { return '<button type="button" class="extra" data-extra="' + x[0] + '"><b>' + x[1] + "</b><span>" + x[2] + "</span></button>"; }).join("") + "</div></section>";
+  }
+
+  function conteudoVista(v, k, videos, publis) {
+    var lista = function (itens, vazio) { return itens.length ? '<div class="lista">' + itens.join("") + "</div>" : '<p class="dica">' + vazio + "</p>"; };
+    var item = function (href, titulo, st, extra) {
+      return (href ? '<a class="item" href="' + esc(href) + '">' : '<div class="item">') + "<div><b>" + esc(titulo) + '</b><small><span class="selo ' + st[0] + '" style="margin:6px 0 0">' + esc(st[1]) + "</span>" + (extra || "") + "</small></div>" +
+        (href ? '<span class="seta">→</span></a>' : "</div>");
+    };
+    if (v === "contrato") return '<h2 class="titulo-vista">Contrato</h2><p class="dica">' + esc(k.nome) + "</p>" + cartaoContrato(k) + '<div style="margin-top:18px">' + cartaoInfo(k) + "</div>";
+    if (v === "briefing") return '<h2 class="titulo-vista">Briefing</h2><p class="dica">' + esc(k.nome) + "</p>" + cartaoBriefing(k);
+    if (v === "produto") return '<h2 class="titulo-vista">Produto</h2><p class="dica">' + esc(k.nome) + "</p>" + cartaoProduto(k);
+    if (v === "roteiros") return '<h2 class="titulo-vista">Roteiros</h2><p class="dica">Escolha o vídeo pra abrir o roteiro.</p>' +
+      lista(videos.map(function (x) { return item(x.roteiro ? comVolta("../roteiro/?r=" + encodeURIComponent(x.roteiro.token)) : "", x.titulo, stRoteiro(x)); }), "Os roteiros aparecem aqui quando a produção começar.");
+    if (v === "aprovacao") return '<h2 class="titulo-vista">Aprovação dos vídeos</h2><p class="dica">Escolha o vídeo pra assistir e aprovar.</p>' +
+      lista(videos.map(function (x) { return item(x.entrega ? comVolta("../entrega/?e=" + encodeURIComponent(x.entrega.token)) : "", x.titulo, stEntrega(x)); }), "Os vídeos aparecem aqui quando eu entregar.");
+    if (v === "postagem") return '<h2 class="titulo-vista">Postagem e números</h2><p class="dica">Os posts no meu perfil e como eles foram.</p>' +
+      '<div class="videos">' + publis.map(function (x) { var d = (x.entrega && x.entrega.data_postagem) || x.postagem;
+        return '<article class="video"><div class="video-topo"><h3>' + esc(x.titulo) + "</h3><span>" + (x.metricas ? "publicado " + dataBr(x.metricas.publicado_em) : d ? "vai ao ar " + dataBr(d) : "data a combinar") + "</span></div>" + (x.metricas ? metricas(x.metricas) : "") + "</article>"; }).join("") + "</div>";
+    return "";
   }
 
   function cartaoInfo(k) {
@@ -248,7 +320,7 @@ a.etapa:hover{background:#ececf0;}
     var b = k.briefing, st = stBriefing(k);
     return '<div class="cartao"><h2>Briefing</h2><span class="selo ' + st[0] + '">' + st[1] + (b && b.respondido_em ? " em " + dataBr(b.respondido_em) : "") + "</span>" +
       '<p class="dica">' + (!b ? "O formulário aparece aqui quando a campanha começar." : b.status !== "aguardando" ? "Recebi! Se precisar mudar algo, dá pra abrir de novo." : "Conte sobre o produto, o público e o que não pode faltar.") + "</p>" +
-      (b ? '<div class="acoes"><a class="btn' + (b.status !== "aguardando" ? " btn-claro" : "") + '" href="../briefing/?b=' + encodeURIComponent(b.token) + '">' + (b.status !== "aguardando" ? "Ver o briefing" : "Preencher o briefing") + "</a></div>" : "") + "</div>";
+      (b ? '<div class="acoes"><a class="btn' + (b.status !== "aguardando" ? " btn-claro" : "") + '" href="' + esc(comVolta("../briefing/?b=" + encodeURIComponent(b.token))) + '">' + (b.status !== "aguardando" ? "Ver o briefing" : "Preencher o briefing") + "</a></div>" : "") + "</div>";
   }
   function cartaoProduto(k) {
     var p = k.produto || {}, st = stProduto(k), link = /^https?:\/\//i.test(p.rastreio || "") ? p.rastreio : "";
@@ -260,8 +332,8 @@ a.etapa:hover{background:#ececf0;}
   }
   function cartaoVideo(v) {
     var r = stRoteiro(v), e = stEntrega(v);
-    var etapas = '<' + (v.roteiro ? 'a href="../roteiro/?r=' + encodeURIComponent(v.roteiro.token) + '"' : "span") + ' class="etapa ' + r[0] + '"><i></i>Roteiro · ' + r[1] + "</" + (v.roteiro ? "a" : "span") + ">" +
-      "<" + (v.entrega ? 'a href="../entrega/?e=' + encodeURIComponent(v.entrega.token) + '"' : "span") + ' class="etapa ' + e[0] + '"><i></i>Vídeo · ' + e[1] + "</" + (v.entrega ? "a" : "span") + ">";
+    var etapas = '<' + (v.roteiro ? 'a href="' + esc(comVolta("../roteiro/?r=" + encodeURIComponent(v.roteiro.token))) + '"' : "span") + ' class="etapa ' + r[0] + '"><i></i>Roteiro · ' + r[1] + "</" + (v.roteiro ? "a" : "span") + ">" +
+      "<" + (v.entrega ? 'a href="' + esc(comVolta("../entrega/?e=" + encodeURIComponent(v.entrega.token))) + '"' : "span") + ' class="etapa ' + e[0] + '"><i></i>Vídeo · ' + e[1] + "</" + (v.entrega ? "a" : "span") + ">";
     var dataPost = v.entrega && v.entrega.data_postagem || v.postagem;
     if (v.formato === "publipost") etapas += '<span class="etapa ' + (v.metricas ? "verde" : dataPost ? "amarelo" : "") + '"><i></i>Post · ' + (v.metricas ? "publicado " + dataBr(v.metricas.publicado_em) : dataPost ? dataBr(dataPost) : "data a combinar") + "</span>";
     return '<article class="video"><div class="video-topo"><h3>' + esc(v.titulo) + "</h3><span>" + (v.formato === "publipost" ? "Publipost" : "UGC") + "</span></div>" +
@@ -316,7 +388,9 @@ a.etapa:hover{background:#ececf0;}
     if (r && r.expirada) { conteudo.innerHTML = '<div class="estado"><b>Esta página expirou.</b>Ela fica ativa por 12 meses depois do último uso. Me chama que eu reativo.</div>'; return; }
     dados = r;
     document.title = (r.marca ? r.marca + " | " : "") + "Campanhas com " + CRIADORA;
+    lerHash();
     desenhar();
+    window.addEventListener("hashchange", function () { lerHash(); desenhar(); window.scrollTo({ top: 0 }); });
   }).catch(function () { conteudo.innerHTML = '<div class="estado"><b>Não consegui abrir agora.</b>Tente de novo em alguns minutos.</div>'; });
 })();
 </script>
