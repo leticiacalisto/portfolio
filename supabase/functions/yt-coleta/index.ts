@@ -31,7 +31,10 @@ Deno.serve(async (req) => {
       curtidas: videos.curtidas, atualizado: new Date().toISOString(),
     });
     if (error) throw new Error("Não consegui gravar yt_conta_diaria: " + error.message);
-    return json({ ok: true, nome: canal.nome, inscritos: canal.inscritos, views: canal.views, videos_lidos: videos.n });
+    // Estatísticas (YouTube Analytics): se faltar a permissão, o básico já ficou salvo
+    let analytics: any = null, aviso: string | null = null;
+    try { analytics = await coletarAnalytics(token); } catch (e) { aviso = String((e as Error)?.message ?? e); console.error("yt-analytics", e); }
+    return json({ ok: true, nome: canal.nome, inscritos: canal.inscritos, views: canal.views, videos_lidos: videos.n, analytics, aviso });
   } catch (e) {
     console.error("yt-coleta", e);
     return json({ ok: false, erro: String((e as Error)?.message ?? e) }, 500);
@@ -133,4 +136,67 @@ async function coletarVideos(token: string, uploads: string) {
     if (error) throw new Error("Não consegui gravar yt_videos: " + error.message);
   }
   return { n: linhas.length, curtidas: linhas.reduce((s, v) => s + Number(v.curtidas ?? 0), 0) };
+}
+
+// =====================================================================
+// YOUTUBE ANALYTICS (permissão yt-analytics.readonly)
+// =====================================================================
+const YTA = "https://youtubeanalytics.googleapis.com/v2/reports";
+const diaISO = (d: Date) => d.toISOString().slice(0, 10);
+
+async function relatorio(token: string, q: Record<string, string>) {
+  const u = new URL(YTA);
+  u.searchParams.set("ids", "channel==MINE");
+  for (const [k, v] of Object.entries(q)) u.searchParams.set(k, v);
+  const r = await fetch(u, { headers: { Authorization: `Bearer ${token}` } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const motivo = j.error?.errors?.[0]?.reason ?? j.error?.status ?? r.status;
+    const dica = r.status === 403 ? " Reconecte o YouTube na aba Publicação > Contas e deixe marcada a permissão do YouTube Analytics." : "";
+    throw new Error(`YouTube Analytics recusou (${motivo}): ${j.error?.message ?? ""}${dica}`);
+  }
+  const cols = (j.columnHeaders ?? []).map((c: any) => c.name);
+  return (j.rows ?? []).map((row: any[]) => Object.fromEntries(row.map((v, i) => [cols[i], v])));
+}
+
+async function coletarAnalytics(token: string) {
+  const fim = diaISO(new Date(Date.now() - FUSO));
+  const ini90 = diaISO(new Date(Date.now() - FUSO - 90 * 864e5));
+  const agora = new Date().toISOString();
+
+  // 1. por dia, últimos 90 dias
+  const dias = await relatorio(token, {
+    startDate: ini90, endDate: fim, dimensions: "day", sort: "day",
+    metrics: "views,estimatedMinutesWatched,averageViewDuration,subscribersGained,subscribersLost,likes,comments,shares",
+  });
+  if (dias.length) {
+    const { error } = await db.from("yt_analytics_dia").upsert(dias.map((d: any) => ({
+      dia: d.day, views: d.views, minutos: d.estimatedMinutesWatched, duracao_media: d.averageViewDuration,
+      inscritos_ganhos: d.subscribersGained, inscritos_perdidos: d.subscribersLost,
+      curtidas: d.likes, comentarios: d.comments, compartilhamentos: d.shares, atualizado: agora,
+    })));
+    if (error) throw new Error("Não consegui gravar yt_analytics_dia: " + error.message);
+  }
+
+  // 2. público (90 dias)
+  const idade = await relatorio(token, { startDate: ini90, endDate: fim, dimensions: "ageGroup,gender", metrics: "viewerPercentage" });
+  const paises = await relatorio(token, { startDate: ini90, endDate: fim, dimensions: "country", metrics: "views,estimatedMinutesWatched", sort: "-views", maxResults: "10" });
+  const periodo = ini90 + " a " + fim;
+  await db.from("yt_publico").upsert([
+    { chave: "idade_genero", dados: idade, periodo, atualizado: agora },
+    { chave: "paises", dados: paises, periodo, atualizado: agora },
+  ]);
+
+  // 3. por vídeo, desde sempre (os 200 com mais views)
+  const porVideo = await relatorio(token, {
+    startDate: "2015-01-01", endDate: fim, dimensions: "video", sort: "-views", maxResults: "200",
+    metrics: "views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,shares,subscribersGained",
+  });
+  for (const v of porVideo) {
+    await db.from("yt_videos").update({
+      minutos: v.estimatedMinutesWatched, duracao_media: v.averageViewDuration,
+      pct_assistido: v.averageViewPercentage, compartilhamentos: v.shares, inscritos_ganhos: v.subscribersGained,
+    }).eq("video_id", v.video);
+  }
+  return { dias: dias.length, videos: porVideo.length, paises: paises.length };
 }

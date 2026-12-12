@@ -9,6 +9,9 @@
 // Dados: yt_conta_diaria e yt_videos (js/youtube-setup.sql), cheios pela
 // Edge Function yt-coleta todo dia às 6h10 ou no "Atualizar agora".
 // Metas: painel_config "yt_estrategia". Séries: painel_config "linha_editorial".
+// Estatísticas do YouTube Analytics (com uns 3 dias de atraso): yt_analytics_dia
+// (por dia), yt_publico (idade, gênero, países) e as colunas de tempo assistido,
+// retenção e compartilhamentos em yt_videos.
 // =====================================================================
 (function () {
   const botaoNav = document.querySelector('.item-nav[data-tab="cc-youtube"]');
@@ -34,7 +37,7 @@
   const engaj = (v) => (v.views ? ((v.curtidas || 0) + (v.comentarios || 0)) / v.views * 100 : null);
   const publico = (v) => v.privacidade === "public";
 
-  let cache = { conta: null, videos: null, linha: null, metas: null };
+  let cache = { conta: null, videos: null, linha: null, metas: null, dias: [], publico: {} };
   let vista = "geral";
   let vez = 0;
 
@@ -44,11 +47,13 @@
   }
   async function carregarTudo(forcar) {
     if (cache.conta && !forcar) return cache;
-    const [conta, videos, linha, metas] = await Promise.all([
+    const [conta, videos, linha, metas, dias, publico] = await Promise.all([
       sb.from("yt_conta_diaria").select("*").order("dia", { ascending: true }),
       sb.from("yt_videos").select("*").order("publicado_em", { ascending: false }).limit(600),
       lerConfig("linha_editorial"),
       lerConfig("yt_estrategia"),
+      sb.from("yt_analytics_dia").select("*").order("dia", { ascending: true }),
+      sb.from("yt_publico").select("*"),
     ]);
     if (conta.error) throw conta.error;
     cache = {
@@ -56,6 +61,8 @@
       videos: (videos.data || []).map((v) => Object.assign(v, { engajamento: engaj(v) })),
       linha: linha || { etiquetas: [], slots: [], publi: { umaACada: 4 } },
       metas: Object.assign({}, METAS_PADRAO, metas || {}, { sugerida: !(metas && metas.seguidores) }),
+      dias: (dias && dias.data) || [],
+      publico: Object.fromEntries(((publico && publico.data) || []).map((x) => [x.chave, x])),
     };
     return cache;
   }
@@ -108,6 +115,18 @@
     return true;
   }
 
+  const tempo = (seg) => { seg = Math.round(seg || 0); return seg >= 60 ? Math.floor(seg / 60) + "min" + String(seg % 60).padStart(2, "0") : seg + "s"; };
+  const horas = (min) => (min >= 120 ? nBR(min / 60, 1) + " h" : nBR(min) + " min");
+  // soma do YouTube Analytics nos últimos N dias com dado
+  function somaAnalytics(n) {
+    const d = cache.dias.slice(-n);
+    if (!d.length) return null;
+    const s = (k) => d.reduce((a, x) => a + (x[k] || 0), 0);
+    const views = s("views");
+    return { de: d[0].dia, ate: d[d.length - 1].dia, views, minutos: s("minutos"), ganhos: s("inscritos_ganhos"), perdidos: s("inscritos_perdidos"),
+      comp: s("compartilhamentos"), curt: s("curtidas"), coment: s("comentarios"), media: views ? d.reduce((a, x) => a + (x.duracao_media || 0) * (x.views || 0), 0) / views : 0 };
+  }
+
   // diferença dia a dia de um campo (dias sem retrato ficam de fora)
   function deltas(k) {
     const c = cache.conta, out = [];
@@ -138,16 +157,19 @@
     const base14 = valorEm("seguidores", 14);
     const dias14 = base14 ? Math.max(1, diasEntre(base14.dia, ult.dia)) : 0;
     const temHistorico = base14 && base14.dia < ult.dia;
-    const ritmo = temHistorico ? (atual - base14.seguidores) / dias14 : 0;
+    const a28 = somaAnalytics(28);
+    const usaAnalytics = !!(a28 && cache.dias.length >= 14);
+    const ritmo = usaAnalytics ? (a28.ganhos - a28.perdidos) / Math.max(1, diasEntre(a28.de, a28.ate) + 1) : temHistorico ? (atual - base14.seguidores) / dias14 : 0;
     const restam = Math.max(1, diasEntre(hoje(), metas.seguidores_ate));
     const faltam = Math.max(0, metas.seguidores - atual);
     const precisa = faltam / restam;
     const projecao = Math.round(atual + ritmo * restam);
     const progresso = Math.min(100, Math.max(0, (atual / Math.max(1, metas.seguidores)) * 100));
-    const status = faltam === 0 ? "verde" : !temHistorico ? "" : ritmo >= precisa ? "verde" : ritmo >= precisa * 0.7 ? "amarelo" : "vermelho";
+    const temRitmo = usaAnalytics || temHistorico;
+    const status = faltam === 0 ? "verde" : !temRitmo ? "" : ritmo >= precisa ? "verde" : ritmo >= precisa * 0.7 ? "amarelo" : "vermelho";
     const fraseStatus = faltam === 0 ? "Meta batida! Hora de colocar a próxima."
-      : !temHistorico ? "O histórico do YouTube começou em " + diaCurto(conta[0].dia) + ". Daqui a uns dias aparece o ritmo de crescimento e a projeção."
-      : "No ritmo dos últimos " + dias14 + " dias (" + sinal(ritmo, 1) + " por dia), você chega em " + diaCurto(metas.seguidores_ate) + " com uns <b>" + nBR(projecao) + "</b>. " +
+      : !temRitmo ? "O histórico do YouTube começou em " + diaCurto(conta[0].dia) + ". Daqui a uns dias aparece o ritmo de crescimento e a projeção."
+      : "No ritmo dos últimos " + (usaAnalytics ? 28 : dias14) + " dias (" + sinal(ritmo, 1) + " por dia), você chega em " + diaCurto(metas.seguidores_ate) + " com uns <b>" + nBR(projecao) + "</b>. " +
         (status === "verde" ? "Dá pra bater a meta." : "Pra chegar em " + nBR(metas.seguidores) + " precisa de <b>" + sinal(precisa, 1) + " por dia</b>.");
 
     const b30 = valorEm("seguidores", 30), v30 = valorEm("views_total", 30), c30 = valorEm("curtidas", 30);
@@ -172,7 +194,7 @@
         '<div class="ige-progresso" role="img" aria-label="' + Math.round(progresso) + '% do caminho"><i style="width:' + progresso + '%"></i></div>' +
         '<p class="igp-dica">Faltam ' + nBR(faltam) + " inscritos em " + restam + " dias.</p>" +
       "</div><div>" +
-        '<div class="ige-ritmos"><div class="ige-ritmo"><span>Ritmo atual</span><strong>' + (temHistorico ? sinal(ritmo, 1) : "·") + "</strong>/dia</div>" +
+        '<div class="ige-ritmos"><div class="ige-ritmo"><span>Ritmo atual</span><strong>' + (temRitmo ? sinal(ritmo, 1) : "·") + "</strong>/dia</div>" +
         '<div class="ige-ritmo"><span>Ritmo necessário</span><strong>' + sinal(precisa, 1) + "</strong>/dia</div></div>" +
         '<div class="ige-status ' + status + '">' + fraseStatus + "</div>" +
         '<details><summary class="igp-dica" style="cursor:pointer;margin-top:10px">Mudar a meta</summary><div class="ige-editar">' +
@@ -188,11 +210,15 @@
         cartao("Engajamento médio", engMedio == null ? "Sem dados" : nBR(engMedio, 1) + "%",
           recentes.length + " vídeo" + (recentes.length === 1 ? "" : "s") + " público" + (recentes.length === 1 ? "" : "s") + " em 30 dias" + (viewsMed != null ? " · " + nBR(viewsMed) + " views em média" : ""), 3) +
       "</div>" +
-      '<p class="ige-linha-auto">Engajamento = (curtidas + comentários) ÷ views, só dos vídeos públicos. A API do YouTube não entrega compartilhamentos nem tempo assistido sem a permissão de estatísticas (YouTube Analytics).</p>' +
+      '<p class="ige-linha-auto">Engajamento = (curtidas + comentários) ÷ views, só dos vídeos públicos.</p>' +
 
+      blocoAnalytics(a28) +
       '<div class="igp-graficos">' +
-        '<div class="cartao"><h2>Inscritos ganhos por dia</h2><p class="igp-dica">Diferença entre um dia e outro. Vermelho = perdeu mais do que ganhou.</p>' + grafico(deltas("seguidores").slice(-30), "inscritos") + "</div>" +
-        '<div class="cartao"><h2>Visualizações por dia</h2><p class="igp-dica">Quanto as views do canal cresceram de um dia pro outro.</p>' + grafico(deltas("views_total").slice(-30), "views") + "</div>" +
+        (cache.dias.length
+          ? '<div class="cartao"><h2>Inscritos ganhos por dia</h2><p class="igp-dica">Ganhos menos perdidos, direto do YouTube Analytics. Vermelho = perdeu mais do que ganhou.</p>' + grafico(cache.dias.slice(-30).map((d) => ({ dia: d.dia, v: (d.inscritos_ganhos || 0) - (d.inscritos_perdidos || 0) })), "inscritos") + "</div>" +
+            '<div class="cartao"><h2>Visualizações por dia</h2><p class="igp-dica">Views do canal em cada dia, direto do YouTube Analytics.</p>' + grafico(cache.dias.slice(-30).map((d) => ({ dia: d.dia, v: d.views || 0 })), "views") + "</div>"
+          : '<div class="cartao"><h2>Inscritos ganhos por dia</h2><p class="igp-dica">Diferença entre um dia e outro. Vermelho = perdeu mais do que ganhou.</p>' + grafico(deltas("seguidores").slice(-30), "inscritos") + "</div>" +
+            '<div class="cartao"><h2>Visualizações por dia</h2><p class="igp-dica">Quanto as views do canal cresceram de um dia pro outro.</p>' + grafico(deltas("views_total").slice(-30), "views") + "</div>") +
       "</div>";
 
     ligarAtualizar(geral);
@@ -208,6 +234,21 @@
       cache.metas = Object.assign(nova, { sugerida: false });
       geral();
     });
+  }
+
+  function blocoAnalytics(a) {
+    if (!a) return '<div class="cartao"><p class="igp-dica">As estatísticas do YouTube Analytics (tempo assistido, compartilhamentos, público) aparecem depois da próxima atualização. Se não aparecerem, reconecte o YouTube na aba Publicação &gt; Contas com a permissão do YouTube Analytics marcada.</p></div>';
+    const cartao = (rot, valor, nota, i) =>
+      '<div class="cartao-fluxo" style="--i:' + i + '"><span class="rotulo-cartao-fluxo">' + rot + '</span><span class="valor-cartao-fluxo">' + valor + '</span><span class="nota-cartao-fluxo">' + nota + "</span></div>";
+    const periodo = diaCurto(a.de) + " a " + diaCurto(a.ate);
+    return '<h2 class="ige-subtitulo" style="margin:22px 0 4px">Últimos 28 dias no YouTube Analytics</h2>' +
+      '<p class="igp-dica" style="margin-bottom:10px">De ' + periodo + ". O YouTube fecha os números com uns 3 dias de atraso.</p>" +
+      '<div class="cartoes-fluxo">' +
+        cartao("Visualizações", nBR(a.views), "todas as views do canal", 0) +
+        cartao("Tempo assistido", horas(a.minutos), "duração média de " + tempo(a.media) + " por view", 1) +
+        cartao("Inscritos", sinal(a.ganhos - a.perdidos), "+" + nBR(a.ganhos) + " ganhos · −" + nBR(a.perdidos) + " perdidos", 2) +
+        cartao("Compartilhamentos", nBR(a.comp), nBR(a.curt) + " curtidas · " + nBR(a.coment) + " comentários", 3) +
+      "</div>";
   }
 
   function grafico(lista, unidade) {
@@ -250,7 +291,7 @@
     const linhas = proprias.map((e) => ({ e, lista: grupos[e.id] || [], alvo: Math.round((porSemana[e.id] || 0) * 4) }));
     linhas.push({ e: etiqueta(publiId), lista: grupos[publiId] || [], alvo: null, publi: true });
     if (nSem) linhas.push({ e: SEM, lista: grupos[""], alvo: null });
-    const medias = linhas.map((l) => ({ views: media(l.lista, "views"), curt: media(l.lista, "curtidas"), comp: media(l.lista, "comentarios"), eng: media(l.lista, "engajamento") }));
+    const medias = linhas.map((l) => ({ views: media(l.lista, "views"), curt: media(l.lista, "curtidas"), comp: media(l.lista, "pct_assistido"), eng: media(l.lista, "engajamento") }));
     const melhorDe = (k) => { let m = null, i = -1; linhas.forEach((l, j) => { if (l.e.id && !l.publi && l.lista.length && medias[j][k] != null && (m === null || medias[j][k] > m)) { m = medias[j][k]; i = j; } }); return i; };
     const top = { views: melhorDe("views"), curt: melhorDe("curt"), comp: melhorDe("comp"), eng: melhorDe("eng") };
 
@@ -273,14 +314,14 @@
         '<div class="ige-alertas" style="margin-top:14px">' + alertas.map(([t, txt]) => '<p class="rot-aviso ' + t + '">' + esc(txt) + "</p>").join("") + "</div>" +
       "</div>" +
       '<div class="cartao"><h2>Séries no YouTube</h2><p class="igp-dica">Alvo do mês = vagas da série na Linha editorial × 4 semanas. Verde é a melhor série em cada número.</p>' +
-        '<div class="ige-tabela"><table><thead><tr><th>Série</th><th>Vídeos · alvo do mês</th><th>Views médias</th><th>Curtidas médias</th><th>Comentários médios</th><th>Engajamento</th><th>Melhor vídeo</th></tr></thead><tbody>' +
+        '<div class="ige-tabela"><table><thead><tr><th>Série</th><th>Vídeos · alvo do mês</th><th>Views médias</th><th>Curtidas médias</th><th>% assistido médio</th><th>Engajamento</th><th>Melhor vídeo</th></tr></thead><tbody>' +
         linhas.map((l, j) => {
           const m = medias[j], n = l.lista.length;
           const barra = l.alvo ? '<div class="ige-mini"><div><i class="' + (n >= l.alvo ? "ok" : n < l.alvo * 0.5 ? "baixo" : "") + '" style="width:' + Math.min(100, (n / l.alvo) * 100) + '%"></i></div><span>' + n + " / " + l.alvo + "</span></div>"
             : '<div class="ige-mini"><span>' + n + "</span></div>";
           const melhor = l.lista.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0];
           const td = (k, casas, suf) => '<td class="num' + (top[k] === j ? " melhor" : "") + '">' + fmt(m[k], casas, suf) + "</td>";
-          return "<tr><td>" + chip(l.e.id) + "</td><td>" + barra + "</td>" + td("views") + td("curt") + td("comp") + td("eng", 1, "%") +
+          return "<tr><td>" + chip(l.e.id) + "</td><td>" + barra + "</td>" + td("views") + td("curt") + td("comp", 0, "%") + td("eng", 1, "%") +
             "<td>" + (melhor ? '<a href="' + esc(melhor.link) + '" target="_blank" rel="noopener" title="' + esc((melhor.legenda || "").slice(0, 80)) + '"><img class="ige-thumb" src="' + esc(melhor.capa || "") + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></a>' : "") + "</td></tr>";
         }).join("") +
         "</tbody></table></div></div>";
@@ -297,6 +338,9 @@
     ["views", "Views", "views"],
     ["curtidas", "Curtidas", "curtidas"],
     ["comentarios", "Comentários", "comentarios"],
+    ["pct_assistido", "% assistido", "pct_assistido"],
+    ["compartilhamentos", "Compartilhamentos", "compartilhamentos"],
+    ["inscritos_ganhos", "Inscritos", "inscritos_ganhos"],
     ["engajamento", "Engajamento", "engajamento"],
   ];
   let filtro = { ordem: "recentes", serie: "*", vis: "public", qtd: 24 };
@@ -351,9 +395,52 @@
         '<select data-trocar-serie="' + esc(p.video_id) + '" aria-label="Série do vídeo" style="background:' + c[0] + ";color:" + (c[2] || c[1]) + '">' +
           opcoesSerie.replace('value="' + esc(p.serie || "") + '"', 'value="' + esc(p.serie || "") + '" selected') + "</select>" +
         '<div class="ige-post-num">' + num("views", "views") + num("curtidas", "curtidas") +
-          (campo === "engajamento" ? num("engaj.", "engajamento", 1, "%") : num("coment.", "comentarios")) + "</div>" +
+          (campo === "engajamento" ? num("engaj.", "engajamento", 1, "%") : campo === "comentarios" ? num("coment.", "comentarios") : campo === "compartilhamentos" ? num("compart.", "compartilhamentos") : campo === "inscritos_ganhos" ? num("inscritos", "inscritos_ganhos") : num("assistido", "pct_assistido", 0, "%")) + "</div>" +
         '<p class="ige-post-leg">' + esc((p.titulo || p.legenda || "").slice(0, 160)) + "</p>" +
       "</div></article>";
+  }
+
+  // =================================================================
+  // PÚBLICO (YouTube Analytics, últimos 90 dias)
+  // =================================================================
+  const PAISES = { BR: "Brasil", PT: "Portugal", AO: "Angola", MZ: "Moçambique", US: "Estados Unidos", AR: "Argentina", ES: "Espanha", FR: "França", IT: "Itália", JP: "Japão", GB: "Reino Unido", DE: "Alemanha", CA: "Canadá", MX: "México", CV: "Cabo Verde", PY: "Paraguai", UY: "Uruguai", CL: "Chile", IE: "Irlanda", CH: "Suíça", NL: "Holanda", BE: "Bélgica" };
+  async function publicoVista() {
+    const minha = ++vez;
+    if (!(await preparar(publicoVista)) || minha !== vez) return;
+    const ig = (cache.publico.idade_genero || {}).dados || [], pa = (cache.publico.paises || {}).dados || [];
+    if (!ig.length && !pa.length) {
+      box.innerHTML = barraTopo("Quem assiste aos seus vídeos") + '<div class="cartao"><p class="igp-dica">O público aparece quando o canal tem views suficientes e depois da próxima atualização. Se não aparecer, reconecte o YouTube na aba Publicação &gt; Contas com a permissão do YouTube Analytics marcada.</p></div>';
+      ligarAtualizar(publicoVista);
+      return;
+    }
+    const mulheres = Math.round(ig.filter((x) => x.gender === "female").reduce((a, x) => a + x.viewerPercentage, 0));
+    const homens = Math.round(ig.filter((x) => x.gender === "male").reduce((a, x) => a + x.viewerPercentage, 0));
+    const faixas = {};
+    ig.forEach((x) => { const k = String(x.ageGroup).replace("age", "").replace("-", " a ").replace("65-", "65+"); faixas[k] = faixas[k] || { f: 0, m: 0 }; faixas[k][x.gender === "female" ? "f" : "m"] += x.viewerPercentage; });
+    const idades = Object.entries(faixas).map(([k, v]) => ({ k: k.replace(/^65 a $/, "65+"), f: v.f, m: v.m, t: v.f + v.m }));
+    const maxI = Math.max(1, ...idades.map((x) => x.t));
+    const top = idades.slice().sort((a, b) => b.t - a.t)[0];
+    const jovem = faixas["13 a 17"] ? faixas["13 a 17"].f + faixas["13 a 17"].m : 0;
+    const totP = pa.reduce((a, x) => a + (x.views || 0), 0);
+    const maxP = Math.max(1, ...pa.map((x) => x.views || 0));
+    const per = (cache.publico.idade_genero || cache.publico.paises || {}).periodo || "";
+    const fmtPer = per ? per.split(" a ").map(diaCurto).join(" a ") : "";
+
+    box.innerHTML =
+      barraTopo("Quem assiste aos seus vídeos · " + fmtPer) +
+      '<div class="igp-graficos">' +
+        '<div class="cartao"><h2>Quem assiste</h2><p class="igp-dica">A maior fatia é de <b>' + esc(top ? top.k : "") + " anos</b> (" + Math.round(top ? top.t : 0) + "% das views)." +
+          (jovem >= 20 ? " Atenção: " + Math.round(jovem) + "% das views vêm de 13 a 17 anos, um público que não é o das marcas." : "") + "</p>" +
+          '<div class="igpu-genero"><div><span>Mulheres</span><strong>' + mulheres + '%</strong><small>das views</small></div><div><span>Homens</span><strong>' + homens + '%</strong><small>das views</small></div></div>' +
+          '<h3 class="igpu-sub">Idade</h3><div class="igpu-idades">' + idades.map((x) =>
+            '<div class="igpu-idade"><span>' + esc(x.k) + '</span><div class="igpu-par"><i class="seg" style="width:' + (x.f / maxI) * 100 + '%"></i><b>' + Math.round(x.f) + '%</b></div><div class="igpu-par"><i class="eng" style="width:' + (x.m / maxI) * 100 + '%"></i><b>' + Math.round(x.m) + "%</b></div></div>").join("") + "</div>" +
+          '<div class="ige-legenda"><span><i style="background:var(--grafite)"></i>Mulheres</span><span><i style="background:#E4A2A8"></i>Homens</span></div>' +
+        "</div>" +
+        '<div class="cartao"><h2>Onde estão</h2><p class="igp-dica">' + pct((pa.find((x) => x.country === "BR") || {}).views || 0, totP) + "% das views no Brasil.</p>" +
+          '<div class="igc-fas">' + pa.map((x) => '<div class="igc-fa"><span>' + esc(PAISES[x.country] || x.country) + '</span><div class="ige-mini"><div><i style="width:' + ((x.views || 0) / maxP) * 100 + '%"></i></div><span>' + nBR(x.views) + " views</span></div><span>" + horas(x.estimatedMinutesWatched || 0) + "</span></div>").join("") + "</div>" +
+        "</div>" +
+      "</div>";
+    ligarAtualizar(publicoVista);
   }
 
   // =================================================================
@@ -361,16 +448,17 @@
     geral: "O placar do YouTube: inscritos e visualizações rumo à meta.",
     series: "Cada série da Linha editorial no YouTube.",
     videos: "Qual vídeo entregou mais em cada número.",
+    publico: "Idade, gênero e países de quem assiste, nos últimos 90 dias.",
   };
   function mostrar(v) {
     vista = v;
     aba.querySelectorAll("[data-yt-vista]").forEach((b) => b.classList.toggle("ativo", b.dataset.ytVista === v));
     document.getElementById("ytDica").textContent = DICAS[v] || "";
-    ({ geral, series, videos }[v] || geral)();
+    ({ geral, series, videos, publico: publicoVista }[v] || geral)();
   }
   aba.querySelectorAll("[data-yt-vista]").forEach((b) => b.addEventListener("click", () => mostrar(b.dataset.ytVista)));
   botaoNav.addEventListener("click", () => mostrar(vista));
   try { if (localStorage.getItem("painelAbaAtiva") === "cc-youtube") mostrar(vista); } catch (e) {}
 
-  window.YTE = { mostrar, limpar: () => { cache = { conta: null, videos: null, linha: null, metas: null }; } };
+  window.YTE = { mostrar, limpar: () => { cache = { conta: null, videos: null, linha: null, metas: null, dias: [], publico: {} }; } };
 })();
