@@ -105,7 +105,7 @@ async function handleComment(v: any) {
 
   // 3. Acha a automação: SÓ as de comentário (tipo de gatilho batendo exato),
   //    palavra-chave inteira (ou qualquer palavra) + post
-  const { data: autos } = await db.from("ig_automations").select("*").eq("active", true)
+  const { data: autos } = await db.from("ig_automations").select("*").eq("active", true).eq("espera_post", false)
     .eq("gatilho", "comentario").order("updated_at", { ascending: false });
   const t = norm(text);
   const auto = (autos as Automation[] ?? []).find((a) => {
@@ -180,7 +180,7 @@ function ehPedido(texto: string, palavrasChave: string[]): boolean {
 
 // Mensagem no direct: só automações de DIRECT, palavra inteira e só se for pedido
 async function handleDirectKeyword(senderId: string, text: string, mid: string | undefined) {
-  const { data: autos } = await db.from("ig_automations").select("*").eq("active", true)
+  const { data: autos } = await db.from("ig_automations").select("*").eq("active", true).eq("espera_post", false)
     .eq("gatilho", "direct").order("updated_at", { ascending: false });
   const t = norm(text);
   const auto = (autos as Automation[] ?? []).find((a) => {

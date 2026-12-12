@@ -18,8 +18,8 @@
 <!-- Supabase carregado por CDN, seguido do nosso auth.js -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="js/auth.js"></script>
-<link rel="stylesheet" href="css/instagram.css?v=2026121201">
-<link rel="stylesheet" href="css/publicacao.css?v=2026121102">
+<link rel="stylesheet" href="css/instagram.css?v=2026121202">
+<link rel="stylesheet" href="css/publicacao.css?v=2026121202">
 <!-- SheetJS: só usado pra exportar a tabela de Marcas em .xlsx -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -6760,6 +6760,18 @@
             </span>
           </div>
         </div>
+
+        <div id="blocoPublicarCard" class="bloco-autentique" hidden>
+          <span class="rotulo-limpo">Publicar no meu perfil</span>
+          <p class="texto-pequeno" id="statusPublicarCard"></p>
+          <div class="acoes-entrega">
+            <button type="button" class="btn-verificar-assinatura" id="btnAgendarCard">Agendar publicação</button>
+          </div>
+          <p class="texto-pequeno" id="statusAutomacaoCard" style="margin-top:14px"></p>
+          <div class="acoes-entrega">
+            <button type="button" class="btn-verificar-assinatura" id="btnAutomacaoCard">Criar automação</button>
+          </div>
+        </div>
        </div>
        <div id="painelListaVideosDetalhes" hidden></div>
       </div>
@@ -11261,6 +11273,7 @@
     btnConcluirCard.hidden = !card;
     if (typeof atualizarBlocoRoteiro === "function") atualizarBlocoRoteiro(card);
     if (typeof atualizarBlocoEntrega === "function") atualizarBlocoEntrega(card);
+    if (typeof atualizarBlocoPublicar === "function") atualizarBlocoPublicar(card);
     overlayModalQuadro.hidden = false;
     atualizarCabecalhoModalCard();
     alternarAbaCard(abaInicial || "detalhes");
@@ -27134,6 +27147,89 @@ ${botao}
     return cardEmEdicaoObjeto && card && cardEmEdicaoObjeto.id === card.id ? campoFormatoCard.value : card && card.formato;
   }
 
+  // ===================================================================
+  // PUBLICAR NO MEU PERFIL: o card agenda o post (aba Publicação) e cria a
+  // automação do Instagram que espera o vídeo sair (js/producao-publicacao-setup.sql).
+  // ===================================================================
+  let pubDoCard = null, autoDoCard = null;
+  const NOMES_REDES = { ig: "Instagram", yt: "YouTube", tk: "TikTok" };
+
+  async function atualizarBlocoPublicar(card) {
+    const bloco = document.getElementById("blocoPublicarCard");
+    const formato = formatoAtualDoCard(card);
+    // Só o que sai no meu perfil: Post (minhas redes) e Publipost
+    bloco.hidden = !card || !card.id || (formato !== "post" && formato !== "publipost");
+    if (bloco.hidden) return;
+    const stPub = document.getElementById("statusPublicarCard");
+    const stAuto = document.getElementById("statusAutomacaoCard");
+    stPub.textContent = "Carregando...";
+    stAuto.textContent = "";
+    const idAberto = card.id;
+    const [p, a] = await Promise.all([
+      Auth.sb.from("pub_posts").select("id,status,agendado_para,publicado_em,redes,resultado").eq("card_id", card.id).order("created_at", { ascending: false }).limit(1),
+      Auth.sb.from("ig_automations").select("id,nome,active,espera_post").eq("card_id", card.id).order("created_at", { ascending: false }).limit(1),
+    ]);
+    if (!cardEmEdicaoObjeto || cardEmEdicaoObjeto.id !== idAberto) return;
+    if (p.error || a.error) {
+      stPub.textContent = "Falta rodar o js/producao-publicacao-setup.sql no Supabase.";
+      document.getElementById("btnAgendarCard").hidden = true;
+      document.getElementById("btnAutomacaoCard").hidden = true;
+      return;
+    }
+    pubDoCard = (p.data || [])[0] || null;
+    autoDoCard = (a.data || [])[0] || null;
+    document.getElementById("btnAgendarCard").hidden = false;
+    document.getElementById("btnAutomacaoCard").hidden = false;
+
+    const redes = pubDoCard ? (pubDoCard.redes || []).map((r) => NOMES_REDES[r] || r).join(", ") : "";
+    const linkIg = pubDoCard && pubDoCard.resultado && pubDoCard.resultado.ig && pubDoCard.resultado.ig.link;
+    stPub.innerHTML = !pubDoCard ? "Ainda não agendado. O post fica ligado a este vídeo."
+      : pubDoCard.status === "publicado" ? "Publicado em " + esc(dataHoraBr(pubDoCard.publicado_em)) + " · " + esc(redes) + (linkIg ? ' · <a href="' + esc(linkIg) + '" target="_blank" rel="noopener">ver no Instagram ↗</a>' : "")
+      : pubDoCard.status === "agendado" ? "Agendado para " + esc(dataHoraBr(pubDoCard.agendado_para)) + " · " + esc(redes)
+      : pubDoCard.status === "rascunho" ? "Rascunho guardado na Publicação · " + esc(redes)
+      : pubDoCard.status === "publicando" ? "Publicando agora · " + esc(redes)
+      : "A publicação deu erro em alguma rede. Abra pra ver e tentar de novo.";
+    document.getElementById("btnAgendarCard").textContent = pubDoCard ? "Abrir na Publicação" : "Agendar publicação";
+
+    stAuto.textContent = !autoDoCard ? "Automação do Instagram: nenhuma. Dá pra criar agora, antes do vídeo existir: ela liga sozinha quando o post sair."
+      : autoDoCard.espera_post ? "Automação \"" + autoDoCard.nome + "\": esperando o vídeo ser publicado" + (autoDoCard.active ? "." : " (está desligada).")
+      : "Automação \"" + autoDoCard.nome + "\": " + (autoDoCard.active ? "ativa no post do vídeo." : "desligada.");
+    document.getElementById("btnAutomacaoCard").textContent = autoDoCard ? "Abrir automação" : "Criar automação";
+  }
+
+  // Legenda do roteiro (campo "legenda" ou seções "Legenda...")
+  function legendaDoRoteiro(idCard) {
+    const rot = roteiroDoCard(idCard);
+    const c = (rot && rot.conteudo) || {};
+    const limpa = (t) => String(t || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").trim();
+    if (c.legenda) return limpa(typeof c.legenda === "string" ? c.legenda : c.legenda.texto || (c.legenda.itens || []).join("\n\n"));
+    const sec = (c.secoes || []).find((x) => /^legenda/i.test(String(x.titulo || "")));
+    return sec ? limpa((sec.itens || []).join("\n\n")) : "";
+  }
+
+  function irDoCardPara(fn) {
+    const card = cardEmEdicaoObjeto && { id: cardEmEdicaoObjeto.id, titulo: campoTituloCard.value.trim() || cardEmEdicaoObjeto.titulo };
+    if (!card) return;
+    const mexido = alteracoesModal.get(overlayModalQuadro);
+    if (mexido && mexido.size) { alert("Salve o vídeo antes (tem alteração não salva)."); return; }
+    fecharModalCard();
+    fn(card);
+  }
+
+  document.getElementById("btnAgendarCard").addEventListener("click", () => {
+    if (!window.PubPainel) return alert("A aba Publicação não carregou.");
+    const post = pubDoCard;
+    const data = document.getElementById("campoPublicacaoCard").value;
+    const idCard = cardEmEdicaoObjeto && cardEmEdicaoObjeto.id;
+    irDoCardPara((card) => post ? PubPainel.abrir(post.id, card) : PubPainel.novoDoCard(card, { data, legenda: legendaDoRoteiro(idCard) }));
+  });
+  document.getElementById("btnAutomacaoCard").addEventListener("click", () => {
+    if (!window.IgAutomacoes) return alert("A aba Instagram não carregou.");
+    const auto = autoDoCard;
+    irDoCardPara((card) => auto ? IgAutomacoes.abrir(auto.id, card) : IgAutomacoes.novaDoCard(card));
+  });
+  campoFormatoCard.addEventListener("change", () => { if (cardEmEdicaoObjeto) atualizarBlocoPublicar(cardEmEdicaoObjeto); });
+
   function atualizarBlocoEntrega(card) {
     const bloco = document.getElementById("blocoEntregaCard");
     const formato = formatoAtualDoCard(card);
@@ -33670,8 +33766,8 @@ ${videos}`;
 <script src="js/instagram-estrategia.js"></script>
 <script src="js/instagram-comunidade.js"></script>
 <script src="js/instagram-publico.js"></script>
-<script src="js/instagram-painel.js?v=2026121201"></script>
-<script src="js/publicacao-painel.js?v=2026121102"></script>
+<script src="js/instagram-painel.js?v=2026121202"></script>
+<script src="js/publicacao-painel.js?v=2026121202"></script>
 <script src="js/tiktok-estrategia.js?v=2026121102"></script>
 </body>
 </html>

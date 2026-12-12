@@ -174,7 +174,8 @@
       return;
     }
     box.innerHTML = '<div class="lb-lista">' + automacoes.map((a) => {
-      const palavras = (a.gatilho === "direct" ? '<span class="lb-tag igp-tag-direct">no direct</span>' : "") +
+      const palavras = (a.espera_post ? '<span class="lb-tag igp-tag-espera">esperando o vídeo</span>' : "") +
+        (a.gatilho === "direct" ? '<span class="lb-tag igp-tag-direct">no direct</span>' : "") +
         (a.match_any && a.gatilho !== "direct" ? '<span class="lb-tag">qualquer palavra</span>'
         : (a.keyword || "").split(",").filter(Boolean).map((k) => '<span class="lb-tag">' + esc(k.trim()) + "</span>").join("") || '<span class="lb-tag">sem palavra</span>');
       const passos = (a.flow && a.flow.steps) || [];
@@ -236,6 +237,7 @@
       seguir: { yes: null, no: null, ja_segue: null },
       repeat_message: "", repeat_title: "", repeat_url: "",
       asset_ids: [], steps: [],
+      card_id: null, espera_post: false, card_titulo: "",
       _flow: {}, _p1: {}, _b1: {}, // o que já estava salvo (campos que o editor não conhece ficam guardados aqui)
     };
   }
@@ -263,6 +265,8 @@
     const e = vazio();
     e.id = reg.id; e.nome = reg.nome || "Sem nome"; e.active = reg.active !== false;
     e.gatilho = reg.gatilho === "direct" ? "direct" : "comentario";
+    e.card_id = reg.card_id || null;
+    e.espera_post = !!reg.espera_post;
     e.keywords = (reg.keyword || "").split(",").map((s) => s.trim()).filter(Boolean);
     e.match_any = !!reg.match_any;
     e.media_ids = (reg.media_ids || []).slice();
@@ -353,6 +357,8 @@
     const reg = {
       nome: d.nome.trim() || "Nova automação",
       gatilho: d.gatilho,
+      card_id: d.card_id,
+      espera_post: !!(d.card_id && d.espera_post),
       keyword: d.keywords.join(","),
       match_any: d.gatilho === "direct" ? false : d.match_any,
       active: d.active,
@@ -462,6 +468,10 @@
         ? '<p class="lb-dica">Só dispara quando a mensagem é um pedido ("eu quero", "me manda o link", "oi, quero"). Se a pessoa escrever qualquer outra coisa junto, é conversa e o sistema fica quieto, porque quem responde é você.</p>'
         : '<p class="lb-dica">Só comentário em post seu dispara. Mensagem no direct nunca dispara essa automação.</p>') +
       "</div>" +
+      (d.espera_post
+        ? '<div class="igp-espera"><b>Esperando o vídeo ser publicado</b><p>Esta automação é do vídeo <b>' + esc(d.card_titulo || "da Produção") + '</b>. Ela não dispara até o vídeo sair pela aba Publicação. Quando sair, ela liga sozinha só naquele post.</p>' +
+          '<button type="button" class="igp-link-sec" data-ed="sem-espera">Já publiquei por fora: escolher o post</button></div>'
+        : "") +
 
       '<div class="lb-campo igp-campo"><label>Palavras que ativam</label>' +
       '<div class="igp-tags' + (d.match_any ? " desligado" : "") + '" data-ed="focar-tag">' +
@@ -473,8 +483,8 @@
       '<div class="igp-linha"><button type="button" class="lb-chave' + (d.match_any ? " ligada" : "") + '" data-ed="match-any" aria-label="Qualquer palavra ativa"></button>' +
       "<span>Qualquer palavra ativa <span style=\"color:var(--texto-suave)\">(qualquer comentário no post dispara)</span></span></div>" +
 
-      '<div class="igp-sep"></div>' +
-      '<div class="lb-campo igp-campo"><label>Em quais posts</label><p class="lb-dica" id="igpPostsDica" style="margin:0 0 8px">Nenhum escolhido = vale pra todos os posts.</p><div id="igpPosts"></div></div>' +
+      (d.espera_post ? "" : '<div class="igp-sep"></div>' +
+      '<div class="lb-campo igp-campo"><label>Em quais posts</label><p class="lb-dica" id="igpPostsDica" style="margin:0 0 8px">Nenhum escolhido = vale pra todos os posts.</p><div id="igpPosts"></div></div>') +
 
       '<div class="igp-sep"></div>' +
       '<div class="lb-campo" style="margin-bottom:0"><label for="igpPublico">Resposta no comentário</label>' +
@@ -742,6 +752,7 @@
     else if (a === "tirar-tag") { d.keywords.splice(+el.dataset.i, 1); desenharForm(); }
     else if (a === "match-any") { d.match_any = !d.match_any; desenharForm(); }
     else if (a === "gatilho") { d.gatilho = el.dataset.v; desenharForm(); }
+    else if (a === "sem-espera") { d.espera_post = false; desenharForm(); desenharPosts(); }
     else if (a === "add-versao") {
       versoesDe(el.dataset.alvo).push("");
       desenharForm();
@@ -828,6 +839,7 @@
   function validar() {
     if (d.gatilho === "direct" && !d.keywords.length) return "Automação de direct precisa de pelo menos uma palavra que ativa.";
     if (d.gatilho !== "direct" && !d.match_any && !d.keywords.length) return 'Adicione pelo menos uma palavra que ativa, ou ligue "Qualquer palavra ativa".';
+    if (d.card_id && !d.espera_post && d.gatilho !== "direct" && !d.media_ids.length) return "Escolha o post do vídeo em \"Em quais posts\" (senão a automação vale pra todos os posts).";
     if (!d.msg1.trim()) return "Escreva a sua mensagem (a Mensagem 1).";
     if (d.repeat_title.length > LIMITE_BOTAO) return "O botão do recado passou de " + LIMITE_BOTAO + " caracteres.";
     if (d.repeat_url.trim() && !d.repeat_message.trim()) return "Escreva o recado curto (ou apague o link do recado).";
@@ -972,5 +984,30 @@
   // ABRIR A ABA
   // ===================================================================
   botaoNav.addEventListener("click", () => { if (!d) mostrarVista(vista); });
+
+  // Chamado pelo card da Produção: abre a aba já no editor
+  function irPraAba() {
+    if (d && !sairDoEditor()) return false;
+    botaoNav.click();
+    mostrarVista("automacoes");
+    return true;
+  }
+  window.IgAutomacoes = {
+    // Nova automação do vídeo: espera o post sair pela Publicação
+    novaDoCard(card) {
+      if (!irPraAba()) return;
+      const reg = { nome: "Vídeo: " + (card.titulo || "sem título"), gatilho: "comentario", active: true, card_id: card.id, espera_post: true, flow: { steps: [] } };
+      abrirEditor(reg).then(() => {});
+      d.id = null; d.card_titulo = card.titulo || ""; foto = "";
+      desenharForm();
+    },
+    async abrir(id, card) {
+      if (!irPraAba()) return;
+      const { data, error } = await sb.from("ig_automations").select("*").eq("id", id).maybeSingle();
+      if (error || !data) return alert("Não achei essa automação.");
+      await abrirEditor(data);
+      if (d && card) { d.card_titulo = card.titulo || ""; foto = JSON.stringify(d); desenharForm(); }
+    },
+  };
   try { if (localStorage.getItem("painelAbaAtiva") === "cc-instagram") mostrarVista(vista); } catch (e) {}
 })();

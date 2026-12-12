@@ -256,3 +256,8 @@
 .igpu-col small{ font-size:.66rem; color: var(--texto-suave); }
 @media (max-width:700px){ .igpu-horas{ grid-template-columns:repeat(12,1fr); } }
 .igc-palavras{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } .igc-palavras button{ border:0; cursor:pointer; font-family:inherit; }
+
+/* Automação do vídeo da Produção esperando o post sair */
+.igp-espera{ margin:4px 0 14px; padding:12px 14px; border-radius:12px; background:#FFF6E5; border:1px solid #F1D9A6; font-size:.85rem; }
+.igp-espera p{ margin:4px 0 4px; color:var(--texto-suave); }
+.igp-tag-espera{ background:#FFF1D6; }

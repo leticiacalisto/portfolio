@@ -239,6 +239,7 @@
       id: null, status: "rascunho", titulo_interno: "", redes: ["ig"], formato: "reel", legenda: "", yt_titulo: "",
       opcoes: { ig_feed: true, ig_collab: "", yt_privacidade: "public", tk_modo: "rascunho", tk_privacidade: "" },
       midias: [], capa_url: null, resultado: {}, serie: "",
+      card_id: null, card_titulo: "",
       quando: "agendar",
       data: daqui1h.getFullYear() + "-" + doisDig(daqui1h.getMonth() + 1) + "-" + doisDig(daqui1h.getDate()),
       hora: doisDig(daqui1h.getHours()) + ":00",
@@ -251,6 +252,7 @@
       id: p.id, status: p.status, titulo_interno: p.titulo_interno || "", redes: (p.redes || []).slice(), formato: p.formato,
       legenda: p.legenda || "", yt_titulo: p.yt_titulo || "", opcoes: Object.assign(e.opcoes, p.opcoes || {}),
       midias: (p.midias || []).slice(), capa_url: p.capa_url, resultado: p.resultado || {}, serie: p.serie || "",
+      card_id: p.card_id || null,
       quando: p.status === "rascunho" ? "rascunho" : "agendar",
     });
     if (p.agendado_para) {
@@ -334,6 +336,11 @@
     const tem = (r) => d.redes.includes(r);
     const ro = soLeitura() ? " disabled" : "";
     let h = "";
+
+    // Vídeo da Produção ligado a este post
+    if (d.card_id) {
+      h += '<div class="pub-do-card">Post do vídeo <b>' + esc(d.card_titulo || "da Produção") + '</b>. Se ele tiver uma automação esperando, ela liga sozinha quando o post sair no Instagram.</div>';
+    }
 
     // Resultado por rede (quando já tentou publicar)
     if (Object.keys(d.resultado || {}).length) {
@@ -586,6 +593,7 @@
       titulo_interno: d.titulo_interno.trim() || null, redes: d.redes, formato: d.redes.includes("ig") ? d.formato : "reel",
       legenda: d.legenda, yt_titulo: d.yt_titulo.trim() || null, opcoes: d.opcoes, midias: d.midias, capa_url: d.capa_url,
       serie: d.serie || null,
+      card_id: d.card_id || null,
       status: d.quando === "rascunho" ? "rascunho" : "agendado",
       agendado_para: d.quando === "agora" ? new Date().toISOString() : d.quando === "agendar" ? new Date(d.data + "T" + d.hora).toISOString() : null,
       resultado: {},
@@ -615,5 +623,36 @@
 
   // ===================================================================
   botaoNav.addEventListener("click", () => { if (!d) mostrar(vista); });
+
+  // Chamado pelo card da Produção: abre a aba já no editor
+  function irPraAba() {
+    if (d && !sairDoEditor()) return false;
+    botaoNav.click();
+    if (vista === "contas") mostrar("fila");
+    return true;
+  }
+  window.PubPainel = {
+    // Post novo já ligado ao vídeo (card): nome, dia e legenda vêm do card
+    novoDoCard(card, extra) {
+      if (!irPraAba()) return;
+      abrirEditor(null);
+      d.card_id = card.id;
+      d.card_titulo = card.titulo || "";
+      d.titulo_interno = card.titulo || "";
+      if (extra && extra.legenda) d.legenda = extra.legenda;
+      if (extra && extra.data) d.data = extra.data;
+      foto = "";
+      const nome = document.querySelector('#pubEditor [data-campo="titulo_interno"]');
+      if (nome) nome.value = d.titulo_interno;
+      desenharForm();
+    },
+    async abrir(id, card) {
+      if (!irPraAba()) return;
+      const { data, error } = await sb.from("pub_posts").select("*").eq("id", id).maybeSingle();
+      if (error || !data) return alert("Não achei esse post.");
+      abrirEditor(data);
+      if (d && card) { d.card_titulo = card.titulo || ""; foto = JSON.stringify(d); desenharForm(); }
+    },
+  };
   try { if (localStorage.getItem("painelAbaAtiva") === "cc-publicacao") mostrar(vista); } catch (e) {}
 })();
