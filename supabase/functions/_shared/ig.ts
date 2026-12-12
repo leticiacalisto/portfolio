@@ -41,25 +41,35 @@ export const MAX_ATTACHED_BUTTONS = 3; // botões anexados (button template)
 export const MAX_QUICK_REPLIES = 13;   // pílulas (quick_reply)
 
 // ---------- Tipos do fluxo ----------
-export type Button = { title: string; next?: number | string; url?: string };
+// check_follow: botão "Já segui". yes = passo se segue, no = passo se não segue,
+// ja_segue = passo opcional pra quem JÁ seguia quando comentou.
+export type CheckFollow = { yes: number | string; no: number | string; ja_segue?: number | string | null };
+export type Button = { title: string; next?: number | string; url?: string; tipo?: string; check_follow?: CheckFollow };
 export type Step = {
   id: number | string;
   message: string;
+  message_variants?: string[];   // versões da mesma mensagem, sorteadas a cada envio
   buttons?: Button[];
   assets?: string[];
   collect?: { field: string; next?: number | string };
   delay?: { seconds: number; next: number | string };
 };
+export type Flow = {
+  steps: Step[];
+  repeat_message?: string;                     // recado curto pra quem pede de novo
+  repeat_button?: { title: string; url: string };
+};
 export type Automation = {
   id: string;
   nome: string;
+  gatilho?: "comentario" | "direct";
   keyword: string;
   match_any: boolean;
   active: boolean;
   media_ids: string[];
   public_reply: string;
   public_reply_variants: string[];
-  flow: { steps: Step[] };
+  flow: Flow;
   asset_ids: string[];
 };
 
@@ -126,55 +136,114 @@ async function sendMessage(recipient: Recipient, message: unknown): Promise<Grap
   return r;
 }
 
-// ---------- sendStep: o pulo do gato dos botões ----------
+// ---------- Melhoria 6: variar a DM ----------
+// Sorteia entre a mensagem e as versões dela (sem versões, usa a única).
+export function pickText(step: Step): string {
+  const ops = [step.message, ...(step.message_variants ?? [])].map((s) => (s ?? "").trim()).filter(Boolean);
+  return ops.length ? ops[Math.floor(Math.random() * ops.length)] : "";
+}
+
+// ---------- Melhoria 4: link SEMPRE em botão ----------
+// Link sem https:// derruba o botão sem dar erro: completa antes de mandar.
+export function fixUrl(u: string): string {
+  const s = (u ?? "").trim();
+  if (!s) return "";
+  return /^https?:\/\//i.test(s) ? s : "https://" + s.replace(/^\/+/, "");
+}
+
+// Acha links colados no texto (com ou sem https://). E-mail não conta.
+const RE_LINK = /(?<![@\w.])((?:https?:\/\/|www\.)[^\s<>()]+|(?:[a-z0-9-]+\.)+(?:com\.br|com|net\.br|org\.br|br|net|org|io|app|me|co|link|site|store|shop|bio|info|online|ly|gl|to|tv|page)(?:\/[^\s<>()]*)?)/gi;
+
+export function extractLinks(text: string): { text: string; links: string[] } {
+  const links: string[] = [];
+  const limpo = (text ?? "").replace(RE_LINK, (m) => {
+    const url = m.replace(/[.,;:!?…)\]]+$/, "");
+    links.push(fixUrl(url));
+    return m.slice(url.length); // devolve a pontuação que estava colada no fim
+  });
+  return {
+    text: limpo.split("\n").map((l) => l.replace(/[ \t]{2,}/g, " ").replace(/[ \t]+([.,;:!?])/g, "$1").trim())
+      .join("\n").replace(/\n{3,}/g, "\n\n").trim(),
+    links,
+  };
+}
+
+export const TITULO_LINK_AUTO = "Acessar agora 👉";
+export const TITULO_JA_SEGUI = "Já segui ✅";
+const MAX_TEXTO_TEMPLATE = 640; // o button template corta o texto em 640
+
+type BotaoIG = { type: "web_url"; url: string; title: string } | { type: "postback"; title: string; payload: string };
+
+// Passa por TODA mensagem antes de sair: link no texto vira botão de link,
+// botão de "ir pra mensagem" e "Já segui" viram botão no balão, no máximo 3.
+export function buildMessage(
+  auto: Automation,
+  step: Step,
+  text: string,
+  opts: { checkFrom?: string | number; extra?: BotaoIG[] } = {},
+): { text: string; buttons: BotaoIG[]; descartados: number } {
+  const { text: semLink, links } = extractLinks(text);
+  const bs: BotaoIG[] = [];
+  let temCheck = false;
+  for (const b of step.buttons ?? []) {
+    if (!b) continue;
+    if (b.check_follow && b.check_follow.yes !== undefined && b.check_follow.no !== undefined) {
+      temCheck = true;
+      bs.push({ type: "postback", title: cut(b.title || TITULO_JA_SEGUI), payload: `CF:${auto.id}:${step.id}` });
+    } else if (b.url) {
+      bs.push({ type: "web_url", url: fixUrl(b.url), title: cut(b.title || "Acessar") });
+    } else if (b.next !== undefined && b.next !== null && b.next !== "") {
+      bs.push({ type: "postback", title: cut(b.title || "Continuar"), payload: `STEP:${auto.id}:${b.next}` });
+    }
+    // botão sem destino = "encerra": não vira botão
+  }
+  // Passo "não segue ainda": volta com o botão de conferir de novo
+  if (opts.checkFrom !== undefined && !temCheck) {
+    bs.push({ type: "postback", title: TITULO_JA_SEGUI, payload: `CF:${auto.id}:${opts.checkFrom}` });
+  }
+  for (const e of opts.extra ?? []) bs.push(e);
+  for (const l of links) bs.push({ type: "web_url", url: l, title: TITULO_LINK_AUTO });
+  // Link repetido (mesmo endereço no botão e no texto) vira um botão só
+  const vistos = new Set<string>();
+  const unicos = bs.filter((b) => {
+    const k = b.type === "web_url" ? "u:" + b.url : "p:" + b.payload;
+    if (vistos.has(k)) return false;
+    vistos.add(k);
+    return true;
+  });
+  const finais = unicos.slice(0, MAX_ATTACHED_BUTTONS);
+  return { text: semLink, buttons: finais, descartados: unicos.length - finais.length };
+}
+
+// ---------- sendStep ----------
 // Monta a mensagem com botões ANEXADOS (button template). Se o Instagram
-// recusar, tenta como pílula (quick_reply) e por último como texto puro,
-// pra a mensagem NUNCA deixar de chegar.
+// recusar, tenta DE NOVO com botão (texto encurtado). Link nunca vai no texto.
 export async function sendStep(
   recipient: Recipient,
   auto: Automation,
   step: Step,
   igUserId?: string,
+  opts: { checkFrom?: string | number; textOverride?: string; extra?: BotaoIG[] } = {},
 ): Promise<GraphResult> {
-  const text = (step.message ?? "").trim() || " ";
-
-  // Botão sem destino (nem url nem next) = "encerra": é DESCARTADO
-  const buttons = (step.buttons ?? []).filter((b) => b && (b.url || (b.next !== undefined && b.next !== null && b.next !== "")));
+  const bruto = opts.textOverride ?? pickText(step);
+  const m = buildMessage(auto, step, bruto, { checkFrom: opts.checkFrom, extra: opts.extra });
+  if (m.descartados > 0) console.warn(`Passo ${step.id}: ${m.descartados} botão(ões) além de ${MAX_ATTACHED_BUTTONS} ficaram de fora`);
+  const text = m.text || (m.buttons.length ? "👇" : " ");
 
   let result: GraphResult;
-
-  if (buttons.length === 0) {
+  if (!m.buttons.length) {
     result = await sendMessage(recipient, { text });
   } else {
-    // 1) Button template (botões colados no balão), no máximo 3
-    const attached = buttons.slice(0, MAX_ATTACHED_BUTTONS).map((b) =>
-      b.url
-        ? { type: "web_url", url: b.url, title: cut(b.title || "Acessar") }
-        : { type: "postback", title: cut(b.title || "Continuar"), payload: `STEP:${auto.id}:${b.next}` }
-    );
-    result = await sendMessage(recipient, {
-      attachment: { type: "template", payload: { template_type: "button", text, buttons: attached } },
+    const template = (t: string) => ({
+      attachment: { type: "template", payload: { template_type: "button", text: t, buttons: m.buttons } },
     });
-
-    // 2) Fallback: pílulas (quick_reply). Links vão no texto, porque pílula não abre site.
+    result = await sendMessage(recipient, template(text.slice(0, MAX_TEXTO_TEMPLATE)));
+    // Plano B: outra tentativa COM botão, texto mais curto e sem quebras extras
     if (!result.ok && !result.hard) {
-      console.warn("Button template recusado, tentando quick_reply:", result.error);
-      const linkLines = buttons.filter((b) => b.url).map((b) => `${b.title}: ${b.url}`);
-      const pills = buttons.filter((b) => !b.url).slice(0, MAX_QUICK_REPLIES).map((b) => ({
-        content_type: "text",
-        title: cut(b.title || "Continuar"),
-        payload: `STEP:${auto.id}:${b.next}`,
-      }));
-      const fullText = [text, ...linkLines].join("\n\n");
-      result = pills.length
-        ? await sendMessage(recipient, { text: fullText, quick_replies: pills })
-        : await sendMessage(recipient, { text: fullText });
-
-      // 3) Último recurso: texto puro com os links
-      if (!result.ok && !result.hard) {
-        console.warn("quick_reply recusado, mandando texto puro:", result.error);
-        result = await sendMessage(recipient, { text: fullText });
-      }
+      console.warn("Button template recusado, tentando de novo com botão:", result.error);
+      await new Promise((r) => setTimeout(r, 800));
+      const curto = text.replace(/\n{2,}/g, "\n").slice(0, 600) || "👇";
+      result = await sendMessage(recipient, template(curto));
     }
   }
 
@@ -193,7 +262,7 @@ export async function sendStep(
       flow_step: String(step.id),
       expecting: null,
     };
-    if (buttons.some((b) => b.url)) patch.link_sent = true;
+    if (m.buttons.some((b) => b.type === "web_url")) patch.link_sent = true;
     // Passo que pede um dado: a próxima mensagem de texto vira o dado
     if (step.collect?.field) {
       patch.expecting = { field: step.collect.field, next: step.collect.next ?? null, automation_id: auto.id, step_id: step.id };
@@ -237,42 +306,136 @@ export async function logDelivery(row: {
   await db.from("ig_deliveries").insert(row);
 }
 
+export const isTestAccount = (id: string) => ENV.TEST_ACCOUNTS.includes(String(id));
+
+// ---------- Melhoria 5: "me segue antes de receber" ----------
+// Endereço testado com o token EAA (login unificado): graph.facebook.com/{IGSID}.
+// Só responde pra quem já interagiu no direct; senão devolve null (não sabe).
+export async function isFollower(igUserId: string): Promise<boolean | null> {
+  const r = await graph(`/${igUserId}?fields=is_user_follow_business`);
+  if (!r.ok) return null;
+  return r.data?.is_user_follow_business === true;
+}
+
+export function checkButton(step: Step | null): CheckFollow | null {
+  const b = (step?.buttons ?? []).find((x) => x?.check_follow && x.check_follow.yes !== undefined && x.check_follow.no !== undefined);
+  return b?.check_follow ?? null;
+}
+
+// Primeiro envio de uma automação: se a Mensagem 1 tem "Já segui" e a pessoa
+// JÁ segue, pula direto pro passo ja_segue (ou yes). Usado pelo webhook e pela fila.
+export async function sendEntry(auto: Automation, recipient: Recipient, igUserId: string): Promise<{ r: GraphResult; step: Step | null; pulou: boolean }> {
+  const first = firstStep(auto);
+  if (!first) return { r: { ok: false, error: { message: "automação sem mensagem" } }, step: null, pulou: false };
+  const cf = checkButton(first);
+  if (cf) {
+    const segue = await isFollower(igUserId);
+    if (segue === true) {
+      const alvo = (cf.ja_segue !== undefined && cf.ja_segue !== null && cf.ja_segue !== "" ? findStep(auto, cf.ja_segue) : null) ?? findStep(auto, cf.yes);
+      if (alvo) {
+        await logDelivery({ ig_user_id: igUserId, automation_id: auto.id, canal: "check", tipo: "check_follow", status: "segue", motivo: "já seguia ao pedir" });
+        return { r: await sendStep(recipient, auto, alvo, igUserId), step: alvo, pulou: true };
+      }
+    }
+  }
+  return { r: await sendStep(recipient, auto, first, igUserId), step: first, pulou: false };
+}
+
+// ---------- Melhoria 3: não repetir a mesma automação ----------
+// Já recebeu essa automação (nos últimos 7 dias; conta de teste: 10 minutos)?
+export async function jaRecebeu(igUserId: string, autoId: string): Promise<boolean> {
+  const janela = isTestAccount(igUserId) ? 10 * 60 * 1000 : 7 * 24 * 3600 * 1000;
+  const { count } = await db.from("ig_deliveries").select("id", { count: "exact", head: true })
+    .eq("ig_user_id", igUserId).eq("automation_id", autoId).eq("status", "ok")
+    .in("tipo", ["flow", "link"]).gte("ts", new Date(Date.now() - janela).toISOString());
+  return (count ?? 0) > 0;
+}
+
+// Recado curto com o link num botão (no máximo 1 por dia; conta de teste: 2 minutos).
+// Retorna true se mandou.
+export async function sendRepeat(auto: Automation, recipient: Recipient, igUserId: string, canal: string): Promise<boolean> {
+  const msg = (auto.flow?.repeat_message ?? "").trim();
+  if (!msg) return false;
+  const janela = isTestAccount(igUserId) ? 2 * 60 * 1000 : 24 * 3600 * 1000;
+  const { count } = await db.from("ig_deliveries").select("id", { count: "exact", head: true })
+    .eq("ig_user_id", igUserId).eq("automation_id", auto.id).eq("tipo", "repeat").eq("status", "ok")
+    .gte("ts", new Date(Date.now() - janela).toISOString());
+  if ((count ?? 0) > 0) return false;
+
+  const slot = await takeSlot(igUserId, auto.id);
+  if (slot !== "ok") {
+    await logDelivery({ ig_user_id: igUserId, automation_id: auto.id, canal, tipo: "repeat", status: "pulado", motivo: "freio: " + slot });
+    return false;
+  }
+  const rb = auto.flow?.repeat_button;
+  const extra: BotaoIG[] = rb?.url ? [{ type: "web_url", url: fixUrl(rb.url), title: cut(rb.title || TITULO_LINK_AUTO) }] : [];
+  const passo: Step = { id: "repeat", message: msg, buttons: [] };
+  const r = await sendStep(recipient, auto, passo, undefined, { extra });
+  await db.rpc("record_send_result", { p_key: BUDGET_KEY, p_ok: r.ok, p_hard: !!r.hard });
+  await logDelivery({
+    ig_user_id: igUserId, automation_id: auto.id, canal, tipo: "repeat",
+    status: r.ok ? "ok" : "erro", motivo: r.ok ? undefined : JSON.stringify(r.error).slice(0, 500),
+  });
+  return r.ok;
+}
+
+// ---------- Melhoria 7: o freio ----------
+// 'ok' | 'teto' | 'pausado' | 'pessoa' | 'indisponivel'
+export async function takeSlot(igUserId: string | null, autoId: string | null): Promise<string> {
+  const { data, error } = await db.rpc("take_send_slot", {
+    p_key: BUDGET_KEY,
+    p_user: igUserId && !isTestAccount(igUserId) ? igUserId : null, // conta de teste não tem trava por pessoa
+    p_automation: autoId,
+  });
+  if (error) {
+    console.error("Freio indisponível:", error.message);
+    return "indisponivel";
+  }
+  return String(data);
+}
+
 // ---------- deliverAutomation: entrega o 1º passo, passando pelo FREIO ----------
-// Retorna "sent" | "throttled" | "error"
+// Retorna "sent" | "throttled" | "skipped" | "error"
 export async function deliverAutomation(
   auto: Automation,
-  ctx: { commentId: string; igUserId: string; username?: string },
-): Promise<"sent" | "throttled" | "error"> {
-  const step = firstStep(auto);
-  if (!step) {
-    await logDelivery({ ig_user_id: ctx.igUserId, automation_id: auto.id, canal: "private_reply", tipo: "flow", status: "erro", motivo: "automação sem mensagem" });
+  ctx: { commentId?: string; mid?: string; igUserId: string; username?: string },
+): Promise<"sent" | "throttled" | "skipped" | "error"> {
+  const canal = ctx.commentId ? "private_reply" : "dm";
+  const first = firstStep(auto);
+  if (!first) {
+    await logDelivery({ ig_user_id: ctx.igUserId, automation_id: auto.id, canal, tipo: "flow", status: "erro", motivo: "automação sem mensagem" });
     return "error";
   }
-  const tipo = step.buttons?.some((b) => b.url) && auto.flow.steps.length === 1 ? "link" : "flow";
+  const tipo = first.buttons?.some((b) => b.url) && auto.flow.steps.length === 1 ? "link" : "flow";
 
-  // FREIO: sem ficha, vai pra fila (o ig-scheduler manda depois)
-  const { data: slot, error: slotErr } = await db.rpc("take_send_slot", { p_key: BUDGET_KEY });
-  if (slotErr) console.error("Freio indisponível (rodou o 02_freio.sql?):", slotErr.message);
-  if (!slot) {
+  const slot = await takeSlot(ctx.igUserId, auto.id);
+  if (slot === "pessoa") {
+    await logDelivery({ ig_user_id: ctx.igUserId, automation_id: auto.id, canal, tipo, status: "pulado", motivo: "já recebeu 2 automações diferentes hoje" });
+    return "skipped";
+  }
+  if (slot !== "ok") {
+    // Sem vaga: vai pra fila (o ig-scheduler manda depois)
+    const chave = ctx.commentId ?? `dm:${ctx.mid ?? ctx.igUserId + ":" + Date.now()}`;
     const { error: qErr } = await db.from("ig_send_queue").upsert({
-      comment_id: ctx.commentId,
+      comment_id: chave,
       automation_id: auto.id,
       ig_user_id: ctx.igUserId,
       username: ctx.username,
       status: "pendente",
     }, { onConflict: "comment_id", ignoreDuplicates: true });
     if (qErr) {
-      await logDelivery({ ig_user_id: ctx.igUserId, automation_id: auto.id, canal: "private_reply", tipo, status: "erro", motivo: "fila: " + qErr.message });
+      await logDelivery({ ig_user_id: ctx.igUserId, automation_id: auto.id, canal, tipo, status: "erro", motivo: "fila: " + qErr.message });
       return "error";
     }
-    await logDelivery({ ig_user_id: ctx.igUserId, automation_id: auto.id, canal: "private_reply", tipo, status: "na_fila", motivo: slotErr ? "freio indisponível" : "teto do freio" });
+    await logDelivery({ ig_user_id: ctx.igUserId, automation_id: auto.id, canal, tipo, status: "na_fila", motivo: "freio: " + slot });
     return "throttled";
   }
 
-  const r = await sendStep({ comment_id: ctx.commentId }, auto, step, ctx.igUserId);
+  const recipient: Recipient = ctx.commentId ? { comment_id: ctx.commentId } : { id: ctx.igUserId };
+  const { r } = await sendEntry(auto, recipient, ctx.igUserId);
   await db.rpc("record_send_result", { p_key: BUDGET_KEY, p_ok: r.ok, p_hard: !!r.hard });
   await logDelivery({
-    ig_user_id: ctx.igUserId, automation_id: auto.id, canal: "private_reply", tipo,
+    ig_user_id: ctx.igUserId, automation_id: auto.id, canal, tipo,
     status: r.ok ? "ok" : "erro", motivo: r.ok ? undefined : JSON.stringify(r.error).slice(0, 500),
   });
   return r.ok ? "sent" : "error";

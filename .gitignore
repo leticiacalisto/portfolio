@@ -13,3 +13,6 @@ ap-da-le/meu ap.glb
 
 # GLB atualizado do SketchUp (127 MB): so na sua maquina
 ap-da-le/3d/*.glb
+
+# backups locais (não publicar)
+backups/

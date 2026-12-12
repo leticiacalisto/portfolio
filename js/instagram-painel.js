@@ -174,8 +174,9 @@
       return;
     }
     box.innerHTML = '<div class="lb-lista">' + automacoes.map((a) => {
-      const palavras = a.match_any ? '<span class="lb-tag">qualquer palavra</span>'
-        : (a.keyword || "").split(",").filter(Boolean).map((k) => '<span class="lb-tag">' + esc(k.trim()) + "</span>").join("") || '<span class="lb-tag">sem palavra</span>';
+      const palavras = (a.gatilho === "direct" ? '<span class="lb-tag igp-tag-direct">no direct</span>' : "") +
+        (a.match_any && a.gatilho !== "direct" ? '<span class="lb-tag">qualquer palavra</span>'
+        : (a.keyword || "").split(",").filter(Boolean).map((k) => '<span class="lb-tag">' + esc(k.trim()) + "</span>").join("") || '<span class="lb-tag">sem palavra</span>');
       const passos = (a.flow && a.flow.steps) || [];
       const b1 = passos[0] && passos[0].buttons && passos[0].buttons[0];
       const tipo = b1 && b1.url ? "link" : passos.length > 1 ? passos.length + " mensagens" : "1 mensagem";
@@ -228,30 +229,64 @@
 
   function vazio() {
     return {
-      id: null, nome: "Nova automação", active: true,
+      id: null, nome: "Nova automação", active: true, gatilho: "comentario",
       keywords: [], match_any: false, media_ids: [],
       public_reply: "", variants: [],
-      msg1: "", botao: true, botaoTexto: "", modo: "conversa", link: "",
+      msg1: "", msg1Versoes: [], botao: true, botaoTexto: "", modo: "conversa", link: "",
+      seguir: { yes: null, no: null, ja_segue: null },
+      repeat_message: "", repeat_title: "", repeat_url: "",
       asset_ids: [], steps: [],
+      _flow: {}, _p1: {}, _b1: {}, // o que já estava salvo (campos que o editor não conhece ficam guardados aqui)
+    };
+  }
+
+  const copia = (o) => JSON.parse(JSON.stringify(o || {}));
+  const numOuNull = (v) => (v === undefined || v === null || v === "" ? null : Number(v));
+  // Campos que o editor conhece; o resto do que estava salvo é preservado
+  const CAMPOS_PASSO = ["id", "message", "message_variants", "buttons", "assets"];
+  const CAMPOS_BOTAO = ["title", "url", "next", "tipo", "check_follow"];
+  const semCampos = (o, campos) => { const c = copia(o); campos.forEach((k) => delete c[k]); return c; };
+
+  function botaoDoRegistro(b) {
+    const cf = b.check_follow;
+    return {
+      title: b.title || "",
+      dest: cf ? "check" : b.tipo && b.tipo !== "check" ? b.tipo : b.url !== undefined ? "link" : b.next !== undefined && b.next !== null ? "step" : "end",
+      next: numOuNull(b.next),
+      url: b.url || "",
+      yes: cf ? numOuNull(cf.yes) : null, no: cf ? numOuNull(cf.no) : null, ja_segue: cf ? numOuNull(cf.ja_segue) : null,
+      _orig: semCampos(b, CAMPOS_BOTAO),
     };
   }
 
   function deRegistro(reg) {
     const e = vazio();
     e.id = reg.id; e.nome = reg.nome || "Sem nome"; e.active = reg.active !== false;
+    e.gatilho = reg.gatilho === "direct" ? "direct" : "comentario";
     e.keywords = (reg.keyword || "").split(",").map((s) => s.trim()).filter(Boolean);
     e.match_any = !!reg.match_any;
     e.media_ids = (reg.media_ids || []).slice();
     e.public_reply = reg.public_reply || "";
     e.variants = (reg.public_reply_variants || []).slice();
     e.asset_ids = (reg.asset_ids || []).slice();
-    const passos = (reg.flow && reg.flow.steps) || [];
+    const flow = reg.flow || {};
+    e._flow = semCampos(flow, ["steps", "repeat_message", "repeat_button"]);
+    e.repeat_message = flow.repeat_message || "";
+    e.repeat_title = (flow.repeat_button && flow.repeat_button.title) || "";
+    e.repeat_url = (flow.repeat_button && flow.repeat_button.url) || "";
+    const passos = flow.steps || [];
     const p1 = passos[0];
     let resto = passos.slice(1);
     if (p1) {
+      e._p1 = semCampos(p1, CAMPOS_PASSO);
       e.msg1 = p1.message || "";
+      e.msg1Versoes = (p1.message_variants || []).slice();
       const b = (p1.buttons || [])[0];
-      if (b && (b.tipo === "link" || (b.url !== undefined && b.next === undefined))) {
+      if (b) e._b1 = semCampos(b, CAMPOS_BOTAO);
+      if (b && b.check_follow) {
+        e.modo = "seguir"; e.botaoTexto = b.title || "";
+        e.seguir = { yes: numOuNull(b.check_follow.yes), no: numOuNull(b.check_follow.no), ja_segue: numOuNull(b.check_follow.ja_segue) };
+      } else if (b && (b.tipo === "link" || (b.url !== undefined && b.next === undefined))) {
         e.modo = "link"; e.link = b.url || ""; e.botaoTexto = b.title || "";
       } else if (b) {
         e.modo = "conversa"; e.botaoTexto = b.title || "";
@@ -265,41 +300,66 @@
     e.steps = resto.map((s) => ({
       id: Number(s.id),
       message: s.message || "",
-      buttons: (s.buttons || []).map((b) => ({
-        title: b.title || "",
-        dest: b.tipo || (b.url !== undefined ? "link" : b.next !== undefined && b.next !== null ? "step" : "end"),
-        next: b.next == null ? null : Number(b.next),
-        url: b.url || "",
-      })),
+      versoes: (s.message_variants || []).slice(),
+      buttons: (s.buttons || []).map(botaoDoRegistro),
+      _orig: semCampos(s, CAMPOS_PASSO),
     }));
     proximoId = Math.max(1, ...e.steps.map((s) => s.id)) + 1;
     return e;
   }
 
+  const limparLista = (l) => (l || []).map((v) => v.trim()).filter(Boolean);
+  const checkFollow = (o) => {
+    const cf = { yes: o.yes, no: o.no };
+    if (o.ja_segue !== null && o.ja_segue !== undefined) cf.ja_segue = o.ja_segue;
+    return cf;
+  };
+
+  function botaoParaRegistro(b) {
+    const base = copia(b._orig);
+    const t = b.title.trim();
+    if (b.dest === "link") return Object.assign(base, { title: t, url: b.url.trim(), tipo: "link" });
+    if (b.dest === "step") return Object.assign(base, { title: t, next: b.next, tipo: "step" });
+    if (b.dest === "check") return Object.assign(base, { title: t || "Já segui ✅", tipo: "check", check_follow: checkFollow(b) });
+    return Object.assign(base, { title: t, tipo: "end" });
+  }
+
   function paraRegistro() {
-    const p1 = { id: 1, message: d.msg1.trim(), buttons: [], assets: d.asset_ids.slice() };
+    // Mescla com o que já estava salvo: o editor nunca apaga campo que ele não conhece
+    const p1 = Object.assign(copia(d._p1), { id: 1, message: d.msg1.trim(), buttons: [], assets: d.asset_ids.slice() });
+    const v1 = limparLista(d.msg1Versoes);
+    if (v1.length) p1.message_variants = v1;
     if (d.botao) {
-      if (d.modo === "link") p1.buttons.push({ title: d.botaoTexto.trim() || "Acessar", url: d.link.trim(), tipo: "link" });
-      else if (d.steps.length) p1.buttons.push({ title: d.botaoTexto.trim() || "Continuar", next: d.steps[0].id, tipo: "step" });
+      if (d.modo === "link") p1.buttons.push(Object.assign(copia(d._b1), { title: d.botaoTexto.trim() || "Acessar", url: d.link.trim(), tipo: "link" }));
+      else if (d.modo === "seguir") p1.buttons.push(Object.assign(copia(d._b1), { title: d.botaoTexto.trim() || "Já segui ✅", tipo: "check", check_follow: checkFollow(d.seguir) }));
+      else if (d.steps.length) p1.buttons.push(Object.assign(copia(d._b1), { title: d.botaoTexto.trim() || "Continuar", next: d.steps[0].id, tipo: "step" }));
     }
     // No modo "Um link" é uma etapa só
-    const resto = d.modo === "conversa" ? d.steps.map((s) => ({
-      id: s.id,
-      message: s.message.trim(),
-      buttons: s.buttons.map((b) =>
-        b.dest === "link" ? { title: b.title.trim(), url: b.url.trim(), tipo: "link" }
-          : b.dest === "step" ? { title: b.title.trim(), next: b.next, tipo: "step" }
-          : { title: b.title.trim(), tipo: "end" }),
-    })) : [];
+    const resto = d.modo !== "link" ? d.steps.map((s) => {
+      const passo = Object.assign(copia(s._orig), {
+        id: s.id,
+        message: s.message.trim(),
+        buttons: s.buttons.map(botaoParaRegistro),
+      });
+      const vs = limparLista(s.versoes);
+      if (vs.length) passo.message_variants = vs;
+      return passo;
+    }) : [];
+    const flow = Object.assign(copia(d._flow), { steps: [p1].concat(resto) });
+    if (d.repeat_message.trim()) {
+      flow.repeat_message = d.repeat_message.trim();
+      if (d.repeat_url.trim()) flow.repeat_button = { title: d.repeat_title.trim() || "Acessar agora 👉", url: d.repeat_url.trim() };
+    }
     const reg = {
       nome: d.nome.trim() || "Nova automação",
+      gatilho: d.gatilho,
       keyword: d.keywords.join(","),
-      match_any: d.match_any,
+      match_any: d.gatilho === "direct" ? false : d.match_any,
       active: d.active,
-      media_ids: d.media_ids,
+      media_ids: d.gatilho === "direct" ? [] : d.media_ids,
       public_reply: d.public_reply.trim(),
       public_reply_variants: d.variants.map((v) => v.trim()).filter(Boolean),
-      flow: { steps: [p1].concat(resto) },
+      flow,
       asset_ids: d.asset_ids,
     };
     if (d.id) reg.id = d.id;
@@ -389,15 +449,27 @@
   }
 
   function blocoGatilho() {
+    const direct = d.gatilho === "direct";
     return '<div class="lb-cartao">' +
       '<div class="igp-bloco-tit"><span class="igp-num">1</span><h4>O gatilho<small>O que faz a DM disparar</small></h4></div>' +
+
+      '<div class="lb-campo igp-campo"><label>Quando dispara</label>' +
+      '<div class="alternador-visualizacao" style="display:inline-flex">' +
+      '<button type="button" class="btn-alternador' + (!direct ? " ativo" : "") + '" data-ed="gatilho" data-v="comentario">Alguém comentar no post</button>' +
+      '<button type="button" class="btn-alternador' + (direct ? " ativo" : "") + '" data-ed="gatilho" data-v="direct">Alguém mandar no direct</button>' +
+      "</div>" +
+      (direct
+        ? '<p class="lb-dica">Só dispara quando a mensagem é um pedido ("eu quero", "me manda o link", "oi, quero"). Se a pessoa escrever qualquer outra coisa junto, é conversa e o sistema fica quieto, porque quem responde é você.</p>'
+        : '<p class="lb-dica">Só comentário em post seu dispara. Mensagem no direct nunca dispara essa automação.</p>') +
+      "</div>" +
 
       '<div class="lb-campo igp-campo"><label>Palavras que ativam</label>' +
       '<div class="igp-tags' + (d.match_any ? " desligado" : "") + '" data-ed="focar-tag">' +
       d.keywords.map((k, i) => '<span class="igp-tag">' + esc(k) + '<button type="button" data-ed="tirar-tag" data-i="' + i + '" aria-label="Remover">×</button></span>').join("") +
       '<input id="igpTag" placeholder="' + (d.keywords.length ? "" : "Digite uma palavra e aperte Enter") + '"' + (d.match_any ? " disabled" : "") + "></div>" +
-      '<p class="lb-dica">Ex: QUERO, LINK, EU QUERO. Não diferencia maiúscula nem acento.</p></div>' +
+      '<p class="lb-dica">Ex: QUERO, LINK, EU QUERO. Só a palavra inteira vale ("link" não dispara com "linkzinho"). Não diferencia maiúscula nem acento.</p></div>' +
 
+      (direct ? "</div>" :
       '<div class="igp-linha"><button type="button" class="lb-chave' + (d.match_any ? " ligada" : "") + '" data-ed="match-any" aria-label="Qualquer palavra ativa"></button>' +
       "<span>Qualquer palavra ativa <span style=\"color:var(--texto-suave)\">(qualquer comentário no post dispara)</span></span></div>" +
 
@@ -410,7 +482,46 @@
       '<p class="lb-dica">Texto público que responde quem comentou. Com variações, o sistema alterna entre elas (parece mais natural).</p>' +
       d.variants.map((v, i) => '<div class="igp-variante"><input data-campo="variante" data-i="' + i + '" value="' + esc(v) + '" placeholder="Variação ' + (i + 2) + '"><button type="button" class="igp-btn-apagar" data-ed="tirar-variante" data-i="' + i + '" title="Remover">×</button></div>').join("") +
       '<button type="button" class="igp-link-sec" data-ed="add-variante">+ Adicionar variação A/B</button></div>' +
+      "</div>");
+  }
+
+  // Versões da mesma mensagem (sorteadas a cada envio)
+  function blocoVersoes(lista, alvo) {
+    return '<div class="igp-versoes">' +
+      lista.map((v, i) => '<div class="igp-variante"><textarea rows="2" data-campo="versao" data-alvo="' + alvo + '" data-i="' + i + '" placeholder="Outra versão da mesma mensagem">' + esc(v) + '</textarea><button type="button" class="igp-btn-apagar" data-ed="tirar-versao" data-alvo="' + alvo + '" data-i="' + i + '" title="Remover">×</button></div>').join("") +
+      '<button type="button" class="igp-link-sec" data-ed="add-versao" data-alvo="' + alvo + '">+ Adicionar outra versão</button>' +
+      (lista.length ? '<p class="lb-dica" style="margin:4px 0 0">O sistema sorteia uma versão a cada envio. Mensagem idêntica em massa aumenta denúncia.</p>' : "") +
       "</div>";
+  }
+  const versoesDe = (alvo) => (alvo === "msg1" ? d.msg1Versoes : (passo(alvo) || {}).versoes);
+
+  function opcoesPassos(sel, vazioTxt) {
+    return '<option value="">' + vazioTxt + "</option>" +
+      d.steps.map((x) => '<option value="' + x.id + '"' + (Number(sel) === x.id ? " selected" : "") + ">" + nomePasso(x.id) + "</option>").join("");
+  }
+
+  // Os 3 destinos do "Conferir se segue"
+  function camposSeguir(o, attrs) {
+    const sel = (campo, rot, vazioTxt) =>
+      '<div class="lb-campo"><label>' + rot + '</label><select data-campo="seguir" data-k="' + campo + '"' + attrs + ">" + opcoesPassos(o[campo], vazioTxt) + "</select></div>";
+    return '<div class="igp-seguir">' +
+      sel("yes", "Se seguir (o link)", "Escolha a mensagem...") +
+      sel("no", 'Se ainda não seguir ("me segue e toca de novo")', "Escolha a mensagem...") +
+      sel("ja_segue", "Se já seguia quando pediu (opcional)", "Mesma do \"se seguir\"") +
+      '<p class="lb-dica" style="margin:0">Ao tocar no botão, o sistema confere se a pessoa segue você. Quem não segue volta a ver o botão "Já segui ✅", no máximo 5 toques.</p>' +
+      (d.steps.length ? "" : '<p class="lb-dica">Adicione as mensagens abaixo pra poder escolher.</p>') +
+      "</div>";
+  }
+
+  function blocoRepeticao() {
+    return '<div class="igp-sep"></div>' +
+      '<div class="lb-campo igp-campo"><label for="igpRepetir">Se a pessoa pedir de novo <span style="font-weight:400">(opcional)</span></label>' +
+      '<p class="lb-dica" style="margin:0 0 8px">A mesma automação não vai de novo pra mesma pessoa em 7 dias. Quem já recebeu e pede de novo ganha só este recado curto, com o link num botão. Em branco, fica em silêncio.</p>' +
+      '<textarea id="igpRepetir" data-campo="repeat_message" rows="2" placeholder="Ex: Já te mandei! Toca aqui embaixo de novo">' + esc(d.repeat_message) + "</textarea></div>" +
+      '<div class="lb-campo igp-campo"><label for="igpRepetirTit">Botão do recado</label>' +
+      '<input id="igpRepetirTit" data-campo="repeat_title" value="' + esc(d.repeat_title) + '" placeholder="Acessar agora 👉">' + contador(d.repeat_title, "igpRepetirCont") + "</div>" +
+      '<div class="lb-campo igp-campo" style="margin-bottom:0"><label for="igpRepetirUrl">Link do botão do recado</label>' +
+      '<textarea id="igpRepetirUrl" class="igp-link" data-campo="repeat_url" placeholder="https://...">' + esc(d.repeat_url) + "</textarea></div>";
   }
 
   function blocoResposta() {
@@ -418,7 +529,8 @@
       '<div class="igp-bloco-tit"><span class="igp-num">2</span><h4>A resposta<small>O que a pessoa recebe na DM</small></h4></div>' +
       '<div class="lb-campo igp-campo"><label for="igpMsg1">Sua mensagem</label>' +
       '<textarea id="igpMsg1" data-campo="msg1" rows="4" placeholder="Oi! Que bom que você comentou. Toca no botão aqui embaixo.">' + esc(d.msg1) + "</textarea>" +
-      barraEmojis("igpMsg1") + "</div>" +
+      barraEmojis("igpMsg1") + blocoVersoes(d.msg1Versoes, "msg1") +
+      '<p class="lb-dica">Link colado no texto vira botão sozinho ("Acessar agora 👉"). Nenhuma mensagem sai com link solto.</p></div>' +
       '<div class="igp-linha"><button type="button" class="lb-chave' + (d.botao ? " ligada" : "") + '" data-ed="botao" aria-label="Botão na mensagem"></button><span>Botão na mensagem</span></div>';
 
     if (d.botao) {
@@ -429,8 +541,13 @@
         '<div class="alternador-visualizacao" style="display:inline-flex">' +
         '<button type="button" class="btn-alternador' + (d.modo === "link" ? " ativo" : "") + '" data-ed="modo" data-v="link">Um link</button>' +
         '<button type="button" class="btn-alternador' + (d.modo === "conversa" ? " ativo" : "") + '" data-ed="modo" data-v="conversa">Continua a conversa</button>' +
+        '<button type="button" class="btn-alternador' + (d.modo === "seguir" ? " ativo" : "") + '" data-ed="modo" data-v="seguir">Confere se segue</button>' +
         "</div></div>";
-      if (d.modo === "link") {
+      if (d.modo === "seguir") {
+        h += '<div class="lb-campo igp-campo"><label>Me segue antes de receber</label>' +
+          '<p class="lb-dica" style="margin:0 0 8px">Escreva acima o pedido pra seguir (ex: "Me segue e toca em Já segui que eu te mando"). Quem já segue quando comenta pula direto pro link.</p>' +
+          camposSeguir(d.seguir, ' data-onde="msg1"') + "</div>" + construtor();
+      } else if (d.modo === "link") {
         h += '<div class="lb-campo igp-campo"><label for="igpLink">Link completo</label>' +
           '<textarea id="igpLink" class="igp-link" data-campo="link" placeholder="https://...">' + esc(d.link) + "</textarea>" +
           '<p class="lb-dica">O link vai AQUI, nunca no nome do botão. A pessoa vê só o nome bonito do botão; o link fica invisível.</p></div>';
@@ -444,6 +561,7 @@
     h += '<div class="igp-sep"></div>' +
       '<div class="lb-campo" style="margin-bottom:0"><label>Anexar um arquivo <span style="font-weight:400">(opcional)</span></label>' +
       '<p class="lb-dica" style="margin:0 0 8px">PDF, áudio, foto ou vídeo da sua biblioteca, enviado junto com a Mensagem 1.</p><div id="igpArquivos"></div></div>' +
+      blocoRepeticao() +
       "</div>";
     return h;
   }
@@ -457,7 +575,8 @@
     return '<div class="lb-campo igp-campo"><label>A conversa</label><div class="igp-seq">' +
       '<div class="igp-msg ref"><div class="igp-msg-topo"><b>Mensagem 1</b><span class="lb-dica" style="margin:0">edite lá em cima</span></div>' +
       '<div class="igp-msg-ref" id="igpRefTexto">' + (esc(d.msg1) || "(escreva em \"Sua mensagem\")") + "</div>" +
-      '<p class="lb-dica">Botão: <b id="igpRefBotao">' + (esc(d.botaoTexto) || "(sem texto)") + "</b> " + (d.steps.length ? "→ vai pra Mensagem 2" : "(adicione a Mensagem 2 pra ele ter destino)") + "</p></div>" +
+      '<p class="lb-dica">Botão: <b id="igpRefBotao">' + (esc(d.botaoTexto) || (d.modo === "seguir" ? "Já segui ✅" : "(sem texto)")) + "</b> " +
+      (d.modo === "seguir" ? "→ confere se segue" : d.steps.length ? "→ vai pra Mensagem 2" : "(adicione a Mensagem 2 pra ele ter destino)") + "</p></div>" +
       d.steps.map((s, i) => cartaoPasso(s, i)).join("") +
       '<div><button type="button" class="lb-btn-sec" data-ed="add-passo">+ Adicionar mensagem</button></div>' +
       "</div></div>";
@@ -467,7 +586,7 @@
     const comDestino = s.buttons.filter((b) => b.dest !== "end").length;
     return '<div class="igp-msg">' +
       '<div class="igp-msg-topo"><b>Mensagem ' + (i + 2) + '</b><button type="button" class="igp-link-sec" style="color:var(--vermelho-erro)" data-ed="tirar-passo" data-passo="' + s.id + '">Remover</button></div>' +
-      '<div class="lb-campo"><textarea id="igpPasso' + s.id + '" data-campo="passo-msg" data-passo="' + s.id + '" rows="3" placeholder="Texto da mensagem ' + (i + 2) + '">' + esc(s.message) + "</textarea>" + barraEmojis("igpPasso" + s.id) + "</div>" +
+      '<div class="lb-campo"><textarea id="igpPasso' + s.id + '" data-campo="passo-msg" data-passo="' + s.id + '" rows="3" placeholder="Texto da mensagem ' + (i + 2) + '">' + esc(s.message) + "</textarea>" + barraEmojis("igpPasso" + s.id) + blocoVersoes(s.versoes, s.id) + "</div>" +
       s.buttons.map((b, j) => editorBotao(s, b, j)).join("") +
       (comDestino > MAX_ANEXADOS ? '<p class="rot-aviso alerta">Mais de ' + MAX_ANEXADOS + " botões: o Instagram só cola " + MAX_ANEXADOS + " no balão. Os de \"ir pra outra mensagem\" ainda funcionam como pílulas, mas o ideal é até " + MAX_ANEXADOS + ".</p>" : "") +
       '<button type="button" class="igp-link-sec" data-ed="add-botao" data-passo="' + s.id + '">+ Adicionar botão</button>' +
@@ -479,8 +598,9 @@
     let h = '<div class="igp-botao-ed"><div class="igp-botao-linha lb-campo">' +
       '<div><input data-campo="btn-titulo" data-passo="' + s.id + '" data-j="' + j + '" value="' + esc(b.title) + '" placeholder="Nome do botão">' + contador(b.title, "igpCont" + s.id + "_" + j) + "</div>" +
       '<select data-campo="btn-dest" data-passo="' + s.id + '" data-j="' + j + '">' +
-      '<option value="step"' + (b.dest === "step" ? " selected" : "") + ">Ir pra outra mensagem</option>" +
-      '<option value="link"' + (b.dest === "link" ? " selected" : "") + ">Abrir um link</option>" +
+      '<option value="link"' + (b.dest === "link" ? " selected" : "") + ">Abrir link</option>" +
+      '<option value="step"' + (b.dest === "step" ? " selected" : "") + ">Ir pra mensagem</option>" +
+      '<option value="check"' + (b.dest === "check" ? " selected" : "") + ">Conferir se segue</option>" +
       '<option value="end"' + (b.dest === "end" ? " selected" : "") + ">Encerrar</option></select>" +
       '<button type="button" class="igp-btn-apagar" data-ed="tirar-botao" data-passo="' + s.id + '" data-j="' + j + '" title="Remover botão">×</button>' +
       "</div>";
@@ -493,6 +613,7 @@
       h += '<div class="lb-campo"><textarea class="igp-link" data-campo="btn-url" data-passo="' + s.id + '" data-j="' + j + '" placeholder="Cole aqui o link completo (https://...)">' + esc(b.url) + "</textarea>" +
         '<p class="lb-dica">O link vai neste campo, nunca no nome do botão.</p></div>';
     }
+    if (b.dest === "check") h += camposSeguir(b, ' data-passo="' + s.id + '" data-j="' + j + '"');
     if (b.dest === "end") h += '<p class="igp-fim">A conversa acaba aqui. "Encerrar" não vira um botão visível pra pessoa.</p>';
     return h + "</div>";
   }
@@ -544,6 +665,10 @@
     else if (c === "passo-msg") passo(el.dataset.passo).message = el.value;
     else if (c === "btn-titulo") { passo(el.dataset.passo).buttons[+el.dataset.j].title = el.value; atualizarContador("igpCont" + el.dataset.passo + "_" + el.dataset.j, el.value); }
     else if (c === "btn-url") passo(el.dataset.passo).buttons[+el.dataset.j].url = el.value;
+    else if (c === "versao") versoesDe(el.dataset.alvo)[+el.dataset.i] = el.value;
+    else if (c === "repeat_message") d.repeat_message = el.value;
+    else if (c === "repeat_title") { d.repeat_title = el.value; atualizarContador("igpRepetirCont", el.value); }
+    else if (c === "repeat_url") d.repeat_url = el.value;
     else return;
     atualizarPrevia();
   });
@@ -566,6 +691,10 @@
       desenharForm();
     } else if (c === "btn-next") {
       passo(el.dataset.passo).buttons[+el.dataset.j].next = el.value ? Number(el.value) : null;
+      atualizarPrevia();
+    } else if (c === "seguir") {
+      const alvo = el.dataset.onde === "msg1" ? d.seguir : passo(el.dataset.passo).buttons[+el.dataset.j];
+      alvo[el.dataset.k] = el.value ? Number(el.value) : null;
       atualizarPrevia();
     }
   });
@@ -612,6 +741,13 @@
     else if (a === "focar-tag") { if (e.target === el) $("igpTag").focus(); }
     else if (a === "tirar-tag") { d.keywords.splice(+el.dataset.i, 1); desenharForm(); }
     else if (a === "match-any") { d.match_any = !d.match_any; desenharForm(); }
+    else if (a === "gatilho") { d.gatilho = el.dataset.v; desenharForm(); }
+    else if (a === "add-versao") {
+      versoesDe(el.dataset.alvo).push("");
+      desenharForm();
+      const v = ed.querySelectorAll('[data-campo="versao"][data-alvo="' + el.dataset.alvo + '"]'); v[v.length - 1].focus();
+    }
+    else if (a === "tirar-versao") { versoesDe(el.dataset.alvo).splice(+el.dataset.i, 1); desenharForm(); }
     else if (a === "botao") { d.botao = !d.botao; desenharForm(); }
     else if (a === "add-variante") { d.variants.push(""); desenharForm(); const v = ed.querySelectorAll('[data-campo="variante"]'); v[v.length - 1].focus(); }
     else if (a === "tirar-variante") { d.variants.splice(+el.dataset.i, 1); desenharForm(); }
@@ -619,10 +755,11 @@
     else if (a === "modo") {
       d.modo = el.dataset.v;
       if (d.modo === "link" && pareceUrl(d.botaoTexto)) { if (!d.link) d.link = d.botaoTexto.trim(); d.botaoTexto = "Acessar"; }
+      if (d.modo === "seguir" && !d.botaoTexto.trim()) d.botaoTexto = "Já segui ✅";
       desenharForm();
     }
     else if (a === "add-passo") {
-      d.steps.push({ id: proximoId++, message: "", buttons: [] });
+      d.steps.push({ id: proximoId++, message: "", versoes: [], buttons: [], _orig: {} });
       desenharForm();
       const t = ed.querySelectorAll('[data-campo="passo-msg"]'); t[t.length - 1].focus();
     }
@@ -630,13 +767,15 @@
       const id = Number(el.dataset.passo);
       if (!confirm("Remover a " + nomePasso(id) + "?")) return;
       d.steps = d.steps.filter((s) => s.id !== id);
-      d.steps.forEach((s) => s.buttons.forEach((b) => { if (b.dest === "step" && Number(b.next) === id) b.next = null; }));
+      const solta = (o) => ["yes", "no", "ja_segue"].forEach((k) => { if (Number(o[k]) === id) o[k] = null; });
+      d.steps.forEach((s) => s.buttons.forEach((b) => { if (b.dest === "step" && Number(b.next) === id) b.next = null; solta(b); }));
+      solta(d.seguir);
       desenharForm();
     }
     else if (a === "add-botao") {
       const s = passo(el.dataset.passo);
       const seguinte = d.steps[d.steps.indexOf(s) + 1];
-      s.buttons.push({ title: "", dest: seguinte ? "step" : "end", next: seguinte ? seguinte.id : null, url: "" });
+      s.buttons.push({ title: "", dest: seguinte ? "step" : "end", next: seguinte ? seguinte.id : null, url: "", yes: null, no: null, ja_segue: null, _orig: {} });
       desenharForm();
     }
     else if (a === "tirar-botao") { passo(el.dataset.passo).buttons.splice(+el.dataset.j, 1); desenharForm(); }
@@ -687,23 +826,33 @@
 
   // ---------- Validação e salvar ----------
   function validar() {
-    if (!d.match_any && !d.keywords.length) return 'Adicione pelo menos uma palavra que ativa, ou ligue "Qualquer palavra ativa".';
+    if (d.gatilho === "direct" && !d.keywords.length) return "Automação de direct precisa de pelo menos uma palavra que ativa.";
+    if (d.gatilho !== "direct" && !d.match_any && !d.keywords.length) return 'Adicione pelo menos uma palavra que ativa, ou ligue "Qualquer palavra ativa".';
     if (!d.msg1.trim()) return "Escreva a sua mensagem (a Mensagem 1).";
+    if (d.repeat_title.length > LIMITE_BOTAO) return "O botão do recado passou de " + LIMITE_BOTAO + " caracteres.";
+    if (d.repeat_url.trim() && !d.repeat_message.trim()) return "Escreva o recado curto (ou apague o link do recado).";
+    const seguirOk = (o, onde) => {
+      if (!passo(o.yes)) return "Escolha a mensagem que vai pra quem segue (" + onde + ").";
+      if (!passo(o.no)) return "Escolha a mensagem que vai pra quem ainda não segue (" + onde + ").";
+      return null;
+    };
     if (d.botao) {
       if (!d.botaoTexto.trim()) return "Dê um nome pro botão.";
       if (d.botaoTexto.length > LIMITE_BOTAO) return "O texto do botão passou de " + LIMITE_BOTAO + " caracteres. O Instagram corta o resto.";
       if (d.modo === "link" && !urlValida(d.link)) return "Cole o link completo do botão (começando com https://).";
       if (d.modo === "conversa" && !d.steps.length) return 'No modo "Continua a conversa", adicione pelo menos a Mensagem 2.';
-      if (d.modo === "conversa") {
+      if (d.modo === "seguir") { const e = seguirOk(d.seguir, "Mensagem 1"); if (e) return e; }
+      if (d.modo !== "link") {
         for (let i = 0; i < d.steps.length; i++) {
           const s = d.steps[i], nome = "Mensagem " + (i + 2);
           if (!s.message.trim()) return "A " + nome + " está vazia.";
           for (const b of s.buttons) {
             if (b.dest === "end") continue;
-            if (!b.title.trim()) return "Um botão da " + nome + " está sem nome.";
+            if (!b.title.trim() && b.dest !== "check") return "Um botão da " + nome + " está sem nome.";
             if (b.title.length > LIMITE_BOTAO) return 'O botão "' + b.title.slice(0, 20) + '..." da ' + nome + " passou de " + LIMITE_BOTAO + " caracteres.";
             if (b.dest === "link" && !urlValida(b.url)) return 'Cole o link completo do botão "' + b.title + '" da ' + nome + ".";
             if (b.dest === "step" && !passo(b.next)) return 'Escolha pra qual mensagem vai o botão "' + b.title + '" da ' + nome + ".";
+            if (b.dest === "check") { const e = seguirOk(b, nome); if (e) return e; }
           }
         }
       }
@@ -732,29 +881,68 @@
   }
 
   // ---------- Prévia ao vivo ----------
-  function bolhaConta(texto, botoes, extra) {
+  // Igual ao robô: link colado no texto sai do texto e vira botão "Acessar agora 👉"
+  const RE_LINK_PREVIA = /(?<![@\w.])((?:https?:\/\/|www\.)[^\s<>()]+|(?:[a-z0-9-]+\.)+(?:com\.br|com|net\.br|org\.br|br|net|org|io|app|me|co|link|site|store|shop|bio|info|online|ly|gl|to|tv|page)(?:\/[^\s<>()]*)?)/gi;
+  function tirarLinks(texto) {
+    let n = 0;
+    const t = (texto || "").replace(RE_LINK_PREVIA, (m) => { const u = m.replace(/[.,;:!?…)\]]+$/, ""); n++; return m.slice(u.length); })
+      .replace(/[ \t]{2,}/g, " ").replace(/[ \t]+([.,;:!?])/g, "$1").trim();
+    return { texto: t, links: n };
+  }
+
+  function bolhaConta(texto, botoes, extra, versoes) {
+    const sem = tirarLinks(texto);
     const vis = botoes.filter(Boolean);
+    for (let i = 0; i < sem.links; i++) vis.push({ title: "Acessar agora 👉", link: true });
+    const mostra = vis.slice(0, MAX_ANEXADOS);
+    const nVersoes = limparLista(versoes).length;
     return '<div class="igp-bolha-wrap"><div class="igp-avatar"></div><div class="igp-bolha-col">' +
-      '<div class="igp-msg-ig' + (vis.length ? " com-botao" : "") + '"><div class="txt">' + (esc(texto) || '<span style="color:#A8A8A8">(mensagem vazia)</span>') + "</div>" +
-      vis.map((b) => '<div class="igp-botao-ig">' + (b.link ? ICONE_LINK : "") + "<span>" + esc(b.title.slice(0, LIMITE_BOTAO)) + "</span></div>").join("") +
-      "</div>" + (extra || "") + "</div></div>";
+      '<div class="igp-msg-ig' + (mostra.length ? " com-botao" : "") + '"><div class="txt">' + (esc(sem.texto) || (texto ? "👇" : '<span style="color:#A8A8A8">(mensagem vazia)</span>')) + "</div>" +
+      mostra.map((b) => '<div class="igp-botao-ig">' + (b.link ? ICONE_LINK : "") + "<span>" + esc(b.title.slice(0, LIMITE_BOTAO)) + "</span></div>").join("") +
+      "</div>" + (extra || "") +
+      (nVersoes ? '<div class="igp-data" style="text-align:left;margin:4px 0 0">+ ' + nVersoes + (nVersoes > 1 ? " outras versões sorteadas" : " outra versão sorteada") + "</div>" : "") +
+      "</div></div>";
+  }
+
+  // Botão de um passo, do jeito que ele aparece no balão
+  function botaoPrevia(b) {
+    if (b.dest === "check") return { title: b.title.trim() || "Já segui ✅" };
+    if (!b.title.trim()) return null;
+    if (b.dest === "link" && b.url.trim()) return { title: b.title, link: true };
+    if (b.dest === "step" && passo(b.next)) return { title: b.title };
+    return null; // encerrar ou sem destino: não aparece
   }
 
   function atualizarPrevia() {
     const chat = $("igpChat");
     if (!chat || !d) return;
-    const palavra = d.match_any ? "qualquer coisa" : d.keywords[0] || "PALAVRA";
-    let h = '<div class="igp-data">Hoje</div><div class="igp-coment">Você comentou "' + esc(palavra) + '" no post</div>';
+    const palavra = d.gatilho !== "direct" && d.match_any ? "qualquer coisa" : d.keywords[0] || "PALAVRA";
+    let h = '<div class="igp-data">Hoje</div>' + (d.gatilho === "direct"
+      ? '<div class="igp-eu">' + esc(palavra) + "</div>"
+      : '<div class="igp-coment">Você comentou "' + esc(palavra) + '" no post</div>');
 
     // Mensagem 1: o botão só aparece se tiver destino (igual ao envio de verdade)
     let b1 = null;
     if (d.botao) {
       if (d.modo === "link" && d.link.trim()) b1 = { title: d.botaoTexto || "Acessar", link: true };
       if (d.modo === "conversa" && d.steps.length) b1 = { title: d.botaoTexto || "Continuar" };
+      if (d.modo === "seguir") b1 = { title: d.botaoTexto || "Já segui ✅" };
     }
     const anexos = d.asset_ids.map((id) => arquivos.find((a) => a.id === id)).filter(Boolean)
       .map((a) => '<div class="igp-anexo">📎 ' + esc(a.nome) + "</div>").join("");
-    h += bolhaConta(d.msg1, [b1], anexos);
+    h += bolhaConta(d.msg1, [b1], anexos, d.msg1Versoes);
+
+    // "Confere se segue": mostra o caminho de quem segue e o aviso de quem não segue
+    if (d.botao && d.modo === "seguir") {
+      const sim = passo(d.seguir.yes), nao = passo(d.seguir.no), ja = passo(d.seguir.ja_segue);
+      h += '<div class="igp-eu">' + esc((d.botaoTexto || "Já segui ✅").slice(0, LIMITE_BOTAO)) + "</div>";
+      h += '<div class="igp-data">Se seguir: ' + (sim ? nomePasso(sim.id) : "escolha a mensagem") + "</div>";
+      if (sim) h += bolhaConta(sim.message, sim.buttons.map(botaoPrevia), "", sim.versoes);
+      h += '<div class="igp-data">Se ainda não seguir: ' + (nao ? nomePasso(nao.id) + ', de novo com o botão "Já segui ✅"' : "escolha a mensagem") + "</div>";
+      if (nao) h += bolhaConta(nao.message, nao.buttons.map(botaoPrevia).concat(nao.buttons.some((b) => b.dest === "check") ? [] : [{ title: "Já segui ✅" }]), "", nao.versoes);
+      if (ja) h += '<div class="igp-data">Quem já seguia ao comentar recebe direto a ' + nomePasso(ja.id) + "</div>";
+      else if (sim) h += '<div class="igp-data">Quem já seguia ao comentar recebe direto a ' + nomePasso(sim.id) + "</div>";
+    }
 
     if (d.botao && d.modo === "conversa") {
       d.steps.forEach((s, i) => {
@@ -768,14 +956,14 @@
         }
         h += toque ? '<div class="igp-eu">' + esc(toque.slice(0, LIMITE_BOTAO)) + "</div>"
           : '<div class="igp-data">Nenhum botão leva até a Mensagem ' + (i + 2) + "</div>";
-        const botoes = s.buttons.map((b) => {
-          if (!b.title.trim()) return null;
-          if (b.dest === "link" && b.url.trim()) return { title: b.title, link: true };
-          if (b.dest === "step" && passo(b.next)) return { title: b.title };
-          return null; // encerrar ou sem destino: não aparece
-        });
-        h += bolhaConta(s.message, botoes);
+        h += bolhaConta(s.message, s.buttons.map(botaoPrevia), "", s.versoes);
       });
+    }
+
+    // Recado pra quem pede de novo
+    if (d.repeat_message.trim()) {
+      h += '<div class="igp-data">Se pedir de novo em 7 dias</div>';
+      h += bolhaConta(d.repeat_message, [d.repeat_url.trim() ? { title: d.repeat_title || "Acessar agora 👉", link: true } : null]);
     }
     chat.innerHTML = h;
   }

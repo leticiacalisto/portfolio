@@ -56,6 +56,11 @@
 .igp-emojis button:hover{ background: var(--creme); }
 .igp-variante{ display:flex; gap:6px; margin-top:8px; }
 .igp-variante input{ flex:1; }
+.igp-variante textarea{ flex:1; resize:vertical; }
+.igp-versoes{ margin-top:6px; }
+.igp-seguir{ display:flex; flex-direction:column; gap:2px; padding:12px; border:1px dashed var(--borda, #ddd); border-radius:12px; margin-top:6px; }
+.igp-seguir .lb-campo{ margin-bottom:8px; }
+.igp-tag-direct{ background:var(--azul-claro, #e6eefc); }
 .igp-link-sec{ border:0; background:none; padding:6px 0; font-family:inherit; font-size:.8rem; font-weight:700; color: var(--texto-suave); cursor:pointer; }
 .igp-link-sec:hover{ color: var(--grafite); }
 

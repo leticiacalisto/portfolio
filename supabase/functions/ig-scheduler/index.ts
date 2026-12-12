@@ -4,7 +4,8 @@
 // Publicar:  supabase functions deploy ig-scheduler --no-verify-jwt
 // =====================================================================
 import {
-  BUDGET_KEY, checkSchedSecret, db, findStep, firstStep, json, loadAutomation, logDelivery, sendStep,
+  BUDGET_KEY, checkSchedSecret, db, findStep, firstStep, json, loadAutomation, logDelivery, type Recipient,
+  sendEntry, sendStep, takeSlot,
 } from "../_shared/ig.ts";
 
 const SETE_DIAS_MS = 7 * 24 * 3600 * 1000; // resposta a comentário só vale ~7 dias
@@ -26,10 +27,6 @@ Deno.serve(async (req) => {
       continue;
     }
 
-    // Pede uma ficha. Sem ficha, para por aqui e tenta no próximo minuto.
-    const { data: slot } = await db.rpc("take_send_slot", { p_key: BUDGET_KEY });
-    if (!slot) break;
-
     const auto = await loadAutomation(item.automation_id);
     const step = auto ? firstStep(auto) : null;
     if (!auto || !step) {
@@ -37,10 +34,21 @@ Deno.serve(async (req) => {
       continue;
     }
 
-    const r = await sendStep({ comment_id: item.comment_id }, auto, step, item.ig_user_id);
+    // Pede uma vaga. Sem vaga, para por aqui e tenta no próximo minuto.
+    const slot = await takeSlot(item.ig_user_id, auto.id);
+    if (slot === "pessoa") {
+      await db.from("ig_send_queue").update({ status: "pulado", last_error: "já recebeu 2 automações diferentes hoje" }).eq("id", item.id);
+      continue;
+    }
+    if (slot !== "ok") break;
+
+    // Item de direct entra na fila com a chave "dm:...": manda pela DM, não como resposta a comentário
+    const viaDm = String(item.comment_id).startsWith("dm:");
+    const recipient: Recipient = viaDm ? { id: item.ig_user_id } : { comment_id: item.comment_id };
+    const { r } = await sendEntry(auto, recipient, item.ig_user_id);
     await db.rpc("record_send_result", { p_key: BUDGET_KEY, p_ok: r.ok, p_hard: !!r.hard });
     await logDelivery({
-      ig_user_id: item.ig_user_id, automation_id: auto.id, canal: "private_reply", tipo: "flow",
+      ig_user_id: item.ig_user_id, automation_id: auto.id, canal: viaDm ? "dm" : "private_reply", tipo: "flow",
       status: r.ok ? "ok" : "erro", motivo: r.ok ? "enviado pela fila" : JSON.stringify(r.error).slice(0, 500),
     });
 

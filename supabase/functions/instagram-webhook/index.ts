@@ -4,7 +4,8 @@
 // (senão o Meta não consegue chamar)
 // =====================================================================
 import {
-  Automation, db, deliverAutomation, ENV, findStep, loadAutomation, replyToComment, sendStep,
+  Automation, checkButton, db, deliverAutomation, ENV, findStep, isFollower, jaRecebeu, loadAutomation,
+  logDelivery, replyToComment, sendRepeat, sendStep,
 } from "../_shared/ig.ts";
 
 Deno.serve(async (req) => {
@@ -81,7 +82,8 @@ async function firstTime(eventId: string): Promise<boolean> {
 
 // Normaliza texto pra comparar palavra-chave (sem acento, minúsculo)
 function norm(s: string) {
-  return (s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+  // Espaços repetidos e quebras de linha viram um espaço só ("ugc  2027" = "ugc 2027")
+  return (s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
 }
 
 // ---------------------------------------------------------------------
@@ -101,29 +103,25 @@ async function handleComment(v: any) {
   // 2. Comentário da PRÓPRIA conta? Ignora.
   if (String(fromId) === String(ENV.IG_ACCOUNT_ID)) return;
 
-  // 3. Acha a automação: palavra-chave (ou qualquer palavra) + post
+  // 3. Acha a automação: SÓ as de comentário (tipo de gatilho batendo exato),
+  //    palavra-chave inteira (ou qualquer palavra) + post
   const { data: autos } = await db.from("ig_automations").select("*").eq("active", true)
-    .order("updated_at", { ascending: false });
+    .eq("gatilho", "comentario").order("updated_at", { ascending: false });
   const t = norm(text);
   const auto = (autos as Automation[] ?? []).find((a) => {
     const postOk = !a.media_ids?.length || (mediaId && a.media_ids.includes(String(mediaId)));
     if (!postOk) return false;
     if (a.match_any) return true;
-    const words = (a.keyword ?? "").split(",").map(norm).filter(Boolean);
-    return words.some((w) => new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(w)}($|[^\\p{L}\\p{N}])`, "u").test(t));
+    return keywordsOf(a).some((w) => hasWord(t, w));
   });
   if (!auto) return;
 
-  // 4. Regra do "1 por dia" (contas de teste ignoram)
-  const isTest = ENV.TEST_ACCOUNTS.includes(String(fromId));
-  if (!isTest) {
-    const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-    const { count } = await db.from("ig_deliveries").select("id", { count: "exact", head: true })
-      .eq("ig_user_id", String(fromId)).eq("status", "ok").gte("ts", since);
-    if ((count ?? 0) > 0) {
-      console.log(`Pulando ${username}: já recebeu DM nas últimas 24h`);
-      return;
-    }
+  // 4. Já recebeu essa automação nos últimos 7 dias? Recado curto ou silêncio.
+  if (await jaRecebeu(String(fromId), auto.id)) {
+    const foi = await sendRepeat(auto, { comment_id: commentId }, String(fromId), "private_reply");
+    if (foi) await replyToComment(auto, commentId);
+    else console.log(`Pulando ${username}: já recebeu essa automação`);
+    return;
   }
 
   // 5. Entrega (com freio). Responde o comentário se saiu ou foi pra fila.
@@ -138,7 +136,7 @@ async function handleComment(v: any) {
       last_keyword: text.slice(0, 100),
       automation_id: auto.id,
     });
-  } else {
+  } else if (result === "error") {
     // Falhou: libera o id pra o Meta poder reenviar e tentar de novo
     await db.from("ig_processed_events").delete().eq("event_id", `comment:${commentId}`);
   }
@@ -146,6 +144,92 @@ async function handleComment(v: any) {
 
 function escapeRe(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// ---------- Melhoria 1: palavra inteira ----------
+function keywordsOf(a: Automation) {
+  return (a.keyword ?? "").split(",").map(norm).filter(Boolean);
+}
+function wordRe(w: string, flags = "u") {
+  return new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(w)}(?=$|[^\\p{L}\\p{N}])`, flags);
+}
+function hasWord(t: string, w: string) {
+  return wordRe(w).test(t);
+}
+
+// ---------- Melhoria 2: direct só dispara se for um PEDIDO ----------
+// Depois de tirar a palavra-chave, só podem sobrar palavrinhas de pedido.
+const PALAVRAS_DE_PEDIDO = new Set((
+  "eu quero queria quer oi oie oii oiii oiee ola olaa hey hi " +
+  "me manda mande mandar mandaa envia envie enviar passa passe " +
+  "por favor pf pfv pfvr pls plis porfa " +
+  "o a os as um uma esse essa aqui ai pra para mim tbm tb tambem " +
+  "link links ok okay sim obrigada obrigado obg brigada brigado " +
+  "bom boa dia tarde noite tudo bem e de do da"
+).split(" "));
+
+function ehPedido(texto: string, palavrasChave: string[]): boolean {
+  let t = norm(texto);
+  // tira as palavras-chave (frase inteira primeiro, as mais compridas antes)
+  for (const w of [...palavrasChave].sort((x, y) => y.length - x.length)) {
+    t = t.replace(wordRe(w, "gu"), "$1 ");
+  }
+  const sobrou = t.replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean);
+  return sobrou.every((p) => PALAVRAS_DE_PEDIDO.has(p));
+}
+
+// Mensagem no direct: só automações de DIRECT, palavra inteira e só se for pedido
+async function handleDirectKeyword(senderId: string, text: string, mid: string | undefined) {
+  const { data: autos } = await db.from("ig_automations").select("*").eq("active", true)
+    .eq("gatilho", "direct").order("updated_at", { ascending: false });
+  const t = norm(text);
+  const auto = (autos as Automation[] ?? []).find((a) => {
+    const ws = keywordsOf(a);
+    return ws.length > 0 && ws.some((w) => hasWord(t, w)) && ehPedido(text, ws);
+  });
+  if (!auto) return; // conversa: quem responde é ela
+
+  if (await jaRecebeu(senderId, auto.id)) {
+    await sendRepeat(auto, { id: senderId }, senderId, "dm");
+    return;
+  }
+  const result = await deliverAutomation(auto, { mid, igUserId: senderId });
+  if (result === "sent" || result === "throttled") {
+    await db.from("ig_leads").upsert({
+      ig_user_id: senderId, last_source: "dm", last_keyword: text.slice(0, 100), automation_id: auto.id,
+    });
+  }
+}
+
+// ---------- Melhoria 5: toque no "Já segui" ----------
+const MAX_TOQUES_SEGUIR = 5;
+
+async function handleCheckFollow(senderId: string, autoId: string, stepId: string) {
+  const auto = await loadAutomation(autoId);
+  const origem = auto ? findStep(auto, stepId) : null;
+  const cf = checkButton(origem);
+  if (!auto || !origem || !cf) return;
+
+  // No máximo 5 toques por pessoa nessa automação (7 dias). Depois, silêncio.
+  const { count } = await db.from("ig_deliveries").select("id", { count: "exact", head: true })
+    .eq("ig_user_id", senderId).eq("automation_id", auto.id).eq("tipo", "check_follow")
+    .gte("ts", new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString());
+  if ((count ?? 0) >= MAX_TOQUES_SEGUIR) return;
+
+  const segue = await isFollower(senderId);
+  await logDelivery({
+    ig_user_id: senderId, automation_id: auto.id, canal: "check", tipo: "check_follow",
+    status: segue ? "segue" : "nao_segue", motivo: segue === null ? "a Meta não respondeu" : undefined,
+  });
+
+  const alvo = findStep(auto, segue ? cf.yes : cf.no);
+  if (!alvo) return;
+  // Não segue: o passo "no" volta com o botão "Já segui" (conferir de novo)
+  const r = await sendStep({ id: senderId }, auto, alvo, senderId, segue ? {} : { checkFrom: origem.id });
+  await logDelivery({
+    ig_user_id: senderId, automation_id: auto.id, canal: "dm", tipo: "flow",
+    status: r.ok ? "ok" : "erro", motivo: r.ok ? (segue ? "segue: passo yes" : "não segue: passo no") : JSON.stringify(r.error).slice(0, 500),
+  });
 }
 
 // ---------------------------------------------------------------------
@@ -169,6 +253,11 @@ async function handleMessage(ev: any) {
 
   // Toque em botão: postback OU quick_reply (tratar os DOIS)
   const payload: string | undefined = ev?.postback?.payload ?? msg?.quick_reply?.payload;
+  if (payload?.startsWith("CF:")) {
+    const [, autoId, stepId] = payload.split(":");
+    await handleCheckFollow(senderId, autoId, stepId);
+    return;
+  }
   if (payload?.startsWith("STEP:")) {
     const [, autoId, stepId] = payload.split(":");
     const auto = await loadAutomation(autoId);
@@ -214,7 +303,9 @@ async function handleMessage(ev: any) {
     return;
   }
 
-  // Mensagem solta que não bate nada: silêncio (não responde)
+  // Mensagem solta: só dispara automação de DIRECT, e só se for um pedido.
+  // Automação de comentário NUNCA dispara por mensagem no direct.
+  await handleDirectKeyword(senderId, text, msg?.mid);
 }
 
 function validField(field: string, value: string): boolean {
