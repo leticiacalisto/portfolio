@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/instagram.css?v=2026121202">
 <link rel="stylesheet" href="css/publicacao.css?v=2026121301">
 <link rel="stylesheet" href="css/linha-do-tempo.css?v=2026121304">
+<link rel="stylesheet" href="css/escritorio.css?v=2026121301">
 <!-- SheetJS: só usado pra exportar a tabela de Marcas em .xlsx -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -4740,6 +4741,12 @@
         </svg>
         <span class="rotulo-item">Dashboard</span>
       </button>
+      <button class="item-nav" data-tab="escritorio">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9l9-6 9 6"/><path d="M5 8v12h14V8"/><rect x="8" y="12" width="8" height="4" rx="1"/><line x1="10" y1="16" x2="10" y2="20"/><line x1="14" y1="16" x2="14" y2="20"/>
+        </svg>
+        <span class="rotulo-item">Escritório</span>
+      </button>
 
       <div class="titulo-secao">Gestão de produção</div>
       <button class="item-nav item-pagina" data-tab="gp-tarefas">
@@ -6401,6 +6408,9 @@
         </div>
       </div>
       <div id="tkConteudo"></div>
+    </section>
+    <section id="painel-escritorio" class="painel-aba" hidden>
+      <div id="escConteudo"></div>
     </section>
     <section id="painel-cc-youtube" class="painel-aba" hidden>
       <div class="igp-topo">
@@ -8422,6 +8432,7 @@
     principal: "Início",
     portfolio: "Portfólio",
     "gp-dashboard": "Dashboard",
+    escritorio: "Escritório",
     "gp-tarefas": "Tarefas",
     "gp-quadro": "Produção",
     "fin-resultados": "Resultados",
@@ -34338,5 +34349,6 @@ ${videos}`;
 <script src="js/publicacao-painel.js?v=2026121301"></script>
 <script src="js/tiktok-estrategia.js?v=2026121102"></script>
 <script src="js/youtube-estrategia.js?v=2026121202"></script>
+<script src="js/escritorio.js?v=2026121301"></script>
 </body>
 </html>
