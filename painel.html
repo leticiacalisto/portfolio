@@ -20,7 +20,7 @@
 <script src="js/auth.js"></script>
 <link rel="stylesheet" href="css/instagram.css?v=2026121202">
 <link rel="stylesheet" href="css/publicacao.css?v=2026121301">
-<link rel="stylesheet" href="css/linha-do-tempo.css?v=2026121304">
+<link rel="stylesheet" href="css/linha-do-tempo.css?v=2026121305">
 <link rel="stylesheet" href="css/escritorio.css?v=2026121301">
 <!-- SheetJS: só usado pra exportar a tabela de Marcas em .xlsx -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -27513,7 +27513,7 @@ ${botao}
       tlEmprestar(document.getElementById("blocoEntregaCard"));
     } else if (qual === "postagem") {
       titulo.textContent = "Postagem";
-      tlPostagem(card);
+      Promise.resolve(tlPostagem(card)).then(() => tlBotaoVincular(card));
     } else if (qual === "metricas") {
       titulo.textContent = "Métricas";
       tlMetricas(card);
@@ -27686,7 +27686,7 @@ ${botao}
   async function tlMetricas(card) {
     tlConteudo.innerHTML = '<p class="texto-pequeno">Buscando os números...</p>';
     const p = pubDoCard;
-    if (!p || p.status !== "publicado") { tlConteudo.innerHTML = '<p class="texto-pequeno">Os números aparecem depois que o post sair.</p>'; return; }
+    if (!p || p.status !== "publicado") { tlConteudo.innerHTML = '<p class="texto-pequeno">Os números aparecem depois que o post sair.</p>'; tlBotaoVincular(card); return; }
     const r = p.resultado || {};
     const [ig, yt, tk] = await Promise.all([
       r.ig && r.ig.id ? Auth.sb.from("ig_posts").select("views,alcance,curtidas,comentarios,salvos,compartilhamentos,link,miniatura,metricas_em").eq("media_id", r.ig.id).maybeSingle() : { data: null },
@@ -27714,6 +27714,69 @@ ${botao}
             (x.link ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener">ver ↗</a>' : "")) + "</div>").join("") + "</div>" +
       '<div class="tl-acoes"><button type="button" class="btn-verificar-assinatura" id="tlBaixarMetricas">Baixar imagem das métricas</button></div>';
     document.getElementById("tlBaixarMetricas").addEventListener("click", () => baixarImagemMetricas(tlNumeros));
+    if (r.vinculado) tlBotaoVincular(card, true);
+  }
+
+  // ---- vincular um post que saiu fora do painel (puxa as métricas dele) ----
+  function tlBotaoVincular(card, trocar) {
+    if (tlJanela.hidden && !tlConteudo.childElementCount) return;
+    if (tlConteudo.querySelector(".tl-vincular")) return;
+    const box = document.createElement("div");
+    box.className = "tl-vincular";
+    box.innerHTML = '<span class="rotulo-limpo">' + (trocar ? "Post vinculado à mão" : "Já postou fora do painel?") + "</span>" +
+      '<p class="texto-pequeno">' + (trocar ? "Se escolheu o post errado, troque aqui." : "Vincule o Reels ou o Short já publicado e os números dele aparecem aqui e na página do cliente.") + "</p>" +
+      '<div class="tl-acoes"><button type="button" class="lb-btn-sec" id="tlVincularAbrir">' + (trocar ? "Trocar post" : "Vincular post publicado") + "</button></div>";
+    tlConteudo.appendChild(box);
+    box.querySelector("#tlVincularAbrir").addEventListener("click", () => tlListaVincular(card, box));
+  }
+  async function tlListaVincular(card, box) {
+    box.innerHTML = '<p class="texto-pequeno">Buscando seus posts...</p>';
+    const [ig, yt] = await Promise.all([
+      Auth.sb.from("ig_posts").select("media_id,publicado_em,legenda,link,miniatura,formato").order("publicado_em", { ascending: false }).limit(40),
+      Auth.sb.from("yt_videos").select("video_id,publicado_em,titulo,link,capa,privacidade").order("publicado_em", { ascending: false }).limit(30),
+    ]);
+    const atual = (pubDoCard && pubDoCard.resultado) || {};
+    const escolha = { ig: atual.ig && atual.ig.id ? atual.ig.id : "", yt: atual.yt && atual.yt.id ? atual.yt.id : "" };
+    const curto = (t) => esc(String(t || "sem legenda").replace(/\s+/g, " ").slice(0, 70));
+    const item = (rede, id, img, data, texto) =>
+      '<button type="button" class="tl-post' + (escolha[rede] === id ? " sel" : "") + '" data-rede="' + rede + '" data-id="' + esc(id) + '">' +
+        (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="tl-post-sem"></span>') +
+        "<span><b>" + (data ? formatarDataBr(String(data).slice(0, 10)) : "") + "</b>" + curto(texto) + "</span></button>";
+    const igs = (ig.data || []).map((x) => item("ig", x.media_id, x.miniatura, x.publicado_em, x.legenda)).join("");
+    const yts = (yt.data || []).filter((x) => x.privacidade !== "private").map((x) => item("yt", x.video_id, x.capa || "https://i.ytimg.com/vi/" + x.video_id + "/mqdefault.jpg", x.publicado_em, x.titulo)).join("");
+    box.innerHTML = '<span class="rotulo-limpo">Escolha o post (um por rede)</span>' +
+      (igs ? '<p class="tl-post-rede">Instagram</p><div class="tl-posts">' + igs + "</div>" : "") +
+      (yts ? '<p class="tl-post-rede">YouTube</p><div class="tl-posts">' + yts + "</div>" : "") +
+      (!igs && !yts ? '<p class="texto-pequeno">Nenhum post coletado ainda.</p>' : "") +
+      '<div class="tl-acoes"><button type="button" class="btn-verificar-assinatura" id="tlVincularSalvar">Vincular</button><span class="texto-pequeno" id="tlVincularMsg"></span></div>';
+    box.querySelectorAll(".tl-post").forEach((b) => b.addEventListener("click", () => {
+      const rede = b.dataset.rede, ja = escolha[rede] === b.dataset.id;
+      escolha[rede] = ja ? "" : b.dataset.id;
+      box.querySelectorAll('.tl-post[data-rede="' + rede + '"]').forEach((o) => o.classList.toggle("sel", !ja && o === b));
+    }));
+    box.querySelector("#tlVincularSalvar").addEventListener("click", async (ev) => {
+      const msg = box.querySelector("#tlVincularMsg");
+      if (!escolha.ig && !escolha.yt) { msg.textContent = "Escolha pelo menos um post."; return; }
+      const pi = (ig.data || []).find((x) => x.media_id === escolha.ig), py = (yt.data || []).find((x) => x.video_id === escolha.yt);
+      const resultado = { vinculado: true };
+      if (pi) resultado.ig = { id: pi.media_id, link: pi.link, status: "ok" };
+      if (py) resultado.yt = { id: py.video_id, link: py.link || "https://youtube.com/shorts/" + py.video_id, status: "ok" };
+      const datas = [pi && pi.publicado_em, py && py.publicado_em].filter(Boolean).sort();
+      const quando = datas[0] || new Date().toISOString();
+      const dados = { status: "publicado", publicado_em: quando, agendado_para: quando, resultado, redes: Object.keys(resultado).filter((k) => k !== "vinculado") };
+      ev.target.disabled = true;
+      let r;
+      if (pubDoCard && pubDoCard.status !== "publicando") {
+        if (pubDoCard.status === "publicado" && !(pubDoCard.resultado || {}).vinculado && !confirm("Este card já tem um post publicado pelo painel. Trocar pelo que você escolheu?")) { ev.target.disabled = false; return; }
+        r = await Auth.sb.from("pub_posts").update(dados).eq("id", pubDoCard.id);
+      } else {
+        r = await Auth.sb.from("pub_posts").insert(Object.assign({ card_id: card.id, formato: "reel", titulo_interno: campoTituloCard.value.trim() || card.titulo, legenda: (pi && pi.legenda) || "" }, dados));
+      }
+      ev.target.disabled = false;
+      if (r.error) { msg.textContent = "Não consegui vincular: " + r.error.message; return; }
+      await atualizarBlocoPublicar(card);
+      tlAbrir("metricas");
+    });
   }
 
   // Imagem 1080x1350 com os números (pra mandar pra marca)
@@ -28206,10 +28269,10 @@ ${botao}
       console.error("Avisos comerciais:", erro);
     }
 
-    const NOMES_EXTRA = { foto: "fotos", video: "mais um vídeo", gancho: "gancho extra", cta: "CTA extra", direito: "mais tempo de uso", outro: "outra ideia" };
+    const NOMES_EXTRA = { foto: "fotos", video: "mais um vídeo", gancho: "gancho extra", cta: "CTA extra", direito: "mais tempo de uso", outro: "outra ideia", carrinho: "carrinho" };
     (window.pedidosClienteCache || []).forEach((p) => {
       const emp = (typeof empresasCache !== "undefined" ? empresasCache : []).find((e) => e.id === p.empresa_id);
-      lista.push({ chave: "pedido:" + p.id, tipo: "lead", titulo: "Pedido de extra na página do cliente", texto: (emp ? emp.nome + " · " : "") + (NOMES_EXTRA[p.tipo] || p.tipo) + (p.mensagem ? ": " + p.mensagem.slice(0, 80) : ""),
+      lista.push({ chave: "pedido:" + p.id, tipo: "lead", titulo: p.tipo === "carrinho" ? "Pedido de extras (carrinho) na página do cliente" : "Pedido de extra na página do cliente", texto: (emp ? emp.nome + " · " : "") + (NOMES_EXTRA[p.tipo] || p.tipo) + (p.mensagem ? ": " + p.mensagem.slice(0, 80) : ""),
         em: p.created_at, ordem: new Date(p.created_at).getTime(), destino: p.contrato_id ? { tipo: "campanha", id: p.contrato_id } : null });
     });
 

@@ -117,6 +117,21 @@ a.etapa:hover{background:#ececf0;}
 .metricas span{font-size:.74rem;color:var(--tinta-suave);}
 .metricas-nota{margin:8px 0 0;font-size:.78rem;color:var(--tinta-suave);}
 
+.cat-loja{margin:18px 0 8px;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--tinta-suave);}
+.loja{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+.produto-loja{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;border:1.5px solid var(--linha);background:#fff;transition:border-color .15s;}
+.produto-loja.no-carrinho{border-color:var(--tinta);}
+.produto-loja b{display:block;font-size:.92rem;line-height:1.3;} .produto-loja span{font-size:.84rem;color:var(--tinta-suave);}
+.qtd{display:flex;align-items:center;gap:2px;flex:0 0 auto;background:var(--cinza);border-radius:99px;padding:3px;}
+.qtd button{width:30px;height:30px;border-radius:50%;border:0;background:#fff;font-size:1.05rem;font-weight:600;cursor:pointer;color:var(--tinta);box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.qtd button:disabled{opacity:.35;cursor:default;box-shadow:none;}
+.qtd output{min-width:24px;text-align:center;font-weight:700;font-size:.9rem;}
+.barra-carrinho{position:sticky;bottom:16px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;padding:14px 16px 14px 22px;border-radius:22px;background:var(--tinta);color:#fff;box-shadow:0 14px 34px -14px rgba(0,0,0,.45);}
+.barra-carrinho b{display:block;font-size:1.15rem;} .barra-carrinho span{font-size:.8rem;opacity:.75;}
+.barra-carrinho .btn{background:#fff;color:var(--tinta);}
+.resumo-carrinho{margin:6px 0 16px;border-top:1px solid var(--linha);}
+.resumo-carrinho div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:.9rem;}
+.resumo-carrinho .total{font-size:1rem;border-bottom:0;}
 .extras{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;}
 .extra{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;border-radius:18px;border:1.5px solid var(--linha);background:#fff;text-align:left;cursor:pointer;}
 .extra:hover{border-color:var(--marca);}
@@ -266,15 +281,69 @@ a.etapa:hover{background:#ececf0;}
     conteudo.innerHTML = topo + trilho + corpo +
       '<p class="rodape">Página da ' + esc(dados.marca) + " com " + esc(CRIADORA) + ". Guarde este link: ele mostra também as próximas campanhas.</p>";
 
-    conteudo.querySelectorAll("[data-extra]").forEach(function (b) { b.addEventListener("click", function () { abrirExtra(b.dataset.extra, b.querySelector("b").textContent, k); }); });
+    conteudo.querySelectorAll("[data-mais]").forEach(function (b) { b.addEventListener("click", function () { mexerCarrinho(b.dataset.mais, 1, k); }); });
+    conteudo.querySelectorAll("[data-menos]").forEach(function (b) { b.addEventListener("click", function () { mexerCarrinho(b.dataset.menos, -1, k); }); });
+    var vc = document.getElementById("verCarrinho");
+    if (vc) vc.addEventListener("click", function () { abrirCarrinho(k); });
     var form = document.getElementById("formProduto");
     if (form) form.addEventListener("submit", function (ev) { ev.preventDefault(); enviarProduto(k, form); });
   }
 
+  // ---------- carrinho de extras (itens e preços da Precificação) ----------
+  var carrinho = {};
+  var CATS = { ugc: "Vídeos", publi: "No meu perfil", extra: "Extras" };
+  function reais(v) { return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+  function totalCarrinho() { return (dados.loja || []).reduce(function (t, i) { return t + (carrinho[i.id] || 0) * Number(i.preco); }, 0); }
+  function qtdCarrinho() { return Object.keys(carrinho).reduce(function (t, k) { return t + carrinho[k]; }, 0); }
   function secaoExtras() {
-    return '<section class="secao" id="extras"><h2>Quer algo a mais?</h2><p class="dica">Peça um extra e eu te mando o orçamento.</p><div class="extras">' +
-      [["foto", "Fotos do produto", "imagens pra site, anúncio ou rede"], ["video", "Mais um vídeo", "um novo vídeo nesta campanha"], ["gancho", "Gancho extra", "outra abertura pro mesmo vídeo"], ["cta", "CTA extra", "outro fechamento pro mesmo vídeo"], ["direito", "Mais tempo de uso", "estender o direito de uso"], ["outro", "Outra ideia", "me conta o que vocês precisam"]]
-        .map(function (x) { return '<button type="button" class="extra" data-extra="' + x[0] + '"><b>' + x[1] + "</b><span>" + x[2] + "</span></button>"; }).join("") + "</div></section>";
+    var loja = dados.loja || [];
+    if (!loja.length) return '<section class="secao" id="extras"><h2>Quer algo a mais?</h2><p class="dica">Me chama que eu te mando o orçamento.</p></section>';
+    var grupos = {};
+    loja.forEach(function (i) { (grupos[i.categoria] = grupos[i.categoria] || []).push(i); });
+    var ordem = ["extra", "ugc", "publi"].concat(Object.keys(grupos).filter(function (c) { return ["extra", "ugc", "publi"].indexOf(c) < 0; }));
+    return '<section class="secao" id="extras"><h2>Quer algo a mais?</h2><p class="dica">Monte o carrinho e me mande o pedido. Eu confirmo prazo e pagamento antes de começar.</p>' +
+      ordem.filter(function (c) { return grupos[c]; }).map(function (c) {
+        return '<p class="cat-loja">' + esc(CATS[c] || c) + '</p><div class="loja">' + grupos[c].map(function (i) {
+          var q = carrinho[i.id] || 0;
+          return '<div class="produto-loja' + (q ? " no-carrinho" : "") + '"><div><b>' + esc(i.nome) + "</b><span>" + reais(i.preco) + "</span></div>" +
+            '<div class="qtd"><button type="button" data-menos="' + esc(i.id) + '" aria-label="Tirar um"' + (q ? "" : " disabled") + ">−</button><output>" + q + '</output><button type="button" data-mais="' + esc(i.id) + '" aria-label="Pôr mais um">+</button></div></div>';
+        }).join("") + "</div>";
+      }).join("") + "</section>" + barraCarrinho();
+  }
+  function barraCarrinho() {
+    var n = qtdCarrinho();
+    if (!n) return "";
+    return '<div class="barra-carrinho"><div><b>' + reais(totalCarrinho()) + "</b><span>" + n + " ite" + (n > 1 ? "ns" : "m") + ' no carrinho</span></div><button type="button" class="btn" id="verCarrinho">Revisar e enviar</button></div>';
+  }
+  function mexerCarrinho(id, d, k) {
+    carrinho[id] = Math.max(0, Math.min(50, (carrinho[id] || 0) + d));
+    if (!carrinho[id]) delete carrinho[id];
+    var y = window.scrollY;
+    desenhar();
+    window.scrollTo(0, y);
+  }
+  function abrirCarrinho(k) {
+    var linhas = (dados.loja || []).filter(function (i) { return carrinho[i.id]; });
+    janela.innerHTML = '<div class="janela" role="dialog" aria-modal="true" aria-labelledby="tituloCarrinho"><h3 id="tituloCarrinho">Seu pedido</h3>' +
+      '<div class="resumo-carrinho">' + linhas.map(function (i) { return "<div><span>" + carrinho[i.id] + "× " + esc(i.nome) + "</span><b>" + reais(carrinho[i.id] * i.preco) + "</b></div>"; }).join("") +
+        '<div class="total"><span>Total</span><b>' + reais(totalCarrinho()) + "</b></div></div>" +
+      '<p>Pra qual campanha ou vídeo é, prazo, onde vai ser usado... (opcional)</p><textarea id="msgExtra" maxlength="1500"></textarea>' +
+      '<div class="acoes"><span class="erro" id="erroExtra"></span><button type="button" class="btn btn-claro" id="cancelaExtra">Continuar escolhendo</button><button type="button" class="btn" id="enviaExtra">Enviar pedido</button></div></div>';
+    janela.hidden = false;
+    var fechar = function () { janela.hidden = true; janela.innerHTML = ""; };
+    document.getElementById("cancelaExtra").onclick = fechar;
+    janela.onclick = function (ev) { if (ev.target === janela) fechar(); };
+    document.getElementById("enviaExtra").onclick = function () {
+      var b = this; b.disabled = true;
+      var itens = Object.keys(carrinho).map(function (id) { return { id: id, qtd: carrinho[id] }; });
+      rpc("cliente_carrinho", { p_token: token, p_contrato: k.id, p_itens: itens, p_obs: document.getElementById("msgExtra").value.trim() }).then(function (r) {
+        if (r !== "ok") throw new Error(r);
+        carrinho = {};
+        desenhar();
+        janela.querySelector(".janela").innerHTML = "<h3>Pedido enviado!</h3><p>Já recebi aqui. Te respondo confirmando prazo e pagamento.</p>" + '<div class="acoes"><button type="button" class="btn" id="okExtra">Fechar</button></div>';
+        document.getElementById("okExtra").onclick = fechar;
+      }).catch(function (e) { b.disabled = false; document.getElementById("erroExtra").textContent = e.message === "limite" ? "Muitos pedidos hoje. Me chama no WhatsApp." : "Não consegui enviar. Tente de novo."; });
+    };
   }
 
   function conteudoVista(v, k, videos, publis) {
@@ -283,6 +352,7 @@ a.etapa:hover{background:#ececf0;}
       return (href ? '<a class="item" href="' + esc(href) + '">' : '<div class="item">') + "<div><b>" + esc(titulo) + '</b><small><span class="selo ' + st[0] + '" style="margin:6px 0 0">' + esc(st[1]) + "</span>" + (extra || "") + "</small></div>" +
         (href ? '<span class="seta">→</span></a>' : "</div>");
     };
+    if (v === "extras") return secaoExtras();
     if (v === "contrato") return '<h2 class="titulo-vista">Contrato</h2><p class="dica">' + esc(k.nome) + "</p>" + cartaoContrato(k) + '<div style="margin-top:18px">' + cartaoInfo(k) + "</div>";
     if (v === "briefing") return '<h2 class="titulo-vista">Briefing</h2><p class="dica">' + esc(k.nome) + "</p>" + cartaoBriefing(k);
     if (v === "produto") return '<h2 class="titulo-vista">Produto</h2><p class="dica">' + esc(k.nome) + "</p>" + cartaoProduto(k);

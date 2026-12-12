@@ -74,6 +74,10 @@ begin
     'tema', v_tema,
     'logo', v_logo,
     'expira_em', (now() + interval '12 months')::date,
+    -- itens da Precificação com preço (o carrinho de extras)
+    'loja', coalesce((select jsonb_agg(jsonb_build_object('id', i->>'id', 'nome', i->>'nome', 'preco', (i->>'preco')::numeric, 'categoria', i->>'categoria'))
+                        from painel_config pc, jsonb_array_elements(pc.valor -> 'itens') i
+                       where pc.chave = 'precificacao' and coalesce(i->>'preco', '') ~ '^[0-9.]+$' and (i->>'preco')::numeric > 0), '[]'::jsonb),
     'campanhas', coalesce((
       select jsonb_agg(camp order by (camp->>'ordem') desc)
       from (
@@ -171,3 +175,37 @@ revoke all on function public.cliente_pedir(text, uuid, text, text) from public;
 grant execute on function public.cliente_abrir(text) to anon, authenticated;
 grant execute on function public.cliente_produto(text, uuid, text) to anon, authenticated;
 grant execute on function public.cliente_pedir(text, uuid, text, text) to anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- Carrinho de extras: a marca monta com os itens da Precificação.
+-- O preço é conferido aqui no banco (o que vem da página é só id e quantidade).
+-- ---------------------------------------------------------------------
+alter table public.cliente_pedidos add column if not exists itens jsonb;
+alter table public.cliente_pedidos add column if not exists total numeric;
+
+create or replace function public.cliente_carrinho(p_token text, p_contrato uuid, p_itens jsonb, p_obs text)
+returns text language plpgsql security definer set search_path = public as $$
+declare v_emp uuid; v_itens jsonb; v_total numeric; v_txt text;
+begin
+  select empresa_id into v_emp from cliente_paginas where token = p_token;
+  if v_emp is null then return 'nao_encontrada'; end if;
+  if jsonb_typeof(p_itens) <> 'array' or jsonb_array_length(p_itens) = 0 or jsonb_array_length(p_itens) > 30 then return 'vazio'; end if;
+  if (select count(*) from cliente_pedidos where empresa_id = v_emp and created_at > now() - interval '1 day') >= 20 then return 'limite'; end if;
+  select jsonb_agg(jsonb_build_object('id', t.id, 'nome', t.nome, 'qtd', t.qtd, 'preco', t.preco)), sum(t.qtd * t.preco),
+         string_agg(t.qtd || 'x ' || t.nome, ', ')
+    into v_itens, v_total, v_txt
+    from (select i->>'id' id, i->>'nome' nome, (i->>'preco')::numeric preco, least(greatest((c->>'qtd')::int, 1), 50) qtd
+            from jsonb_array_elements(p_itens) c
+            join painel_config pc on pc.chave = 'precificacao'
+            join lateral jsonb_array_elements(pc.valor -> 'itens') i on i->>'id' = c->>'id'
+           where coalesce(c->>'qtd', '') ~ '^[0-9]+$' and coalesce(i->>'preco', '') ~ '^[0-9.]+$' and (i->>'preco')::numeric > 0) t;
+  if v_itens is null then return 'vazio'; end if;
+  insert into cliente_pedidos (empresa_id, contrato_id, tipo, mensagem, itens, total)
+  values (v_emp, (select id from contratos where id = p_contrato and empresa_id = v_emp), 'carrinho',
+          left(v_txt || ' · total R$ ' || replace(to_char(v_total, 'FM9999990.00'), '.', ',') || case when coalesce(trim(p_obs), '') <> '' then ' · ' || trim(p_obs) else '' end, 2000),
+          v_itens, v_total);
+  return 'ok';
+end;
+$$;
+revoke all on function public.cliente_carrinho(text, uuid, jsonb, text) from public;
+grant execute on function public.cliente_carrinho(text, uuid, jsonb, text) to anon, authenticated;
