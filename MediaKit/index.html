@@ -87,6 +87,7 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
 .menu a:hover{color:var(--tinta);}
 .topo__direita{display:flex;align-items:center;gap:10px;}
 .topo .btn{padding:9px 16px;border-radius:999px;font-size:.84rem;}
+.topo .btn svg{width:15px;height:15px;}
 .idioma{display:flex;background:var(--branco);border:1px solid var(--linha);border-radius:999px;padding:3px;}
 .idioma button{border:0;background:transparent;padding:5px 10px;border-radius:999px;font-size:.74rem;font-weight:700;cursor:pointer;}
 .idioma button[aria-pressed="true"]{background:var(--chocolate);color:var(--branco);}
@@ -196,7 +197,7 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
    ========================================================= */
 .sobre{display:grid;grid-template-columns:auto 1fr;gap:clamp(22px,3.4vw,40px);align-items:center;max-width:960px;margin:0 auto clamp(26px,3vw,36px);}
 .sobre__foto{width:clamp(150px,17vw,200px);aspect-ratio:1;border-radius:28px;border:8px solid var(--azul);overflow:hidden;transform:rotate(-3deg);box-shadow:var(--sombra);}
-.sobre__foto img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;}
+.sobre__foto img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;}
 .sobre h2{font-size:clamp(2rem,3.6vw,2.8rem);margin-top:2px;}
 .sobre p{margin-top:12px;color:var(--suave);max-width:58ch;}
 .sobre p b{color:var(--tinta);}
@@ -256,6 +257,7 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
 .rodape{text-align:center;font-size:.76rem;color:var(--suave);padding:6px 20px 28px;}
 .rodape a{color:inherit;}
 .so-impressao{display:none;}
+.folha{display:contents;}
 
 /* Entrada suave */
 .surge{opacity:0;transform:translateY(16px);transition:opacity .7s ease, transform .7s ease;}
@@ -279,8 +281,9 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
   .videos{grid-template-columns:repeat(2,1fr);}
 }
 @media screen and (max-width:620px){
-  .topo .btn span{display:none;}
-  .topo .btn{padding:9px 11px;}
+  .topo__pdf{display:none;}
+  .topo .btn{padding:8px 12px;}
+  .logo{font-size:1.1rem;}
   .sobre{grid-template-columns:1fr;text-align:center;}
   .sobre__foto{margin:0 auto;}
   .sobre p{margin-inline:auto;}
@@ -301,49 +304,102 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
 /* =========================================================
    PDF (o que sai quando baixa / imprime) — A4 em 4 páginas
    ========================================================= */
-@page{size:A4;margin:9mm;}
+@page{size:A4;margin:0;}
 @media print{
-  html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:var(--fundo);}
   html{scroll-behavior:auto;}
-  body{font-size:11px;}
-  .topo,.logos,.filtros,#videos,.capa__acoes,.chamada__acoes,.chamada__redes,.leque__bilhete{display:none !important;}
+  body{font-size:10.5px;}
+  .topo,.logos,.filtros,#videos,.capa__acoes,.chamada__acoes,.chamada__redes,.leque__bilhete,.rodape{display:none !important;}
   .so-impressao{display:block;}
   .surge{opacity:1 !important;transform:none !important;transition:none !important;}
-  section{padding-block:10px !important;}
-  .container{max-width:none;padding-inline:4px;}
-  h2{font-size:26px;}
-  .capa__grade{grid-template-columns:1fr 1fr;gap:16px;}
-  .capa h1{font-size:36px;}
-  .leque{height:260px;}
-  .numeros{box-shadow:none;}
+  .folha{display:flex;flex-direction:column;justify-content:space-between;gap:12px;height:297mm;padding:9mm 12mm 10mm;overflow:hidden;break-after:page;background:var(--fundo);}
+  .folha:last-child{break-after:auto;}
+  .folha__topo{display:flex !important;align-items:center;justify-content:space-between;gap:10px;font-size:9px;color:var(--suave);padding-bottom:7px;border-bottom:1px solid var(--linha);}
+  .folha__topo .logo{font-size:13px;}
+  .folha__topo a{text-decoration:none;color:var(--chocolate);font-weight:700;}
+  section{padding:0 !important;}
+  .container{max-width:none;padding:0;}
+  h2{font-size:25px;}
+  .cabeca{margin-bottom:10px;}
+  .cabeca p{font-size:10px;max-width:40ch;}
+  .link-ao-vivo{display:inline-flex !important;align-items:center;gap:8px;margin-top:12px;padding:8px 14px;border-radius:999px;background:var(--chocolate);color:var(--branco);font-weight:700;font-size:11px;text-decoration:none;}
+  .link-ao-vivo i{width:7px;height:7px;border-radius:50%;background:#7fd08a;}
+  .link-ao-vivo--claro{background:var(--azul);color:var(--chocolate);margin-top:14px;}
+  /* página 1 */
+  .capa__grade{grid-template-columns:1.12fr 1fr;gap:18px;}
+  .capa h1{font-size:39px;margin-top:12px;}
+  .rede__arroba{font-size:8.5px;white-space:nowrap;}
+  .chip{font-size:9.5px;white-space:nowrap;padding:5px 9px;}
+  .chip svg{width:12px;height:12px;}
+  .capa__texto{font-size:11.5px;margin-top:10px;}
+  .numeros{margin-top:14px;box-shadow:none;}
+  .numeros div{padding:10px 13px;}
+  .numeros strong{font-size:22px;}
+  .atualizado{margin-top:8px;font-size:9px;}
+  .leque{height:385px;}
+  .capa{flex:1;display:flex;align-items:center;}
+  .capa .container{width:100%;}
+  .carta{border-width:4px;}
+  .etiqueta strong{font-size:17px;}
+  .etiqueta{padding:7px 10px 6px;}
   .redes{grid-template-columns:repeat(3,1fr);gap:10px;}
   .rede,.cartao,.depo{box-shadow:none;padding:14px;break-inside:avoid;}
   .rede__grande{font-size:34px;margin-top:10px;}
-  .rede__lista li{padding:6px 8px;}
-  .bloco{grid-template-columns:1fr;gap:12px;padding:18px;break-inside:avoid;}
-  .passos{grid-template-columns:repeat(4,1fr);gap:8px;}
-  #destaques,#publico{break-before:page;}
-  #destaques{padding-top:0 !important;}
+  .rede__nome{font-size:10px;}
+  .rede__lista{margin-top:10px;gap:5px;}
+  .rede__lista li{padding:6px 9px;font-size:10px;}
+  .rede__lista b{font-size:13px;}
+  .bloco{grid-template-columns:.95fr 2fr;gap:16px;padding:18px 20px;border-radius:20px;}
+  .bloco h2{font-size:22px;}
+  .bloco p{font-size:9.5px;}
+  .passos{grid-template-columns:repeat(4,1fr);gap:7px;}
+  .passo{padding:10px 11px;}
+  .passo strong{font-size:20px;margin-top:6px;}
+  .passo span:not(.passo__n){font-size:9px;}
+  /* página 2 */
   .videos-todos{display:grid;gap:8px;}
-  .videos-todos h3{font-size:16px;letter-spacing:-.03em;margin-top:4px;}
-  .videos-todos .videos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
-  .video{aspect-ratio:1/.92;box-shadow:none;break-inside:avoid;}
-  .sobre{margin-bottom:14px;}
-  .sobre__foto{width:120px;}
+  .videos-todos h3{font-size:13px;letter-spacing:-.03em;margin-bottom:5px;}
+  .videos-todos .videos{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;}
+  .video{aspect-ratio:1/.9;box-shadow:none;border-radius:14px;}
+  .video__selo{top:8px;left:8px;padding:5px 8px 4px;}
+  .video__selo strong{font-size:14px;}
+  .video__selo span{font-size:8px;}
+  .video__rodape{font-size:9.5px;bottom:8px;left:10px;}
+  .sobre{max-width:none;margin:0 0 12px;gap:18px;}
+  .sobre__foto{width:110px;border-width:6px;border-radius:22px;}
+  .sobre h2{font-size:25px;}
+  .sobre p{font-size:10.5px;margin-top:6px;max-width:none;}
+  .mao{font-size:17px;}
+  .fichas{margin-top:9px;gap:6px;}
+  .fichas span{font-size:9.5px;padding:4px 10px;}
   .publico{grid-template-columns:1fr 1.25fr 1fr;gap:10px;}
-  .rosca{width:120px;}
-  .depos{grid-template-columns:repeat(2,1fr);gap:10px;}
-  .marcas-impressao{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 26px;margin-top:18px;padding:18px;background:var(--branco);border-radius:18px;border:1px solid var(--linha);}
-  .marcas-impressao img{height:24px;width:auto;max-width:90px;object-fit:contain;filter:grayscale(1);opacity:.65;}
+  .cartao h3{font-size:14px;margin-bottom:10px;}
+  .rosca{width:118px;margin-bottom:8px;}
+  .rosca__centro strong{font-size:26px;}
+  .legenda{font-size:9px;}
+  .barras{gap:6px;}
+  .barra{font-size:9.5px;grid-template-columns:36px 1fr 30px;gap:7px;}
+  .barra__trilho{height:9px;}
+  .local strong{font-size:21px;}
+  .local div{padding:8px 9px;}
+  .local span{font-size:8.5px;}
+  .lista{font-size:9.5px;gap:5px;}
+  .lista li{padding-bottom:5px;}
+  .nota{font-size:8.5px;margin-top:8px;}
+  /* página 3 */
+  #depoimentos{flex:1;display:flex;}
+  #depoimentos .container{display:flex;flex-direction:column;}
+  .depos{grid-template-columns:repeat(2,1fr);gap:9px;}
+  .depo{padding:13px 14px;gap:9px;}
+  .depo p{font-size:11px;}
+  .depo p::before{font-size:24px;margin-bottom:2px;}
+  .marcas-impressao{flex:1;display:flex !important;flex-wrap:wrap;justify-content:center;align-content:center;gap:16px 24px;margin-top:12px;padding:16px;background:var(--branco);border-radius:18px;border:1px solid var(--linha);}
+  .marcas-impressao img{height:24px;width:auto;max-width:86px;object-fit:contain;filter:grayscale(1);opacity:.65;}
   .marcas-impressao .preta img{filter:brightness(0);opacity:.5;}
-  .chamada{break-inside:avoid;margin-top:4px;padding:22px 20px;}
-  #contato{padding-top:0 !important;}
-  .depo{padding:12px;gap:8px;}
-  .depo p{font-size:11.5px;}
-  .depo p::before{font-size:24px;}
-  .marcas-impressao{margin-top:10px !important;padding:12px !important;gap:10px 20px !important;}
-  .rodape .so-impressao{display:inline;}
-  .contato-impressao{margin-top:12px;line-height:1.8;color:var(--branco);font-size:12px;}
+  .chamada{break-inside:avoid;padding:24px 22px;border-radius:22px;}
+  .chamada h2{font-size:28px;}
+  .chamada p{font-size:10.5px;margin-top:8px;}
+  .contato-impressao{margin-top:12px;line-height:1.8;color:var(--branco);font-size:11px;}
   .contato-impressao b{color:var(--azul);}
 }
 </style>
@@ -362,7 +418,8 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
       </ul>
     </nav>
     <div class="topo__direita">
-      <button type="button" class="btn btn--azul" data-pdf aria-label="Baixar PDF">
+      <a class="btn btn--branco topo__portfolio" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-en="Portfolio">Portfólio</span></a>
+      <button type="button" class="btn btn--azul topo__pdf" data-pdf aria-label="Baixar PDF">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
         <span data-en="Download PDF">Baixar PDF</span>
       </button>
@@ -376,6 +433,8 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
 
 <main>
 
+<div class="folha">
+<div class="folha__topo so-impressao"><b class="logo">letícia<span>calisto</span></b><span>Media Kit · <span class="pdf-data"></span></span><a href="https://www.leticiacalisto.com/MediaKit/">leticiacalisto.com/MediaKit ↗</a><span>1/3</span></div>
 <!-- ============ CAPA ============ -->
 <section class="capa">
   <div class="container capa__grade">
@@ -390,8 +449,10 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
       </div>
       <div class="capa__acoes">
         <a class="btn btn--escuro" href="#contato"><span data-en="Let's create together">Quero criar com você</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--azul" href="/"><span data-en="See my full portfolio">Ver meu portfólio completo</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
         <button type="button" class="btn btn--branco" data-pdf data-en="Download PDF">Baixar PDF</button>
       </div>
+      <a class="link-ao-vivo so-impressao" href="https://www.leticiacalisto.com/MediaKit/"><i aria-hidden="true"></i><span data-en="See the insights updated live">Veja os insights atualizados ao vivo</span> ↗</a>
       <p class="atualizado" id="atualizado">Números atualizados todo dia, direto das plataformas</p>
     </div>
     <div class="leque surge" aria-hidden="true">
@@ -476,6 +537,9 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
   </div>
 </section>
 
+</div>
+<div class="folha">
+<div class="folha__topo so-impressao"><b class="logo">letícia<span>calisto</span></b><span>Media Kit · <span class="pdf-data"></span></span><a href="https://www.leticiacalisto.com/MediaKit/">leticiacalisto.com/MediaKit ↗</a><span>2/3</span></div>
 <!-- ============ CONTEÚDOS ============ -->
 <section id="conteudos">
   <div class="container">
@@ -496,7 +560,7 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
 <section id="publico">
   <div class="container">
     <div class="sobre surge">
-      <div class="sobre__foto"><img src="../imagens/bio-foto.jpg" alt="Letícia Calisto"></div>
+      <div class="sobre__foto"><img src="../imagens/perfil-ig.jpg" alt="Letícia Calisto"></div>
       <div>
         <span class="mao" data-en="hi, nice to meet you!">oi, prazer!</span>
         <h2 data-en="I'm Letícia Calisto.">Eu sou a Letícia Calisto.</h2>
@@ -539,6 +603,9 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
   </div>
 </section>
 
+</div>
+<div class="folha">
+<div class="folha__topo so-impressao"><b class="logo">letícia<span>calisto</span></b><span>Media Kit · <span class="pdf-data"></span></span><a href="https://www.leticiacalisto.com/MediaKit/">leticiacalisto.com/MediaKit ↗</a><span>3/3</span></div>
 <!-- ============ DEPOIMENTOS ============ -->
 <section id="depoimentos">
   <div class="container">
@@ -561,6 +628,7 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.5-4.8A8.5 8.5 0 1 1 21 11.6z"/></svg>
           <span data-en="Message me on WhatsApp">Chamar no WhatsApp</span>
         </a>
+        <a class="btn btn--branco" href="/" data-en="See full portfolio">Ver portfólio completo</a>
         <a class="btn btn--branco" href="mailto:leticiaacalisto@gmail.com?subject=UGC" data-en="Send an e-mail">Mandar e-mail</a>
         <button type="button" class="btn btn--branco" data-pdf data-en="Download PDF">Baixar PDF</button>
       </div>
@@ -573,11 +641,12 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
       <div class="so-impressao contato-impressao">
         <b>WhatsApp</b> +55 48 98466-6886 &nbsp;·&nbsp; <b>E-mail</b> leticiaacalisto@gmail.com<br>
         <b>Instagram / TikTok</b> @byleticiaacalisto · @byleticiacalisto &nbsp;·&nbsp; <b>YouTube</b> @leticiaacalisto<br>
-        <b data-en="Live version">Versão ao vivo</b> leticiacalisto.com/MediaKit
       </div>
+      <a class="link-ao-vivo link-ao-vivo--claro so-impressao" href="https://www.leticiacalisto.com/MediaKit/"><i aria-hidden="true"></i><span data-en="See the insights updated live">Veja os insights atualizados ao vivo</span> ↗</a>
     </div>
   </div>
 </section>
+</div>
 </main>
 <footer class="rodape"><span class="so-impressao" id="gerado-em"></span>© <span id="ano"></span> Letícia Calisto · <span data-en="Numbers updated automatically through the official Instagram, TikTok and YouTube APIs">Números atualizados automaticamente pelas APIs oficiais do Instagram, TikTok e YouTube</span> · <a href="/privacidade/" data-en="Privacy">Privacidade</a></footer>
 
@@ -669,7 +738,7 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
     var item = function(l){ return '<span class="' + (l[2] ? 'preta' : '') + '"><img src="../imagens/logos/' + escapar(l[0]) + '" alt="' + escapar(l[1]) + '" loading="lazy"></span>'; };
     var html = LOGOS.map(item).join("");
     $("logos").innerHTML = html + html.replace(/<img /g, '<img aria-hidden="true" ');
-    $("marcas-impressao").innerHTML = LOGOS.slice(0, 42).map(item).join("");
+    $("marcas-impressao").innerHTML = LOGOS.slice(0, 60).map(item).join("");
   })();
 
   /* ---------- Depoimentos ---------- */
@@ -862,6 +931,7 @@ section{padding-block:clamp(36px,5vw,64px);scroll-margin-top:72px;}
     todos(".barra__cheio").forEach(function(b){ b.style.width = b.dataset.largura + "%"; });
     todos(".surge").forEach(function(el){ el.classList.add("visivel"); });
     var hoje = new Date().toLocaleDateString(t("pt-BR", "en-US"), { day: "2-digit", month: "2-digit", year: "numeric" });
+    todos(".pdf-data").forEach(function(el){ el.textContent = hoje; });
     $("gerado-em").textContent = t("Gerado em " + hoje + " · ", "Generated on " + hoje + " · ");
     document.title = t("Media Kit Letícia Calisto", "Media Kit Leticia Calisto");
   }

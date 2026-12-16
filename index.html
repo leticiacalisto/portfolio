@@ -142,6 +142,11 @@ section{padding-block:clamp(64px,9vw,120px);scroll-margin-top:calc(var(--altura-
 .btn--principal:hover{background:#3d3d3d;}
 .btn--vazado{background:transparent;color:var(--tinta);border-color:rgba(20,17,13,.28);}
 .btn--vazado:hover{border-color:var(--tinta);background:rgba(20,17,13,.04);}
+.btn--mediakit{gap:9px;white-space:nowrap;}
+@media (max-width:700px){.hero__acoes .btn--mediakit{gap:6px;padding-inline:8px;}.btn--mediakit__ponto{width:6px;height:6px;}}
+.btn--mediakit__ponto{width:8px;height:8px;border-radius:50%;background:#3fa45a;flex:none;box-shadow:0 0 0 0 rgba(63,164,90,.5);animation:pulso-mk 1.8s infinite;}
+@keyframes pulso-mk{70%{box-shadow:0 0 0 7px rgba(63,164,90,0);}100%{box-shadow:0 0 0 0 rgba(63,164,90,0);}}
+@media (prefers-reduced-motion:reduce){.btn--mediakit__ponto{animation:none;}}
 
 /* =========================================================
    1. TOPO E MENU
@@ -3286,6 +3291,11 @@ if(IDIOMA === "en"){
     }).join("") + '</p>' +
     '<div class="hero__acoes">' +
       '<a class="btn btn--principal" href="#contato" data-rastrear="cta_fale_comigo">' + dupla(CONFIG.hero.botaoPrincipal, IDIOMA === "en" ? "Let's create!" : "Vamos criar!") + '</a>' +
+      '<a class="btn btn--vazado btn--mediakit" href="/MediaKit/" data-rastrear="cta_media_kit">' +
+        '<span class="btn--mediakit__ponto" aria-hidden="true"></span>' +
+        dupla(IDIOMA === "en" ? "Want me to post it? See my insights" : "Deseja que eu poste? Confira meus insights",
+              IDIOMA === "en" ? "My insights" : "Meus insights") +
+      '</a>' +
     '</div>';
 
   /* A foto da capa carrega com prioridade alta por ser a primeira coisa da tela.
