@@ -22632,7 +22632,11 @@ Me mande a planilha pronta pra baixar.` }
     const destino = (e && (e.email_marketing || e.email)) || "";
     const assunto = encodeURIComponent(document.getElementById("campoAssuntoUsarModelo").value);
     const corpo = encodeURIComponent(document.getElementById("campoTextoUsarModelo").value);
-    window.location.href = "mailto:" + destino + "?subject=" + assunto + "&body=" + corpo;
+    // Abre o Gmail no navegador (o mailto: não abre nada sem programa de e-mail no Windows)
+    const gmail = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(destino) + "&su=" + assunto + "&body=" + corpo;
+    const aba = window.open(gmail, "_blank");
+    if (aba) aba.opener = null;
+    else window.location.href = "mailto:" + destino + "?subject=" + assunto + "&body=" + corpo;
   });
 
   // ---- aba Prospecção (antiga "Disparo de e-mail") ----
