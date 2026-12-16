@@ -28222,7 +28222,7 @@ ${botao}
     devidas.slice(0, MAX_FOLLOWUPS_INDIVIDUAIS).forEach((o) => {
       const atraso = Math.round((new Date(hoje + "T00:00:00") - new Date(o.proximo_followup + "T00:00:00")) / 86400000);
       const acao = textoProximoPasso(o) || "Fazer follow-up";
-      doDia("followup", "Follow-up: " + nomeEmpresa(o.empresa_id), acao + (atraso > 0 ? " · atrasado há " + atraso + (atraso === 1 ? " dia" : " dias") : ""), o.id, { tipo: "oportunidade", id: o.id });
+      doDia("followup", "Follow-up: " + nomeEmpresa(o.empresa_id), acao + (atraso > 0 ? " · atrasado há " + atraso + (atraso === 1 ? " dia" : " dias") : ""), o.id, { tipo: "oportunidade", id: o.id }, o.proximo_followup);
     });
     if (devidas.length > MAX_FOLLOWUPS_INDIVIDUAIS) {
       doDia("followup", "Follow-ups pendentes", "+ " + (devidas.length - MAX_FOLLOWUPS_INDIVIDUAIS) + " além dos listados", "resumo", { tipo: "aba", tab: "comercial-oportunidades" });
@@ -28274,7 +28274,8 @@ ${botao}
     const lista = (cfgLer(CFG_NOTIF_EVENTOS, []) || []).map((e) => ({ ...e, ordem: new Date(e.em).getTime() }));
     let n = 0;
     const agoraIso = new Date().toISOString();
-    const doDia = (tipo, titulo, texto, chave, destino) => lista.push({ chave: `${tipo}:${hoje}:${chave}`, tipo, titulo, texto, destino, dia: hoje, em: agoraIso, ordem: inicioDoDiaMs + 1000 * 60 * 60 * 24 - ++n });
+    // diaFixo: o aviso é o mesmo enquanto esse dia não muda (ex.: follow-up atrasado só atualiza o texto)
+    const doDia = (tipo, titulo, texto, chave, destino, diaFixo) => lista.push({ chave: `${tipo}:${diaFixo || hoje}:${chave}`, tipo, titulo, texto, destino, dia: diaFixo || hoje, em: agoraIso, ordem: inicioDoDiaMs + 1000 * 60 * 60 * 24 - ++n });
 
     recebimentosEmAberto()
       .filter((i) => i.dias === 0)
@@ -28353,10 +28354,32 @@ ${botao}
   // Histórico: tudo que o sino já mostrou fica guardado (≈4 meses), pra central
   // listar por data mesmo depois que o aviso do dia some do sino.
   function registrarHistoricoNotificacoes(lista) {
-    const historico = cfgLer(CFG_NOTIF_HISTORICO, []) || [];
+    let historico = cfgLer(CFG_NOTIF_HISTORICO, []) || [];
+    let mudou = false;
+    // O mesmo aviso com texto novo (ex.: "atrasado há 1 dia" → "há 5 dias"): atualiza o antigo e ele sobe pra hoje
+    const atuais = new Map(lista.map((n) => [n.chave, n]));
+    historico = historico.map((h) => {
+      const n = atuais.get(h.chave);
+      if (!n || (n.texto || "") === (h.texto || "") && n.titulo === h.titulo) return h;
+      mudou = true;
+      return { ...h, titulo: n.titulo, texto: n.texto || "", em: n.em || new Date().toISOString() };
+    });
+    // Follow-up da mesma oportunidade: fica só o mais recente (antes nascia um por dia)
+    const ultimoPorOp = new Map();
+    historico.forEach((h, i) => {
+      if (h.tipo !== "followup" || !h.destino || h.destino.tipo !== "oportunidade") return;
+      const ant = ultimoPorOp.get(h.destino.id);
+      if (ant === undefined || String(historico[ant].em) <= String(h.em)) ultimoPorOp.set(h.destino.id, i);
+    });
+    const antes = historico.length;
+    historico = historico.filter((h, i) => h.tipo !== "followup" || !h.destino || h.destino.tipo !== "oportunidade" || ultimoPorOp.get(h.destino.id) === i);
+    if (historico.length !== antes) mudou = true;
     const conhecidas = new Set(historico.map((h) => h.chave));
     const novas = lista.filter((n) => !conhecidas.has(n.chave)).map((n) => ({ chave: n.chave, tipo: n.tipo, titulo: n.titulo, texto: n.texto || "", destino: n.destino || null, dia: n.dia || null, em: n.em || new Date().toISOString() }));
-    if (!novas.length) return;
+    if (!novas.length && !mudou) return;
+    // aviso novo de follow-up substitui o antigo da mesma oportunidade
+    const opsNovas = new Set(novas.filter((n) => n.tipo === "followup" && n.destino && n.destino.tipo === "oportunidade").map((n) => n.destino.id));
+    if (opsNovas.size) historico = historico.filter((h) => !(h.tipo === "followup" && h.destino && h.destino.tipo === "oportunidade" && opsNovas.has(h.destino.id)));
     const limite = Date.now() - 120 * 86400000;
     cfgGravar(CFG_NOTIF_HISTORICO, historico.concat(novas).filter((h) => new Date(h.em).getTime() >= limite).slice(-500));
   }
