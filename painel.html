@@ -27281,7 +27281,10 @@ ${botao}
     const post = pubDoCard;
     const data = document.getElementById("campoPublicacaoCard").value;
     const idCard = cardEmEdicaoObjeto && cardEmEdicaoObjeto.id;
-    irDoCardPara((card) => post ? PubPainel.abrir(post.id, card) : PubPainel.novoDoCard(card, { data, legenda: legendaDoRoteiro(idCard) }));
+    // Legenda do cliente: a trocada na entrega (a que a marca aprovou) ou a do roteiro
+    const ent = idCard ? entregaDoCard(idCard) : null;
+    const legenda = (ent && ent.legenda) || legendaDoRoteiro(idCard);
+    irDoCardPara((card) => post ? PubPainel.abrir(post.id, card, { legenda }) : PubPainel.novoDoCard(card, { data, legenda }));
   });
   document.getElementById("btnAutomacaoCard").addEventListener("click", () => {
     if (!window.IgAutomacoes) return alert("A aba Instagram não carregou.");
@@ -27469,12 +27472,14 @@ ${botao}
 
   function tlAbrir(qual) {
     const card = cardEmEdicaoObjeto;
-    if (!card || !card.id) return;
+    const daCampanha = qual === "contrato" || qual === "briefing" || qual === "producao";
+    // Na aba Campanha não tem card aberto: só as bolinhas da campanha precisam do contrato
+    if (!daCampanha && (!card || !card.id)) return;
     tlDevolver();
     tlConteudo.innerHTML = "";
     const titulo = document.getElementById("tlJanelaTitulo");
-    let c = tlContrato();
-    if (qual === "contrato" || qual === "briefing" || qual === "producao") {
+    let c = card && card.id ? tlContrato() : null;
+    if (daCampanha) {
       if (contextoRaizModal === "video" && c && idContratoEmEdicao !== c.id) sincronizarAbasRelacionadas();
       c = tlContratoCampanha();
       if (!c) return;
@@ -27774,6 +27779,10 @@ ${botao}
       }
       ev.target.disabled = false;
       if (r.error) { msg.textContent = "Não consegui vincular: " + r.error.message; return; }
+      // o banco concluiu as etapas e levou o vídeo pra Concluído (js/publicado-conclui-setup.sql)
+      const subs = await Auth.sb.from("quadro_subtarefas").select("*").eq("card_id", card.id);
+      if (!subs.error) subtarefasCache = subtarefasCache.filter((s) => s.card_id !== card.id).concat(subs.data || []);
+      await sincronizarCardDoBanco(card.id);
       await atualizarBlocoPublicar(card);
       tlAbrir("metricas");
     });
@@ -34409,7 +34418,7 @@ ${videos}`;
 <script src="js/instagram-comunidade.js"></script>
 <script src="js/instagram-publico.js"></script>
 <script src="js/instagram-painel.js?v=2026121301"></script>
-<script src="js/publicacao-painel.js?v=2026121301"></script>
+<script src="js/publicacao-painel.js?v=2026121601"></script>
 <script src="js/tiktok-estrategia.js?v=2026121102"></script>
 <script src="js/youtube-estrategia.js?v=2026121202"></script>
 <script src="js/escritorio.js?v=2026121301"></script>

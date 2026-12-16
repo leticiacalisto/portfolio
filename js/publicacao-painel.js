@@ -763,12 +763,18 @@
       if (nome) nome.value = d.titulo_interno;
       desenharForm();
     },
-    async abrir(id, card) {
+    async abrir(id, card, extra) {
       if (!irPraAba()) return;
       const { data, error } = await sb.from("pub_posts").select("*").eq("id", id).maybeSingle();
       if (error || !data) return alert("Não achei esse post.");
       abrirEditor(data);
-      if (d && card) { d.card_titulo = card.titulo || ""; foto = JSON.stringify(d); desenharForm(); }
+      if (d && card) {
+        d.card_titulo = card.titulo || "";
+        foto = JSON.stringify(d);
+        // Rascunho sem legenda (nasceu da data do card): puxa a legenda do roteiro do cliente
+        if (!String(d.legenda || "").trim() && extra && extra.legenda && ["rascunho", "agendado", "erro"].includes(d.status)) d.legenda = extra.legenda;
+        desenharForm();
+      }
     },
   };
   try { if (localStorage.getItem("painelAbaAtiva") === "cc-publicacao") mostrar(vista); } catch (e) {}
