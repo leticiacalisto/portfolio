@@ -54,9 +54,9 @@ h1 em,h2 em,h3 em{font-style:italic;}
 button{font:inherit;color:inherit;}
 :focus-visible{outline:2px solid var(--chocolate);outline-offset:3px;border-radius:4px;}
 .container{width:100%;max-width:var(--largura);margin:0 auto;padding-inline:clamp(20px,5vw,56px);}
-section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
+section{padding-block:clamp(38px,4.6vw,64px);scroll-margin-top:70px;}
 .etiqueta{display:block;font-size:.66rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--chocolate);margin-bottom:12px;}
-.titulo-secao{font-size:clamp(2.4rem,5vw,3.8rem);text-align:center;margin-bottom:clamp(36px,5vw,60px);}
+.titulo-secao{font-size:clamp(2.4rem,5vw,3.8rem);text-align:center;margin-bottom:clamp(22px,2.8vw,36px);}
 .centro{text-align:center;}
 
 /* Botões em pílula */
@@ -80,6 +80,12 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
 .menu{display:flex;gap:clamp(12px,2vw,26px);list-style:none;margin:0;padding:0;}
 .menu a{text-decoration:none;font-size:.64rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
 .menu a:hover{text-decoration:underline;text-underline-offset:4px;}
+.topo__direita{display:flex;align-items:center;gap:10px;}
+.baixar{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--chocolate);background:var(--chocolate);color:var(--papel);border-radius:999px;padding:6px 14px;font-size:.7rem;font-weight:600;letter-spacing:.04em;cursor:pointer;white-space:nowrap;}
+.baixar:hover{background:#2f1a10;}
+.baixar svg{width:13px;height:13px;}
+.baixar[aria-busy="true"]{opacity:.6;cursor:progress;}
+.so-impressao{display:none;}
 .idioma{display:flex;border:1px solid rgba(74,42,27,.35);border-radius:6px;background:var(--papel);overflow:hidden;}
 .idioma button{border:0;background:transparent;padding:6px 11px;font-size:.7rem;font-weight:600;cursor:pointer;letter-spacing:.04em;}
 .idioma button[aria-pressed="true"]{background:var(--chocolate);color:var(--papel);}
@@ -87,15 +93,15 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
 /* =========================================================
    CAPA
    ========================================================= */
-.capa{background:var(--papel);padding-block:clamp(40px,7vw,96px) clamp(50px,7vw,90px);}
+.capa{background:var(--papel);padding-block:clamp(24px,3.4vw,44px) clamp(28px,3.6vw,48px);}
 .capa__grade{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(30px,5vw,70px);align-items:center;}
 .capa h1{font-size:clamp(2.6rem,5.4vw,4.3rem);line-height:1;}
 .capa__texto{margin-top:18px;max-width:40ch;font-size:.92rem;color:var(--chocolate-suave);}
-.capa__acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;}
+.capa__acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;}
 .aovivo{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-size:.74rem;color:var(--chocolate-suave);}
 .aovivo i{width:7px;height:7px;border-radius:50%;background:#c0392b;animation:pulso 1.8s infinite;flex:none;}
 @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(192,57,43,.45);}70%{box-shadow:0 0 0 8px rgba(192,57,43,0);}100%{box-shadow:0 0 0 0 rgba(192,57,43,0);}}
-.cena{position:relative;width:100%;max-width:520px;margin-left:auto;aspect-ratio:1/1;}
+.cena{position:relative;width:100%;max-width:500px;margin-left:auto;aspect-ratio:1.08/1;}
 .cena__envelope{position:absolute;left:0;top:6%;width:42%;transform:rotate(-12deg);filter:drop-shadow(0 10px 16px rgba(74,42,27,.14));}
 .cena__foto{position:absolute;right:4%;top:0;width:66%;background:var(--papel);padding:10px;transform:rotate(3deg);box-shadow:var(--sombra);}
 .cena__foto img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 15%;}
@@ -114,10 +120,10 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
    REDES EM PASTAS
    ========================================================= */
 .pastas{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2.4vw,30px);}
-.pasta{position:relative;padding-top:120px;}
+.pasta{position:relative;padding-top:104px;}
 .pasta__foto{position:absolute;top:0;left:16%;width:62%;height:175px;object-fit:cover;object-position:50% 40%;transform:rotate(-2deg);box-shadow:var(--sombra);border:6px solid var(--papel);}
 .pasta:nth-child(2) .pasta__foto{transform:rotate(2deg);left:22%;}
-.pasta__corpo{position:relative;z-index:1;background:var(--azul);border-radius:0 10px 10px 10px;padding:26px 22px 22px;box-shadow:0 1px 0 rgba(74,42,27,.08), 0 10px 22px rgba(74,42,27,.08);min-height:300px;}
+.pasta__corpo{position:relative;z-index:1;background:var(--azul);border-radius:0 10px 10px 10px;padding:26px 22px 40px;box-shadow:0 1px 0 rgba(74,42,27,.08), 0 10px 22px rgba(74,42,27,.08);min-height:0;}
 .pasta__corpo::before{content:"";position:absolute;left:0;top:-16px;width:46%;height:17px;background:inherit;border-radius:8px 14px 0 0;}
 .pasta--caramelo .pasta__corpo{background:var(--caramelo);}
 .pasta--bege .pasta__corpo{background:var(--bege);}
@@ -131,7 +137,7 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
 .pasta__lista{list-style:none;margin:18px 0 0;padding:14px 0 0;border-top:1px dashed rgba(74,42,27,.3);display:grid;gap:7px;font-size:.84rem;}
 .pasta__lista li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
 .pasta__lista b{font-family:var(--serif);font-weight:400;font-size:1.25rem;line-height:1;white-space:nowrap;}
-.pasta__rabisco{position:absolute;right:12px;bottom:-14px;width:54px;height:54px;transform:rotate(-12deg);}
+.pasta__rabisco{position:absolute;right:14px;bottom:-20px;width:54px;height:54px;transform:rotate(-12deg);}
 
 /* =========================================================
    FAIXA CHOCOLATE COM POST-ITS
@@ -139,7 +145,7 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
 .chocolate{background:var(--chocolate);color:var(--papel);text-align:center;overflow:hidden;}
 .chocolate .etiqueta{color:var(--caramelo);}
 .chocolate h2{font-size:clamp(2.2rem,4.4vw,3.3rem);}
-.notas{overflow:hidden;margin-top:clamp(36px,5vw,54px);padding-block:20px;}
+.notas{overflow:hidden;margin-top:clamp(18px,2.4vw,28px);padding-block:16px;}
 .notas__trilha{display:flex;gap:16px;width:max-content;animation:correr 55s linear infinite;}
 .notas:hover .notas__trilha{animation-play-state:paused;}
 .nota{width:210px;height:190px;flex:none;color:var(--chocolate);padding:22px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 10px 22px rgba(0,0,0,.25);}
@@ -153,12 +159,12 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
 .nota .rabisco{width:34px;height:34px;margin-bottom:8px;}
 .nota strong{font-family:var(--serif);font-weight:400;font-size:2.5rem;line-height:1;}
 .nota span{font-family:var(--serif);font-style:italic;font-size:1rem;line-height:1.15;margin-top:6px;}
-.chocolate .btn{margin-top:clamp(30px,4vw,44px);}
+.chocolate .btn{margin-top:clamp(18px,2.4vw,28px);}
 
 /* =========================================================
    CONTEÚDOS (polaroides)
    ========================================================= */
-.abas{display:flex;justify-content:center;gap:6px;margin-bottom:40px;border-bottom:1px solid var(--linha);}
+.abas{display:flex;justify-content:center;gap:6px;margin-bottom:30px;border-bottom:1px solid var(--linha);}
 .abas button{border:1px solid var(--linha);border-bottom:0;background:var(--bege);padding:9px 22px 8px;border-radius:10px 10px 0 0;font-family:var(--serif);font-size:1.1rem;cursor:pointer;margin-bottom:-1px;}
 .abas button[aria-selected="true"]{background:var(--azul);}
 .polaroides{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(16px,2.4vw,30px);}
@@ -210,7 +216,7 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
 .lista li{display:flex;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px dashed var(--linha);}
 .lista li:last-child{border-bottom:0;padding-bottom:0;}
 .lista b{font-weight:600;}
-.nota-rodape{margin-top:30px;text-align:center;font-size:.78rem;color:var(--chocolate-suave);}
+.nota-rodape{margin-top:20px;text-align:center;font-size:.78rem;color:var(--chocolate-suave);}
 
 /* =========================================================
    DEPOIMENTOS (listrado azul + cartão perfurado)
@@ -220,11 +226,11 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
 .perfurado{background:var(--papel);
   -webkit-mask:linear-gradient(#000 0 0) center/calc(100% - 20px) calc(100% - 20px) no-repeat, radial-gradient(circle at 10px 10px,#0000 5px,#000 5.5px) -10px -10px/20px 20px round;
           mask:linear-gradient(#000 0 0) center/calc(100% - 20px) calc(100% - 20px) no-repeat, radial-gradient(circle at 10px 10px,#0000 5px,#000 5.5px) -10px -10px/20px 20px round;}
-.depo__cartao{padding:clamp(44px,6vw,64px) clamp(30px,6vw,64px) clamp(40px,5vw,54px);text-align:center;min-height:300px;display:flex;flex-direction:column;justify-content:center;}
+.depo__cartao{padding:clamp(38px,4.6vw,52px) clamp(30px,6vw,64px) clamp(34px,4vw,46px);text-align:center;min-height:240px;display:flex;flex-direction:column;justify-content:center;}
 .depo__texto{font-family:var(--serif);font-size:clamp(1.2rem,2vw,1.45rem);line-height:1.3;transition:opacity .45s ease;}
 .depo__marca{margin-top:20px;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;transition:opacity .45s ease;}
 .depo__selo{position:absolute;right:-30px;bottom:-34px;width:110px;transform:rotate(6deg);}
-.pontos{display:flex;justify-content:center;gap:8px;margin-top:30px;}
+.pontos{display:flex;justify-content:center;gap:8px;margin-top:20px;}
 .pontos button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:rgba(74,42,27,.3);cursor:pointer;}
 .pontos button[aria-current="true"]{background:var(--chocolate);}
 
@@ -238,7 +244,7 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
 .marca::before{content:"";position:absolute;left:11px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;border:1px solid var(--linha);background:var(--creme);}
 .marca img{max-height:40px;max-width:100%;object-fit:contain;filter:sepia(.5) grayscale(.6);opacity:.82;}
 .marca--preta img{filter:brightness(0);opacity:.65;}
-.marcas__total{margin-top:24px;text-align:center;font-family:var(--serif);font-style:italic;font-size:1.25rem;}
+.marcas__total{margin-top:14px;text-align:center;font-family:var(--serif);font-style:italic;font-size:1.25rem;}
 
 /* =========================================================
    CONTATO
@@ -255,11 +261,74 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
 .contato p{margin-top:16px;max-width:44ch;color:var(--bege);}
 .contato__acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;}
 .contato .btn--vazado{color:var(--papel);border-color:rgba(255,253,248,.45);}
-.contato__redes{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:28px;font-size:.82rem;}
+.contato__redes{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px;font-size:.82rem;}
 .contato__redes a{color:var(--caramelo);text-decoration:none;}
 .contato__redes a:hover{color:var(--papel);}
-.rodape{background:var(--chocolate);color:rgba(255,253,248,.45);text-align:center;font-size:.72rem;padding:0 20px 30px;}
+.rodape{background:var(--chocolate);color:rgba(255,253,248,.45);text-align:center;font-size:.72rem;padding:0 20px 22px;}
 .rodape a{color:inherit;}
+
+/* =========================================================
+   PDF (o que sai quando baixa / imprime)
+   ========================================================= */
+@page{size:A4;margin:10mm 9mm;}
+@media print{
+  html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  body{font-size:10.5px;background:var(--creme);}
+  html{scroll-behavior:auto;}
+  .topo,.faixa,.btn,.abas,.pontos,.depo,.aovivo i,.marcas__linha--volta,.marca--copia,.notas .nota[aria-hidden],#polaroides,.contato__redes,.contato__acoes,.cena__envelope,.contato__laco{display:none !important;}
+  .so-impressao{display:block;}
+  .surge{opacity:1 !important;transform:none !important;transition:none !important;}
+  section{padding-block:16px !important;}
+  .container{padding-inline:6px;max-width:none;}
+  .titulo-secao{font-size:30px;margin-bottom:12px;}
+  .capa{padding-block:6px 14px !important;}
+  .capa__grade{grid-template-columns:1.1fr 1fr;gap:20px;}
+  .capa h1{font-size:40px;}
+  .cena{max-width:250px;}
+  .capa h1{font-size:34px;}
+  .pastas{grid-template-columns:repeat(3,1fr);max-width:none;gap:14px;}
+  .pasta{padding-top:62px;break-inside:avoid;}
+  .pasta__foto{height:84px;}
+  .pasta__rabisco{width:36px;height:36px;bottom:-12px;}
+  .pasta__grande{font-size:38px;}
+  .pasta__corpo{padding:18px 14px 26px;}
+  #conteudos,#publico,#marcas{break-before:page;}
+  .chocolate{padding-block:14px 18px !important;}
+  .chocolate h2{font-size:28px;}
+  .notas{overflow:visible;padding-block:6px;margin-top:10px;}
+  .notas__trilha{animation:none !important;flex-wrap:wrap;justify-content:center;width:auto;gap:10px;}
+  .nota{width:150px;height:96px;padding:8px;box-shadow:none;}
+  .nota:nth-child(even){transform:rotate(2deg);}
+  .nota strong{font-size:24px;}
+  .nota span{font-size:12px;margin-top:2px;}
+  .nota .rabisco{width:18px;height:18px;margin-bottom:3px;}
+  .polaroides-todos{display:grid;gap:10px;}
+  .polaroides-todos h3{font-size:20px;margin:6px 0 4px;}
+  .polaroides-todos .polaroides{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .polaroide{break-inside:avoid;box-shadow:0 0 0 1px var(--linha);}
+  .polaroide__img{aspect-ratio:1/1;}
+  .polaroide__legenda{padding:6px 2px 8px;}
+  .polaroide__legenda strong{font-size:20px;}
+  .fichas{grid-template-columns:1fr 1.2fr 1fr;max-width:none;gap:16px;}
+  .ficha{break-inside:avoid;box-shadow:0 0 0 1px var(--linha);padding:20px 16px;}
+  .rosca{width:130px;}
+  .rosca__centro strong{font-size:32px;}
+  .depo-todos{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .depo-todos blockquote{margin:0;background:var(--papel);padding:12px 14px;border:1px dashed rgba(74,42,27,.3);font-family:var(--serif);font-size:14px;line-height:1.25;break-inside:avoid;}
+  .depo-todos cite{display:block;margin-top:6px;font-family:var(--sans);font-style:normal;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
+  .marcas__trilho{-webkit-mask-image:none;mask-image:none;}
+  .marcas__linha{animation:none !important;flex-wrap:wrap;justify-content:center;width:auto;gap:6px;}
+  .marca{width:104px;height:56px;padding:8px 10px 8px 18px;}
+  .marca::before{left:6px;width:6px;height:6px;margin-top:-3px;}
+  .marca img{max-height:26px;}
+  .contato{break-inside:avoid;}
+  .contato__grade{grid-template-columns:.7fr 1fr;gap:24px;}
+  .contato__foto{max-width:200px;}
+  .contato h2{font-size:32px;}
+  .contato-impressao{margin-top:14px;font-size:12px;line-height:1.7;color:var(--papel);}
+  .contato-impressao b{color:var(--caramelo);font-weight:600;}
+  .rodape{padding-bottom:10px;}
+}
 
 /* Entrada suave */
 .surge{opacity:0;transform:translateY(18px);transition:opacity .8s ease, transform .8s ease;}
@@ -273,13 +342,13 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
 /* =========================================================
    TELAS MENORES
    ========================================================= */
-@media (max-width:980px){
+@media screen and (max-width:980px){
   .menu{display:none;}
-  .pastas{grid-template-columns:1fr;max-width:440px;margin:0 auto;gap:40px;}
+  .pastas{grid-template-columns:1fr;max-width:440px;margin:0 auto;gap:30px;}
   .polaroides{grid-template-columns:repeat(2,1fr);}
-  .fichas{grid-template-columns:1fr;max-width:460px;margin:0 auto;gap:44px;}
+  .fichas{grid-template-columns:1fr;max-width:460px;margin:0 auto;gap:36px;}
 }
-@media (max-width:760px){
+@media screen and (max-width:760px){
   .capa__grade,.contato__grade{grid-template-columns:1fr;}
   .cena{margin:10px auto 0;width:100%;}
   .contato__foto{max-width:270px;}
@@ -324,9 +393,15 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
         <li><a href="#contato" data-en="Contact">Contato</a></li>
       </ul>
     </nav>
-    <div class="idioma" role="group" aria-label="Idioma / Language">
-      <button type="button" data-idioma="pt" aria-pressed="true">PT</button>
-      <button type="button" data-idioma="en" aria-pressed="false">EN</button>
+    <div class="topo__direita">
+      <button type="button" class="baixar" id="baixar-pdf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        <span data-en="Download PDF">Baixar PDF</span>
+      </button>
+      <div class="idioma" role="group" aria-label="Idioma / Language">
+        <button type="button" data-idioma="pt" aria-pressed="true">PT</button>
+        <button type="button" data-idioma="en" aria-pressed="false">EN</button>
+      </div>
     </div>
   </div>
 </header>
@@ -343,6 +418,7 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
       <div class="capa__acoes">
         <a class="btn btn--vazado" href="/#portfolio" data-en="See my portfolio">Ver portfólio</a>
         <a class="btn btn--cheio" href="#contato" data-en="Let's create together">Quero criar com você</a>
+        <button type="button" class="btn btn--vazado" data-pdf data-en="Download PDF">Baixar PDF</button>
       </div>
       <div class="aovivo"><i aria-hidden="true"></i><span id="atualizado">Dados ao vivo, atualizados todo dia</span></div>
     </div>
@@ -445,6 +521,7 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
       <button type="button" role="tab" data-rede="youtube" aria-selected="false">YouTube</button>
     </div>
     <div class="polaroides surge" id="polaroides" role="tabpanel"></div>
+    <div class="so-impressao polaroides-todos" id="polaroides-todos"></div>
   </div>
 </section>
 
@@ -505,6 +582,7 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
       </svg>
     </div>
     <div class="pontos" id="depo-pontos"></div>
+    <div class="so-impressao depo-todos" id="depo-todos"></div>
   </div>
 </section>
 
@@ -545,11 +623,18 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
         <a href="https://www.youtube.com/@leticiaacalisto" target="_blank" rel="noopener">YouTube</a>
         <a href="/" data-en="Full portfolio">Portfólio completo</a>
       </div>
+      <div class="so-impressao contato-impressao">
+        <b>WhatsApp</b> +55 48 98466-6886<br>
+        <b>E-mail</b> leticiaacalisto@gmail.com<br>
+        <b>Instagram / TikTok</b> @byleticiaacalisto · @byleticiacalisto<br>
+        <b>YouTube</b> @leticiaacalisto<br>
+        <b data-en="Live version">Versão ao vivo</b> leticiacalisto.com/MediaKit
+      </div>
     </div>
   </div>
 </section>
 </main>
-<footer class="rodape">© <span id="ano"></span> Letícia Calisto · <span data-en="Numbers updated automatically through the official Instagram, TikTok and YouTube APIs">Números atualizados automaticamente pelas APIs oficiais do Instagram, TikTok e YouTube</span> · <a href="/privacidade/" data-en="Privacy">Privacidade</a></footer>
+<footer class="rodape"><span class="so-impressao" id="gerado-em"></span>© <span id="ano"></span> Letícia Calisto · <span data-en="Numbers updated automatically through the official Instagram, TikTok and YouTube APIs">Números atualizados automaticamente pelas APIs oficiais do Instagram, TikTok e YouTube</span> · <a href="/privacidade/" data-en="Privacy">Privacidade</a></footer>
 
 <script>
 (function(){
@@ -656,7 +741,7 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
       var itens = lista.map(function(l){
         return '<div class="marca' + (l[2] ? ' marca--preta' : '') + '"><img src="../imagens/logos/' + escapar(l[0]) + '" alt="' + escapar(l[1]) + '" loading="lazy"></div>';
       }).join("");
-      return '<div class="marcas__linha' + (volta ? ' marcas__linha--volta' : '') + '">' + itens + itens + '</div>';
+      return '<div class="marcas__linha' + (volta ? ' marcas__linha--volta' : '') + '">' + itens + itens.replace(/class="marca/g, 'class="marca marca--copia') + '</div>';
     };
     $("marcas-logos").innerHTML = linha(LOGOS.slice(0, meio), false) + linha(LOGOS.slice(meio), true);
   })();
@@ -697,19 +782,26 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
     $("notas").innerHTML = html + html.replace(/class="nota /g, 'aria-hidden="true" class="nota ');
   }
 
-  function polaroides(){
-    if(!DADOS) return;
-    var lista = ((DADOS[REDE] || {}).top || []).slice(0, 4);
-    $("polaroides").innerHTML = lista.map(function(p, i){
-      var extra = REDE === "instagram" && p.interacoes ? " · " + curto(p.interacoes) + t(" interações", " interactions")
-                : REDE === "tiktok" && p.curtidas ? " · " + curto(p.curtidas) + t(" curtidas", " likes") : "";
-      return '<a class="polaroide' + (REDE === "youtube" ? " polaroide--yt" : "") + '" href="' + escapar(p.link) + '" target="_blank" rel="noopener">' +
+  function cartoes(rede){
+    var lista = ((DADOS[rede] || {}).top || []).slice(0, 4);
+    return lista.map(function(p, i){
+      var extra = rede === "instagram" && p.interacoes ? " · " + curto(p.interacoes) + t(" interações", " interactions")
+                : rede === "tiktok" && p.curtidas ? " · " + curto(p.curtidas) + t(" curtidas", " likes") : "";
+      return '<a class="polaroide' + (rede === "youtube" ? " polaroide--yt" : "") + '" href="' + escapar(p.link) + '" target="_blank" rel="noopener">' +
                '<span class="fita" aria-hidden="true"></span>' +
                '<div class="polaroide__img"><div class="polaroide__vazio">' + (i + 1) + '</div>' +
                (p.imagem ? '<img src="' + escapar(p.imagem) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</div>' +
                '<div class="polaroide__legenda"><strong>' + curto(p.views) + '</strong><span>' + t("visualizações", "views") + extra + '</span></div>' +
              '</a>';
-    }).join("") || '<p class="centro" style="grid-column:1/-1">' + t("Em breve.", "Coming soon.") + '</p>';
+    }).join("");
+  }
+  function polaroides(){
+    if(!DADOS) return;
+    $("polaroides").innerHTML = cartoes(REDE) || '<p class="centro" style="grid-column:1/-1">' + t("Em breve.", "Coming soon.") + '</p>';
+    $("polaroides-todos").innerHTML = [["instagram","Instagram"],["tiktok","TikTok"],["youtube","YouTube Shorts"]].map(function(r){
+      var html = cartoes(r[0]);
+      return html ? '<div><h3>' + r[1] + '</h3><div class="polaroides">' + html + '</div></div>' : "";
+    }).join("");
   }
   todos(".abas button").forEach(function(b){
     b.addEventListener("click", function(){
@@ -783,6 +875,7 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
   function desenhar(){
     faixa();
     mostrarDepo(depoAtual);
+    $("depo-todos").innerHTML = DEPOIMENTOS.map(function(d){ return '<blockquote>“' + escapar(d[LANG]) + '”<cite>' + escapar(d.marca) + '</cite></blockquote>'; }).join("");
     if(!DADOS) return;
     var ig = DADOS.instagram || {}, tk = DADOS.tiktok || {}, yt = DADOS.youtube || {};
     var q = quando(DADOS.atualizado); if(q) $("atualizado").textContent = q;
@@ -827,6 +920,39 @@ section{padding-block:clamp(60px,8vw,110px);scroll-margin-top:70px;}
       aplicarIdioma();
     });
   });
+
+  /* ---------- PDF ---------- */
+  var tituloOriginal = document.title;
+  function prepararPdf(){
+    /* números no valor final, barras cheias e tudo visível */
+    todos("[data-alvo]").forEach(function(el){
+      contar.unobserve(el); jaContou.add(el);
+      el.textContent = (formatos.get(el) || curto)(Number(el.dataset.alvo));
+    });
+    todos(".barra__cheio").forEach(function(b){ b.style.width = b.dataset.largura + "%"; });
+    todos(".surge").forEach(function(el){ el.classList.add("visivel"); });
+    var hoje = new Date().toLocaleDateString(t("pt-BR", "en-US"), { day: "2-digit", month: "2-digit", year: "numeric" });
+    $("gerado-em").textContent = t("Gerado em " + hoje + " · ", "Generated on " + hoje + " · ");
+    document.title = t("Media Kit Letícia Calisto", "Media Kit Leticia Calisto");
+  }
+  window.addEventListener("beforeprint", prepararPdf);
+  window.addEventListener("afterprint", function(){ document.title = tituloOriginal; });
+  function baixarPdf(){
+    var botoes = todos("#baixar-pdf, [data-pdf]");
+    botoes.forEach(function(b){ b.setAttribute("aria-busy", "true"); });
+    /* carrega as imagens que ainda não apareceram na tela antes de gerar */
+    var imgs = todos("img").map(function(img){
+      img.loading = "eager";
+      return img.complete ? null : new Promise(function(ok){ img.addEventListener("load", ok, { once: true }); img.addEventListener("error", ok, { once: true }); });
+    }).filter(Boolean);
+    var espera = new Promise(function(ok){ setTimeout(ok, 4000); });
+    Promise.race([Promise.all(imgs), espera]).then(function(){
+      prepararPdf();
+      botoes.forEach(function(b){ b.removeAttribute("aria-busy"); });
+      setTimeout(function(){ window.print(); }, 150);
+    });
+  }
+  todos("#baixar-pdf, [data-pdf]").forEach(function(b){ b.addEventListener("click", baixarPdf); });
 
   aplicarIdioma();
   reiniciar();
