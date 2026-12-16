@@ -478,7 +478,7 @@
       '<div class="igp-tags' + (d.match_any ? " desligado" : "") + '" data-ed="focar-tag">' +
       d.keywords.map((k, i) => '<span class="igp-tag">' + esc(k) + '<button type="button" data-ed="tirar-tag" data-i="' + i + '" aria-label="Remover">×</button></span>').join("") +
       '<input id="igpTag" placeholder="' + (d.keywords.length ? "" : "Digite uma palavra e aperte Enter") + '"' + (d.match_any ? " disabled" : "") + "></div>" +
-      '<p class="lb-dica">Ex: QUERO, LINK, EU QUERO. Só a palavra inteira vale ("link" não dispara com "linkzinho"). Não diferencia maiúscula nem acento.</p></div>' +
+      '<p class="lb-dica">Ex: QUERO, LINK, EU QUERO. Só a palavra inteira vale ("link" não dispara com "linkzinho"), mas letra esticada conta ("querooo" vale como QUERO). Não diferencia maiúscula nem acento.</p></div>' +
 
       (direct ? "</div>" :
       '<div class="igp-linha"><button type="button" class="lb-chave' + (d.match_any ? " ligada" : "") + '" data-ed="match-any" aria-label="Qualquer palavra ativa"></button>' +

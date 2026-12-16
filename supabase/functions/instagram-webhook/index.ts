@@ -150,8 +150,12 @@ function escapeRe(s: string) {
 function keywordsOf(a: Automation) {
   return (a.keyword ?? "").split(",").map(norm).filter(Boolean);
 }
+// Letra esticada vale ("querooo", "queeero" = "quero"); palavra maior não ("linkzinho" ≠ "link")
+function esticavel(w: string) {
+  return [...w].map((ch) => /[\p{L}\p{N}]/u.test(ch) ? escapeRe(ch) + "+" : escapeRe(ch)).join("");
+}
 function wordRe(w: string, flags = "u") {
-  return new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(w)}(?=$|[^\\p{L}\\p{N}])`, flags);
+  return new RegExp(`(^|[^\\p{L}\\p{N}])${esticavel(w)}(?=$|[^\\p{L}\\p{N}])`, flags);
 }
 function hasWord(t: string, w: string) {
   return wordRe(w).test(t);
