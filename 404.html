@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página não encontrada | Letícia Calisto</title>
+<script>
+  /* Endereço digitado com letra diferente (mediakit, media-kit, Mediakit...)
+     leva pro Media Kit; qualquer outro endereço perdido volta pro portfólio. */
+  (function(){
+    var p = location.pathname.toLowerCase().replace(/[-_]/g, "");
+    if (/^\/mediakit\/?/.test(p)) location.replace("/MediaKit/" + location.hash);
+    else if (/^\/bio\/?$/.test(p)) location.replace("/bio/");
+  })();
+</script>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#f3eee9;color:#14110d;font-family:"Mulish",system-ui,sans-serif;padding:24px;}
+  a{color:#991a0e;font-weight:700;}
+</style>
+</head>
+<body>
+  <p>Essa página não existe.</p>
+  <p style="margin-top:10px"><a href="/">Voltar pro portfólio da Letícia Calisto</a></p>
+</body>
+</html>
