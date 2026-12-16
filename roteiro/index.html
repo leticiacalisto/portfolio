@@ -112,11 +112,14 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
 .nomes b{display:block;color:var(--tinta);font-weight:500;font-size:.8rem;}
 /* Abaixo da paleta: tipografia; no fim: legenda do post */
 .bloco-mood{margin-top:30px;}
-.fontes{display:flex;flex-direction:column;gap:12px;}
-.fonte{display:flex;align-items:center;gap:14px;}
-.fonte .amostra{flex:none;width:52px;height:52px;border-radius:14px;background:var(--cinza);display:grid;place-items:center;font-size:1.5rem;line-height:1;color:var(--tinta);}
-.fonte b{display:block;font-size:.9rem;font-weight:600;color:var(--tinta);}
-.fonte span:last-child{font-size:.8rem;color:var(--tinta-suave);line-height:1.35;}
+/* Tipografia em faixa horizontal, na largura toda, embaixo do clima e da paleta */
+.tipografia{margin-top:36px;}
+.fontes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+.fonte{display:flex;flex-direction:column;gap:12px;padding:16px 16px 14px;border-radius:18px;background:var(--cinza);min-width:0;}
+.fonte .amostra{font-size:2.6rem;line-height:1;color:var(--tinta);}
+.fonte b{display:block;font-size:.88rem;font-weight:600;color:var(--tinta);line-height:1.25;margin-bottom:3px;}
+.fonte span:last-child{font-size:.78rem;color:var(--tinta-suave);line-height:1.35;}
+@media (max-width:720px){.fontes{grid-template-columns:repeat(2,1fr);}}
 .perfil-leg{margin:0 0 14px;font-size:.85rem;color:var(--tinta-suave);}
 .caixa-legenda{padding:16px 18px;border-radius:16px;background:var(--cinza);white-space:pre-wrap;font-size:.93rem;line-height:1.6;}
 .btn-copiar-leg{margin-top:10px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;font-size:.82rem;font-weight:600;cursor:pointer;}
@@ -896,7 +899,7 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
       document.head.appendChild(l);
     });
     var tipografia = fontes.length
-      ? '<div class="bloco-mood"><span class="sub">' + t("tipografia") + '</span><div class="fontes">' + fontes.map(function (f) {
+      ? '<div class="tipografia"><span class="sub">' + t("tipografia") + '</span><div class="fontes">' + fontes.map(function (f) {
           var italico = /it[aá]lic/i.test(f.nome) ? "font-style:italic;" : "";
           var peso = /bold|black|extra|negrit/i.test(f.nome) ? "font-weight:700;" : "";
           return '<div class="fonte"><span class="amostra" style="font-family:\'' + esc(f.google || f.nome) + "',var(--sans);" + italico + peso + '">Aa</span><span><b>' + esc(f.nome) + "</b>" + esc(f.uso || "") + "</span></div>";
@@ -918,10 +921,10 @@ h2{font-size:clamp(1.6rem,4.6vw,2.2rem);font-weight:700;letter-spacing:-.03em;li
         : "";
       var paleta = cores.length
         ? '<div><span class="sub">' + t("paleta") + '</span><div class="faixa">' + cores.map(function (p) { return '<i style="background:' + p.cor + '"></i>'; }).join("") + "</div>" +
-          '<div class="nomes">' + cores.map(function (p) { return "<span><b>" + esc(p.nome || "") + "</b>" + esc(p.cor.toUpperCase()) + "</span>"; }).join("") + "</div>" + tipografia + legenda + "</div>"
-        : tipografia || legenda ? "<div>" + tipografia + legenda + "</div>" : "";
+          '<div class="nomes">' + cores.map(function (p) { return "<span><b>" + esc(p.nome || "") + "</b>" + esc(p.cor.toUpperCase()) + "</span>"; }).join("") + "</div>" + legenda + "</div>"
+        : legenda ? "<div>" + legenda + "</div>" : "";
       mood = '<section class="secao"><span class="eyebrow">' + t("moodEy") + "</span><h2>" + t("moodH") + "</h2>" +
-        '<div class="mood">' + clima + paleta + "</div>" +
+        ((clima || paleta) ? '<div class="mood">' + clima + paleta + "</div>" : "") + tipografia +
         (figs ? '<div class="imagens">' + figs + "</div>" : "") +
         "</section>";
     }
