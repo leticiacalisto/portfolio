@@ -28314,6 +28314,7 @@ ${botao}
     try {
       detectarEventosNotificacao();
       registrarHistoricoNotificacoes(listaNotificacoes());
+      apagarReativacoesQueNaoValem();
     } catch (erro) {
       console.error("Notificações:", erro);
     }
@@ -28359,6 +28360,19 @@ ${botao}
     const limite = Date.now() - 120 * 86400000;
     cfgGravar(CFG_NOTIF_HISTORICO, historico.concat(novas).filter((h) => new Date(h.em).getTime() >= limite).slice(-500));
   }
+  // Aviso "Reativar" de marca que tem campanha não fechada ou ainda está nas
+  // oportunidades: não devia ter saído, então some do sino e da central.
+  function apagarReativacoesQueNaoValem() {
+    if (!contratosCache.length || !empresasCache.length || !oportunidadesDisponivel) return;
+    const historico = cfgLer(CFG_NOTIF_HISTORICO, []) || [];
+    const fica = historico.filter((h) => {
+      if (h.tipo !== "reativacao") return true;
+      const emp = empresasCache.find((e) => e.id === (h.destino || {}).id);
+      return !!emp && !reativacaoBloqueada(emp);
+    });
+    if (fica.length !== historico.length) cfgGravar(CFG_NOTIF_HISTORICO, fica);
+  }
+
   // Histórico + o que está valendo agora, do mais novo pro mais antigo.
   function todasNotificacoes() {
     const mapa = new Map();
