@@ -28197,6 +28197,19 @@ ${botao}
   const ANTECEDENCIA_SAZONAL_DIAS = 45;
   const MAX_FOLLOWUPS_INDIVIDUAIS = 8;
 
+  // Marca que não precisa de reativação agora: tem campanha que ainda não fechou
+  // (em produção ou aguardando pagamento) ou ainda está na lista de oportunidades
+  // (conversa aberta, ou em espera/perdida com data de voltar a chamar: o follow-up e a nutrição cuidam)
+  function reativacaoBloqueada(e) {
+    if (contratosCache.some((k) => k.empresa_id === e.id && statusCampanha(k) !== "finalizadas")) return true;
+    const hoje = hojeIso();
+    return oportunidadesCache.some((o) => {
+      if (o.empresa_id !== e.id) return false;
+      const tipo = (etapaOportunidade(o.etapa_id) || {}).tipo;
+      return tipo === "aberta" || (tipo === "perdida" && !!o.data_retorno && o.data_retorno >= somarDiasIso(hoje, -7));
+    });
+  }
+
   // Avisos do funil comercial, calculados na hora (follow-up, nutrição, reativação, sazonal).
   function avisosComerciais(hoje, doDia, lista, agoraIso) {
     if (!oportunidadesDisponivel) return;
@@ -28225,10 +28238,11 @@ ${botao}
 
     // reativação de cliente antigo: pula marca com campanha em produção (já fechou de novo)
     // ou com oportunidade aberta (a conversa já está rolando e o follow-up cuida)
-    const comConversaAberta = new Set(oportunidadesCache.filter(oportunidadeAberta).map((o) => o.empresa_id));
+    // (só calcula com as campanhas carregadas: sem elas toda marca pareceria sem campanha)
+    if (!contratosCache.length) return;
     empresasCache
       .filter((e) => !e.optout && e.proxima_reativacao && e.proxima_reativacao <= hoje && e.proxima_reativacao >= limiteJanela)
-      .filter((e) => statusEfetivoEmpresa(e) !== "Ativo" && !comConversaAberta.has(e.id))
+      .filter((e) => !reativacaoBloqueada(e))
       .forEach((e) => {
         const toque = e.reativacao_toque || 0;
         const modelo = toque === 0 ? "REAT-7" : toque === 1 ? "REAT-30" : "REAT-CHECK";
@@ -28397,7 +28411,7 @@ ${botao}
       }
       if (n.tipo === "reativacao" && empresasCache.length) {
         const emp = empresasCache.find((e) => e.id === d.id);
-        return !emp || !emp.proxima_reativacao || emp.proxima_reativacao > (n.dia || hojeIso());
+        return !emp || !emp.proxima_reativacao || emp.proxima_reativacao > (n.dia || hojeIso()) || (contratosCache.length > 0 && reativacaoBloqueada(emp));
       }
       if (n.tipo === "receber" && financasDisponivel && receitasCache.length) return !recebimentosEmAberto().some((r) => r.chave === d.chave && (!n.dia || r.data === n.dia));
       if (n.tipo === "pagar" && financasDisponivel && despesasFinCache.length) {
