@@ -54,18 +54,26 @@ a{color:inherit;}
 
 /* progresso */
 .trilho{position:relative;display:flex;justify-content:space-between;gap:6px;overflow-x:auto;padding:4px 2px 18px;margin-bottom:34px;border-bottom:1px solid var(--linha);}
-.trilho::before{content:"";position:absolute;left:36px;right:36px;top:21px;height:4px;border-radius:4px;background:var(--linha);}
-.passo{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:86px;text-align:center;}
-.bola{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9rem;color:#fff;background:#d2d2d7;box-shadow:0 0 0 5px #fff;}
-.passo.amarelo .bola{background:#e9a823;} .passo.vermelho .bola{background:#d9483b;} .passo.verde .bola{background:var(--verde);}
-.passo b{margin-top:6px;font-size:.82rem;} .passo small{font-size:.72rem;color:var(--tinta-suave);white-space:nowrap;}
+.trilho::before{content:"";position:absolute;left:46px;right:46px;top:39px;height:4px;border-radius:4px;background:var(--linha);}
+.passo{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:92px;text-align:center;}
+/* bolinha no estilo ícone 3D: halo pastel + ícone em degradê com brilho e detalhe dourado */
+.bola{--h1:#FBF9F6;--h2:#EEE9E2;--sombra:rgba(120,105,90,.22);position:relative;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 30%,var(--h1),var(--h2) 78%);box-shadow:0 0 0 6px #fff,inset 0 -6px 12px rgba(255,255,255,.7);transition:transform .2s ease;}
+.bola svg{width:40px;height:40px;overflow:visible;filter:drop-shadow(0 6px 6px var(--sombra));}
+.passo.verde .bola{--h1:#F1FBF5;--h2:#D7F2E2;--sombra:rgba(31,154,90,.35);}
+.passo.amarelo .bola{--h1:#FFF8EC;--h2:#FFE6C2;--sombra:rgba(242,135,28,.38);}
+.passo.vermelho .bola{--h1:#FFF3F2;--h2:#FFDCDA;--sombra:rgba(224,70,76,.35);}
+.passo.inicio .bola{--h1:#F7F4FF;--h2:#E7E0FF;--sombra:rgba(108,77,240,.3);}
+.passo:not(.verde):not(.amarelo):not(.vermelho):not(.inicio) .bola svg{opacity:.75;}
+.selo-bola{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:.7rem;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.12);}
+.passo.verde .selo-bola{color:#1F9A5A;} .passo.vermelho .selo-bola{color:#E0464C;}
+.passo b{margin-top:8px;font-size:.82rem;} .passo small{font-size:.72rem;color:var(--tinta-suave);white-space:nowrap;}
 
 .trilho a.passo{text-decoration:none;color:inherit;border-radius:14px;padding:2px 0;}
-.trilho a.passo:hover .bola{transform:scale(1.08);}
-.bola{transition:transform .15s ease;}
+.trilho a.passo:hover .bola{transform:translateY(-3px) scale(1.06);}
 .passo.aqui b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;}
-.passo.inicio .bola{background:#fff;color:var(--tinta);border:2px solid var(--linha);box-shadow:0 0 0 5px #fff;}
-.passo.inicio.aqui .bola{background:var(--tinta);color:#fff;border-color:var(--tinta);}
+.passo.aqui .bola{box-shadow:0 0 0 6px #fff,0 0 0 8px var(--h2),inset 0 -6px 12px rgba(255,255,255,.7);}
+@media (prefers-reduced-motion: reduce){.bola{transition:none;}}
 .voltar{display:inline-flex;align-items:center;gap:6px;margin:0 0 18px;font-size:.88rem;font-weight:600;color:var(--tinta-suave);text-decoration:none;}
 .voltar:hover{color:var(--tinta);}
 .vista h2.titulo-vista{margin:0 0 4px;font-size:1.6rem;font-weight:700;letter-spacing:-.02em;}
@@ -152,6 +160,14 @@ a.etapa:hover{background:#ececf0;}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="g-cinza" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCD4CA"/><stop offset="1" stop-color="#B3A89C"/></linearGradient>
+<linearGradient id="g-verde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FE0A0"/><stop offset="1" stop-color="#1F9A5A"/></linearGradient>
+<linearGradient id="g-amarelo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC56B"/><stop offset="1" stop-color="#F2871C"/></linearGradient>
+<linearGradient id="g-vermelho" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9C92"/><stop offset="1" stop-color="#E0464C"/></linearGradient>
+<linearGradient id="g-inicio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B49CFF"/><stop offset="1" stop-color="#6C4DF0"/></linearGradient>
+<linearGradient id="g-ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#F5B027"/></linearGradient>
+</defs></svg>
 <div class="pagina">
   <header class="topo" id="topo"><span class="marca-nome">Nossas campanhas</span></header>
   <div id="conteudo"><div class="estado"><b>Carregando…</b></div></div>
@@ -222,6 +238,21 @@ a.etapa:hover{background:#ececf0;}
     return lista.length > 1 ? [pior[0], prontos + " de " + lista.length + " prontos"] : pior;
   }
 
+  // ---------- ícones 3D das bolinhas (degradê da cor da etapa + detalhe dourado) ----------
+  var ICONES = {
+    inicio: '<path d="M8 22.5 24 9l16 13.5V37a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="G"/><rect x="19.5" y="27" width="9" height="14" rx="3" fill="url(#g-ouro)"/>',
+    contrato: '<rect x="10" y="6" width="25" height="33" rx="5" fill="G"/><rect x="15" y="14" width="15" height="3" rx="1.5" fill="#fff" opacity=".6"/><rect x="15" y="21" width="10" height="3" rx="1.5" fill="#fff" opacity=".6"/><circle cx="34" cy="35" r="7.5" fill="url(#g-ouro)"/><circle cx="34" cy="35" r="3" fill="#fff" opacity=".7"/>',
+    briefing: '<rect x="10" y="9" width="28" height="32" rx="5" fill="G"/><rect x="17" y="5" width="14" height="9" rx="4" fill="url(#g-ouro)"/><rect x="16" y="21" width="16" height="3" rx="1.5" fill="#fff" opacity=".6"/><rect x="16" y="28" width="11" height="3" rx="1.5" fill="#fff" opacity=".6"/>',
+    produto: '<rect x="9" y="18" width="30" height="22" rx="4" fill="G"/><rect x="7" y="11" width="34" height="10" rx="3.5" fill="G"/><rect x="7" y="11" width="34" height="10" rx="3.5" fill="#fff" opacity=".22"/><rect x="20" y="11" width="8" height="29" rx="2" fill="url(#g-ouro)"/>',
+    roteiros: '<g transform="rotate(40 24 24)"><rect x="18.5" y="4" width="11" height="30" rx="3.5" fill="G"/><rect x="18.5" y="9" width="11" height="5" fill="url(#g-ouro)"/><path d="M18.5 33h11L24 43z" fill="#FBDDB5"/><path d="M22.4 39.5h3.2L24 43z" fill="#5B4A3E"/></g>',
+    aprovacao: '<path d="M17 20.5 23.5 8.2c1.5-2.9 6.2-1.6 5.8 1.9L28.4 18H37a4 4 0 0 1 3.9 4.8l-2.6 13A4 4 0 0 1 34.4 39H17z" fill="G"/><rect x="7" y="19" width="9" height="21" rx="3" fill="url(#g-ouro)"/>',
+    postagem: '<path d="M5 22.5 42 6l-9.5 35.5-9.3-11.7z" fill="G"/><path d="m23.2 29.8 18.8-23.8-21.6 20.7z" fill="#fff" opacity=".28"/><circle cx="13" cy="38" r="4.5" fill="url(#g-ouro)"/>',
+  };
+  function icone(id, cor) {
+    return '<svg viewBox="0 0 48 48" aria-hidden="true">' + (ICONES[id] || ICONES.inicio).replace(/fill="G"/g, 'fill="url(#g-' + cor + ')"') +
+      '<ellipse cx="17" cy="14" rx="7" ry="3.2" fill="#fff" opacity=".35" transform="rotate(-25 17 14)"/></svg>';
+  }
+
   // ---------- navegação: #campanha/vista (o voltar do navegador funciona) ----------
   var vista = "";
   function lerHash() {
@@ -256,9 +287,11 @@ a.etapa:hover{background:#ececf0;}
     if (vista && vista !== "extras" && !nomes[vista]) vista = "";
 
     var trilho = '<nav class="trilho" aria-label="Etapas da campanha">' +
-      '<a class="passo inicio' + (!vista ? " aqui" : "") + '" href="' + link("") + '"' + (!vista ? ' aria-current="page"' : "") + '><span class="bola">⌂</span><b>Início</b><small>resumo</small></a>' +
-      passos.map(function (p, i) {
-        return '<a class="passo ' + p[2][0] + (vista === p[0] ? " aqui" : "") + '" href="' + esc(destino(p[0], k)) + '"' + (vista === p[0] ? ' aria-current="page"' : "") + '><span class="bola">' + (p[2][0] === "verde" ? "✓" : p[2][0] === "vermelho" ? "!" : i + 1) + "</span><b>" + p[1] + "</b><small>" + esc(p[2][1]) + "</small></a>"; }).join("") + "</nav>";
+      '<a class="passo inicio' + (!vista ? " aqui" : "") + '" href="' + link("") + '"' + (!vista ? ' aria-current="page"' : "") + '><span class="bola">' + icone("inicio", "inicio") + '</span><b>Início</b><small>resumo</small></a>' +
+      passos.map(function (p) {
+        var cor = p[2][0];
+        var selo = cor === "verde" ? '<i class="selo-bola">✓</i>' : cor === "vermelho" ? '<i class="selo-bola">!</i>' : "";
+        return '<a class="passo ' + cor + (vista === p[0] ? " aqui" : "") + '" href="' + esc(destino(p[0], k)) + '"' + (vista === p[0] ? ' aria-current="page"' : "") + '><span class="bola">' + icone(p[0], cor || "cinza") + selo + "</span><b>" + p[1] + "</b><small>" + esc(p[2][1]) + "</small></a>"; }).join("") + "</nav>";
 
     var topo = (!vista ? '<section class="cabeca"><div class="eyebrow">' + esc(dados.marca) + " × " + esc(CRIADORA) + "</div><h1>Tudo das nossas campanhas, num lugar só.</h1>" +
         '<p class="sub">Clique em cada etapa pra abrir. Esta página fica ativa até ' + dataBr(dados.expira_em) + " e renova a cada uso.</p></section>" : '<div style="height:26px"></div>') +
