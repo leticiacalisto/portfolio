@@ -5868,7 +5868,7 @@
               <button type="button" class="btn-acao-op" id="precSalvarOp">Salvar na oportunidade</button>
               <button type="button" class="prosp-link" id="precLimpar">Começar de novo</button>
             </div>
-            <p class="prosp-dica">Salvar coloca o escopo e o valor na oportunidade. Na mensagem, "Já enviei" marca a proposta como enviada e começa os lembretes da proposta.</p>
+            <p class="prosp-dica">Salvar coloca o escopo e o valor na oportunidade e leva o card para Proposta enviada (com os lembretes da proposta). Atualizar um orçamento já salvo leva o card para Em negociação.</p>
           </aside>
         </div>
         </div>
@@ -29628,7 +29628,26 @@ ${botao}
     precPreencherForm();
   });
 
-  async function precSalvarNaOportunidade() {
+  // moverEtapa: o botão Salvar/Atualizar leva o card junto.
+  // Primeiro orçamento salvo = Proposta enviada (com os lembretes da proposta);
+  // orçamento atualizado = Em negociação. Nunca volta o card para trás.
+  function precPatchEtapa(op) {
+    const hoje = hojeIso();
+    const atual = etapaOportunidade(op.etapa_id);
+    const proposta = etapaPorNomeOportunidade("proposta");
+    // ainda antes da Proposta enviada: vai para lá; já lá: o orçamento mudou, vira negociação
+    const jaNaProposta = !!(proposta && atual && atual.ordem >= proposta.ordem);
+    const destino = jaNaProposta ? etapaPorNomeOportunidade("negoc") : proposta;
+    if (!destino || (atual && atual.ordem >= destino.ordem)) return {};
+    if (!jaNaProposta) {
+      const patch = planejarPropostaEnviada(op);
+      delete patch.orcamento;
+      return patch;
+    }
+    return { etapa_id: destino.id, ultimo_contato: hoje, proximo_followup: somarDiasUteis(hoje, 2), proxima_acao: "Retomar a negociação", modelo_sugerido: null };
+  }
+
+  async function precSalvarNaOportunidade(moverEtapa) {
     const op = oportunidadesCache.find((o) => o.id === precOpId);
     if (!op) return null;
     precLerForm();
@@ -29637,9 +29656,11 @@ ${botao}
     if (op.orcamento && op.orcamento.enviado_em) orcamento.enviado_em = op.orcamento.enviado_em;
     const qual = { ...(op.qualificacao || {}) };
     qual.escopo = precResumoEscopo(orcamento);
+    const etapa = moverEtapa ? precPatchEtapa(op) : {};
+    if (etapa.proposta_enviada_em && !orcamento.enviado_em) orcamento.enviado_em = etapa.proposta_enviada_em;
     const { error } = await Auth.sb
       .from("oportunidades")
-      .update({ orcamento, valor_estimado: c.total, servico_interesse: qual.escopo, qualificacao: qual, updated_at: new Date().toISOString() })
+      .update({ ...etapa, orcamento, valor_estimado: c.total, servico_interesse: qual.escopo, qualificacao: qual, updated_at: new Date().toISOString() })
       .eq("id", op.id);
     if (error) throw error;
     await recarregarOportunidades();
@@ -29654,7 +29675,7 @@ ${botao}
     comFila("prec-salvar", async () => {
       const botao = document.getElementById("precSalvarOp");
       try {
-        await precSalvarNaOportunidade();
+        await precSalvarNaOportunidade(true);
         botao.textContent = "Salvo!";
         setTimeout(precRenderResumo, 1400);
       } catch (erro) {
