@@ -107,6 +107,11 @@
     const h = hoje(), em3 = isoDe(new Date(Date.now() + 3 * 864e5));
     const iniMes = new Date(ini.getFullYear(), ini.getMonth(), 1).toISOString(), mesIso = mesAtual() + "-01";
     if (window.brainstorm) { try { await window.brainstorm.carregar(); } catch (e) {} }
+    // etapas abertas do funil (a coluna texto "etapa" é antiga e fica "Lead": vale a etapa_id)
+    const etapasR = await seguro(sb.from("oportunidades_etapas").select("id,nome,tipo"));
+    const etapasAbertas = ((etapasR && etapasR.data) || []).filter((e) => e.tipo === "aberta");
+    const idsAbertas = etapasAbertas.length ? etapasAbertas.map((e) => e.id) : ["00000000-0000-0000-0000-000000000000"];
+    const nomeEtapa = Object.fromEntries(etapasAbertas.map((e) => [e.id, e.nome]));
     const [ig, yt, tk, central, pautas, fila, pubErros, pubFeitos, pubMes, bot, coment, leads, melhor, followups, emails, emailsMes, emailErros, prazos, entregas, token,
       feitosMes, oportAbertas, oportMes, receitasAbertas, receitasPagas] = await Promise.all([
       seguro(sb.from("ig_conta_diaria").select("dia,seguidores,entraram,sairam,alcance").order("dia", { ascending: false }).limit(40)),
@@ -122,7 +127,7 @@
       seguro(sb.from("ig_comentarios").select("comment_id", { count: "exact", head: true }).gte("ts", sete).or("respondido.is.null,respondido.eq.false").or("ignorado.is.null,ignorado.eq.false")),
       seguro(sb.from("ig_leads").select("ig_user_id", { count: "exact", head: true }).gte("created_at", sete)),
       seguro(sb.from("ig_posts").select("media_id,publicado_em,formato,alcance,legenda").gte("publicado_em", quinze).order("alcance", { ascending: false, nullsFirst: false }).limit(1)),
-      seguro(sb.from("oportunidades").select("id,contato,proximo_followup,etapa").lte("proximo_followup", h).is("motivo_perda", null).neq("etapa", "Fechado").order("proximo_followup", { ascending: true }).limit(30)),
+      seguro(sb.from("oportunidades").select("id,contato,proximo_followup,etapa_id").lte("proximo_followup", h).is("motivo_perda", null).in("etapa_id", idsAbertas).order("proximo_followup", { ascending: true }).limit(30)),
       seguro(sb.from("disparo_envios").select("id", { count: "exact", head: true }).eq("status", "enviado").gte("enviado_em", sete)),
       seguro(sb.from("disparo_envios").select("id", { count: "exact", head: true }).eq("status", "enviado").gte("enviado_em", iniMes)),
       seguro(sb.from("disparo_envios").select("id", { count: "exact", head: true }).not("erro", "is", null).gte("created_at", sete)),
@@ -130,7 +135,7 @@
       seguro(sb.from("entregas").select("id", { count: "exact", head: true }).eq("status", "aguardando")),
       seguro(sb.from("ig_token_status").select("last_ok,last_error,expires_at").limit(1)),
       seguro(sb.from("quadro_cards").select("id,prazo,concluido_em").gte("concluido_em", iniMes).limit(300)),
-      seguro(sb.from("oportunidades").select("id", { count: "exact", head: true }).is("motivo_perda", null).neq("etapa", "Fechado")),
+      seguro(sb.from("oportunidades").select("id", { count: "exact", head: true }).is("motivo_perda", null).in("etapa_id", idsAbertas)),
       seguro(sb.from("oportunidades").select("id", { count: "exact", head: true }).gte("created_at", iniMes)),
       seguro(sb.from("financas_receitas").select("*").neq("status", "Pago").limit(400)),
       seguro(sb.from("financas_receitas").select("*").eq("status", "Pago").gte("pago_em", mesIso).limit(400)),
@@ -151,7 +156,7 @@
     let metaFat = 0; try { if (ponte && ponte.metaReceitaDoMes) metaFat = Number(ponte.metaReceitaDoMes(mesAtual())) || 0; } catch (e) {}
     DADOS = {
       ig: igRows, yt: d(yt), tk: d(tk), central: d(central)[0] || null, pautas: (pautas && pautas.data) || null, fila: d(fila), pubErros: d(pubErros), pubFeitos: c(pubFeitos), pubMes: c(pubMes),
-      bot: c(bot), coment: c(coment), leads: c(leads), melhor: d(melhor)[0] || null, followups: d(followups), emails: c(emails), emailsMes: c(emailsMes), emailErros: c(emailErros),
+      bot: c(bot), coment: c(coment), leads: c(leads), melhor: d(melhor)[0] || null, followups: d(followups).map((o) => ({ ...o, etapa: nomeEtapa[o.etapa_id] || "" })), emails: c(emails), emailsMes: c(emailsMes), emailErros: c(emailErros),
       prazos: d(prazos), entregas: c(entregas), token: d(token)[0] || null, lidoEm: new Date(),
       entreguesMes: fm.length, noPrazoPct: fm.length ? Math.round((noPrazo / fm.length) * 100) : null,
       oportAbertas: c(oportAbertas), oportMes: c(oportMes), vencidas, aReceber30, recebidoMes, metaFat,
