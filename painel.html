@@ -21,7 +21,8 @@
 <link rel="stylesheet" href="css/instagram.css?v=2026121202">
 <link rel="stylesheet" href="css/publicacao.css?v=2026121301">
 <link rel="stylesheet" href="css/linha-do-tempo.css?v=2026121305">
-<link rel="stylesheet" href="css/escritorio.css?v=2026121301">
+<link rel="stylesheet" href="css/escritorio.css?v=2026121601">
+<link rel="stylesheet" href="css/escritorio-jogo.css?v=2026121601">
 <!-- SheetJS: só usado pra exportar a tabela de Marcas em .xlsx -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -33073,6 +33074,11 @@ ${videos}`;
     },
     aplicarSeguidoresAuto,
     aviso: mostrarAviso,
+    // usados pelo Escritório (tarefas da assistente e progresso do jogo)
+    cfgLer: (chave, padrao) => cfgLer(chave, padrao),
+    cfgGravar: (chave, valor) => cfgGravar(chave, valor),
+    redesenharTarefas: () => { try { renderizarTarefasPagina(); } catch (e) {} },
+    metaReceitaDoMes: (mes) => metaReceitaDoMes(mes),
   };
   document.dispatchEvent(new Event("painel-ponte-pronta"));
 
@@ -34476,6 +34482,6 @@ ${videos}`;
 <script src="js/publicacao-painel.js?v=2026121601"></script>
 <script src="js/tiktok-estrategia.js?v=2026121102"></script>
 <script src="js/youtube-estrategia.js?v=2026121202"></script>
-<script src="js/escritorio.js?v=2026121301"></script>
+<script src="js/escritorio.js?v=2026121601"></script>
 </body>
 </html>
