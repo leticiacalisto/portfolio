@@ -1,0 +1,54 @@
+/* ===== Aba Finanças > Notas fiscais (js/notas-fiscais.js) ===== */
+#painel-fin-notas .nf-topo{ display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+#painel-fin-notas .nf-cartoes{ grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 700px){ #painel-fin-notas .nf-cartoes{ grid-template-columns: 1fr; } }
+#painel-fin-notas .tabela-contratos th{ background:none; border:none; font-size:.68rem; text-transform:uppercase; letter-spacing:.07em; color:#9A8CC4; padding:8px 14px; }
+#painel-fin-notas .tabela-contratos td{ border:none; border-top:1px solid rgba(120,100,180,.08); padding:11px 14px; vertical-align:middle; }
+#painel-fin-notas .tabela-contratos tbody tr{ cursor:default; }
+#painel-fin-notas .tabela-contratos tbody tr:hover{ background:rgba(155,131,226,.07); }
+#painel-fin-notas .painel-quadro-secao{ margin-bottom:22px; }
+
+.nf-ambiente{ font-size:.72rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:5px 12px; border-radius:999px; }
+.nf-ambiente.teste{ background:#FFF4DC; color:#8A6414; }
+.nf-ambiente.producao{ background:#E3F3EA; color:#2D7A4F; }
+
+.nf-alerta{ background:#F6F3FC; color:#4B3A86; border-radius:12px; padding:12px 16px; font-size:.86rem; margin-bottom:18px; }
+.nf-alerta a{ font-weight:600; }
+.nf-alerta-erro{ background:#FCEDEC; color:#8E2F27; }
+
+.nf-status{ display:inline-block; font-size:.72rem; font-weight:600; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+.nf-st-rascunho{ background:#EEF0F1; color:#4A443C; }
+.nf-st-emitida{ background:#E3F3EA; color:#2D7A4F; }
+.nf-st-erro{ background:#FCEDEC; color:#C4453C; }
+.nf-st-verificar{ background:#FFF4DC; color:#8A6414; }
+.nf-st-cancelada{ background:#EEE; color:#888; text-decoration:line-through; }
+.nf-st-externa{ background:#EEF0F1; color:#4A443C; }
+.nf-tag-teste{ font-size:.64rem; font-weight:700; text-transform:uppercase; color:#8A6414; margin-left:6px; }
+.nf-msg{ font-size:.74rem; color:#C4453C; margin-top:4px; max-width:340px; }
+.nf-sub{ font-size:.74rem; color:var(--texto-suave); white-space:nowrap; }
+.nf-vazio{ color:var(--texto-suave); font-size:.88rem; padding:6px 2px; }
+.nf-carregando{ color:var(--texto-suave); }
+
+.nf-acoes{ text-align:right; white-space:nowrap; }
+.nf-acoes > *{ margin-left:6px; }
+.nf-btn-link{ background:none; border:none; font:inherit; font-size:.78rem; font-weight:600; color:#6B5BA8; cursor:pointer; padding:4px 6px; }
+.nf-btn-link:hover{ text-decoration:underline; }
+.nf-perigo{ color:#C4453C; }
+
+.nf-modal textarea{ width:100%; resize:vertical; }
+.nf-linha2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width: 560px){ .nf-linha2{ grid-template-columns:1fr; } .nf-acoes{ white-space:normal; } }
+.nf-dica{ font-size:.78rem; color:var(--texto-suave); margin:10px 0 0; line-height:1.45; }
+.nf-dica code{ background:#F3F0F9; padding:1px 5px; border-radius:5px; font-size:.76rem; }
+.nf-sec{ font-family:var(--fonte-impacto); font-weight:600; font-size:1rem; margin:22px 0 4px; }
+.nf-modal input[type=file]{ margin-top:10px; }
+#cfPfxSaida{ margin-top:10px; display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+#cfPfxSaida textarea{ font-family:monospace; font-size:.7rem; }
+.nf-diag{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px; font-size:.82rem; }
+.nf-btn-perigo{ background:#C4453C !important; border-color:#C4453C !important; }
+#painel-fin-notas .tabela-cheia-wrap{ height:auto; min-height:0; max-height:none; overflow-x:auto; overflow-y:visible; }
+#painel-fin-notas .nf-tabela{ width:100%; }
+#painel-fin-notas .nf-msg{ max-width:260px; white-space:normal; }
+#painel-fin-notas .nf-tabela td, #painel-fin-notas .nf-tabela th{ white-space:normal; }
+#painel-fin-notas .nf-tabela td.nf-acoes{ text-align:right; }
+#painel-fin-notas .nf-tabela td.nf-acoes > *{ margin:2px 0 2px 6px; }

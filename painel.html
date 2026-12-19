@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="css/linha-do-tempo.css?v=2026121305">
 <link rel="stylesheet" href="css/escritorio.css?v=2026121601">
 <link rel="stylesheet" href="css/escritorio-jogo.css?v=2026121601">
+<link rel="stylesheet" href="css/notas-fiscais.css?v=2026121901">
 <!-- SheetJS: só usado pra exportar a tabela de Marcas em .xlsx -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -4782,6 +4783,12 @@
         </svg>
         <span class="rotulo-item">Fluxo de Caixa</span>
       </button>
+      <button class="item-nav item-pagina" data-tab="fin-notas">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3h9l3 3v15l-2.5-1.5L13 21l-2.5-1.5L8 21l-2-1.5V3z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/>
+        </svg>
+        <span class="rotulo-item">Notas fiscais</span>
+      </button>
       <button class="item-nav item-pagina" data-link="empresa.html" title="Abre a página da empresa (as duas frentes juntas)">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-6h6v6"/><line x1="9" y1="11" x2="9.01" y2="11"/><line x1="15" y1="11" x2="15.01" y2="11"/>
@@ -5393,6 +5400,11 @@
     </section>
 
     <!-- ===================== SEÇÃO: FINANÇAS ===================== -->
+    <!-- ===================== ABA: NOTAS FISCAIS (js/notas-fiscais.js) ===================== -->
+    <section id="painel-fin-notas" class="painel-aba" hidden>
+      <div id="nfConteudo"></div>
+    </section>
+
     <section id="painel-fin-resultados" class="painel-aba" hidden>
       <div id="avisoMigracaoResultados" class="aviso-migracao-fluxo" hidden>Falta rodar <strong>js/financas-resultados-setup.sql</strong> no Supabase (SQL Editor) pra liberar despesa fixa com data de encerramento e depreciação de infraestrutura. Até lá, dá pra ver as tabelas, mas não lançar despesa da empresa por esta janela.</div>
 
@@ -8438,6 +8450,7 @@
     "gp-quadro": "Produção",
     "fin-resultados": "Resultados",
     "fin-fluxo-caixa": "Fluxo de Caixa",
+    "fin-notas": "Notas fiscais",
     "comercial-oportunidades": "Oportunidades",
     "comercial-empresas": "Marcas",
     "comercial-modelos": "Modelos",
@@ -34504,5 +34517,6 @@ ${videos}`;
 <script src="js/tiktok-estrategia.js?v=2026121102"></script>
 <script src="js/youtube-estrategia.js?v=2026121202"></script>
 <script src="js/escritorio.js?v=2026121601"></script>
+<script src="js/notas-fiscais.js?v=2026121901"></script>
 </body>
 </html>
