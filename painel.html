@@ -18,11 +18,21 @@
 <!-- Supabase carregado por CDN, seguido do nosso auth.js -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/gente.js?v=2026122301"></script>
+<script src="js/bichos.js?v=2026122301"></script>
+<script src="js/luma.js?v=2026122301"></script>
+<script src="js/gente-prontas.js?v=2026122301"></script>
+<script src="js/humano.js?v=2026122301"></script>
+<script src="js/escritorio-moedas.js?v=2026122301"></script>
+<script src="js/escritorio-paineis.js?v=2026122301"></script>
 <link rel="stylesheet" href="css/instagram.css?v=2026121202">
 <link rel="stylesheet" href="css/publicacao.css?v=2026121301">
 <link rel="stylesheet" href="css/linha-do-tempo.css?v=2026121305">
 <link rel="stylesheet" href="css/escritorio.css?v=2026121601">
 <link rel="stylesheet" href="css/escritorio-jogo.css?v=2026121601">
+<link rel="stylesheet" href="css/escritorio-tela.css?v=2026122301">
+<link rel="stylesheet" href="css/escritorio-gente.css?v=2026122301">
+<link rel="stylesheet" href="css/escritorio-meu.css?v=2026122301">
 <!-- SheetJS: só usado pra exportar a tabela de Marcas em .xlsx -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -5057,7 +5067,7 @@
           </div>
           <div class="cartao-alerta alerta-azul">
             <h3>Follow-ups pendentes <button type="button" class="seta-cartao-alerta" data-ir-aba="comercial-oportunidades" title="Ir para Oportunidades" aria-label="Ir para Oportunidades"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button></h3>
-            <p class="alerta-vazio">Em construção.</p>
+            <div id="alertaFollowups"><p class="alerta-vazio">Carregando…</p></div>
           </div>
         </aside>
       </div>
@@ -33064,6 +33074,8 @@ ${videos}`;
   // criar o vídeo de uma ideia na Produção (aparece também no Calendário, por ser
   // formato Post), abrir esse vídeo e repassar os seguidores automáticos.
   window.painelPonte = {
+    // usado pelo livro de conquistas do Escritório
+    conquistas: () => calcularConquistas(),
     async criarPostDeIdeia({ titulo, descricao }) {
       await cargaQuadro;
       const coluna = colunasCache[0];
@@ -34503,6 +34515,6 @@ ${videos}`;
 <script src="js/publicacao-painel.js?v=2026121601"></script>
 <script src="js/tiktok-estrategia.js?v=2026121102"></script>
 <script src="js/youtube-estrategia.js?v=2026121202"></script>
-<script src="js/escritorio.js?v=2026121601"></script>
+<script src="js/escritorio.js?v=2026122301"></script>
 </body>
 </html>

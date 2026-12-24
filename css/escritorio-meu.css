@@ -1,0 +1,5 @@
+/* ajustes só do painel da Letícia */
+body:not(:has(.item-nav[data-tab="escritorio"].ativo)) .jogo-moedas{display:none}
+button.hud-busto:after{display:none}
+.hud-jorn textarea{width:100%;box-sizing:border-box}
+.hud-jorn .jg-sub{margin-top:16px}
