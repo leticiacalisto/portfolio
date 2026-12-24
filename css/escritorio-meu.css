@@ -3,3 +3,11 @@ body:not(:has(.item-nav[data-tab="escritorio"].ativo)) .jogo-moedas{display:none
 button.hud-busto:after{display:none}
 .hud-jorn textarea{width:100%;box-sizing:border-box}
 .hud-jorn .jg-sub{margin-top:16px}
+/* 24/12, pedido da Letícia: ninguém balança. Parado, o agente só respira bem de leve e pisca; o gingado fica só pra quem está andando */
+.esc-bob{animation:melRespira 4.6s ease-in-out infinite}
+@keyframes melRespira{50%{transform:scaleY(1.012)}}
+.busto .g-cab,.busto .g-bicho,.busto.h3 .h3-todo{animation:melRespira 4.6s ease-in-out infinite}
+.busto .g-rabo{animation:none}
+.falando .busto .g-cab,.falando .g-bicho,.falando .busto .g-bicho,.falando .busto.h3 .h3-todo{animation:melFala 1.3s ease-in-out infinite}
+@keyframes melFala{50%{transform:translateY(-1.5px)}}
+@media(prefers-reduced-motion:reduce){.esc-bob,.busto *{animation:none!important}}
