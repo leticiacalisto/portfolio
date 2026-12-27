@@ -18,6 +18,8 @@
   const STATUS = { rascunho: "Rascunho", agendado: "Agendado", publicando: "Publicando", publicado: "Publicado", parcial: "Saiu em parte", erro: "Deu erro" };
   const EST_REDE = { pendente: "na fila", processando: "processando", enviando: "enviando", ok: "ok", erro: "erro" };
   const LIMITE_LEGENDA = 2200;
+  // Reel de teste (opcoes.ig_teste: "" | MANUAL | SS_PERFORMANCE): só quem não segue vê
+  const ehTeste = (p) => !!(p.opcoes && p.opcoes.ig_teste) && p.formato === "reel" && (p.redes || []).includes("ig");
   const AVISO_MB = 50;
 
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -132,7 +134,7 @@
       const redes = (p.redes || []).map((r) => {
         const st = (p.resultado && p.resultado[r] && p.resultado[r].status) || "pendente";
         const link = p.resultado && p.resultado[r] && p.resultado[r].link;
-        const txt = REDES[r] + (p.status === "rascunho" || p.status === "agendado" ? "" : ": " + EST_REDE[st]);
+        const txt = REDES[r] + (r === "ig" && ehTeste(p) ? " (teste)" : "") + (p.status === "rascunho" || p.status === "agendado" ? "" : ": " + EST_REDE[st]);
         return link ? '<a class="lb-tag" href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(txt) + " ↗</a>" : '<span class="lb-tag">' + esc(txt) + "</span>";
       }).join("");
       const quando = p.status === "publicado" ? "publicado " + dataHora(p.publicado_em) : p.status === "rascunho" ? "rascunho" : dataHora(p.agendado_para);
@@ -260,7 +262,7 @@
     const daqui1h = new Date(Date.now() + 3600 * 1000);
     return {
       id: null, status: "rascunho", titulo_interno: "", redes: ["ig"], formato: "reel", legenda: "", yt_titulo: "",
-      opcoes: { ig_feed: true, ig_collab: "", yt_privacidade: "public", tk_modo: "rascunho", tk_privacidade: "" },
+      opcoes: { ig_feed: true, ig_teste: "", ig_collab: "", yt_privacidade: "public", tk_modo: "rascunho", tk_privacidade: "" },
       midias: [], capa_url: null, resultado: {}, serie: "",
       card_id: null, card_titulo: "",
       quando: "agendar",
@@ -409,8 +411,13 @@
     let ajustes = "";
     if (tem("ig") && d.formato !== "story") {
       ajustes += '<div class="pub-sub"><h5>Instagram</h5>' +
-        (d.formato === "reel" ? '<div class="igp-linha"><button type="button" class="lb-chave' + (d.opcoes.ig_feed !== false ? " ligada" : "") + '" data-pe="ig-feed"' + ro + '></button><span>Mostrar o Reel no feed também</span></div>' : "") +
-        '<div class="lb-campo igp-campo"><label>Collab (até 3 @, separados por vírgula)</label><input data-campo="ig_collab" value="' + esc(d.opcoes.ig_collab) + '" placeholder="@marca"' + ro + "></div></div>";
+        (d.formato === "reel" ? '<div class="igp-linha"><button type="button" class="lb-chave' + (ehTeste(d) ? " ligada" : "") + '" data-pe="ig-teste" aria-label="Reel de teste" aria-pressed="' + ehTeste(d) + '"' + ro + '></button><span>Reel de teste (só quem não te segue vê)</span></div>' : "") +
+        (ehTeste(d) ? '<div class="lb-campo igp-campo"><label for="pubTeste">Depois do teste</label><select id="pubTeste" data-campo="ig_teste"' + ro + ">" +
+          '<option value="MANUAL"' + (d.opcoes.ig_teste === "MANUAL" ? " selected" : "") + ">Eu decido no app se vai pro perfil</option>" +
+          '<option value="SS_PERFORMANCE"' + (d.opcoes.ig_teste === "SS_PERFORMANCE" ? " selected" : "") + ">Vai pro perfil sozinho, se for bem</option></select>" +
+          '<p class="lb-dica">Reel de teste vai sem collab.' + (tem("yt") || tem("tk") ? " O teste vale só no Instagram: nas outras redes marcadas o vídeo segue normal." : "") + "</p></div>" : "") +
+        (d.formato === "reel" && !ehTeste(d) ? '<div class="igp-linha"><button type="button" class="lb-chave' + (d.opcoes.ig_feed !== false ? " ligada" : "") + '" data-pe="ig-feed"' + ro + '></button><span>Mostrar o Reel no feed também</span></div>' : "") +
+        (ehTeste(d) ? "" : '<div class="lb-campo igp-campo"><label>Collab (até 3 @, separados por vírgula)</label><input data-campo="ig_collab" value="' + esc(d.opcoes.ig_collab) + '" placeholder="@marca"' + ro + "></div>") + "</div>";
     }
     if (tem("yt")) {
       ajustes += '<div class="pub-sub"><h5>YouTube Shorts</h5>' +
@@ -576,6 +583,7 @@
     if (c === "yt_privacidade") d.opcoes.yt_privacidade = el.value;
     else if (c === "serie") { d.serie = el.value; desenharForm(); }
     else if ((c === "data" || c === "hora") && !d.serie) desenharForm();
+    else if (c === "ig_teste") d.opcoes.ig_teste = el.value;
     else if (c === "tk_modo") { d.opcoes.tk_modo = el.value; desenharForm(); }
     else if (el.id === "pubArquivo") { await subir([...el.files]); }
     else if (el.id === "pubCapaArquivo" && el.files[0]) { await subirCapa(el.files[0]); }
@@ -595,6 +603,7 @@
     }
     else if (a === "formato") { d.formato = el.dataset.v; desenharForm(); }
     else if (a === "ig-feed") { d.opcoes.ig_feed = d.opcoes.ig_feed === false; desenharForm(); }
+    else if (a === "ig-teste") { d.opcoes.ig_teste = ehTeste(d) ? "" : "MANUAL"; desenharForm(); }
     else if (a === "quando") { d.quando = el.dataset.v; desenharForm(); }
     else if (a === "tirar-midia") {
       const m = d.midias.splice(+el.dataset.i, 1)[0];

@@ -11,7 +11,7 @@
 // Cada rede guarda o próprio andamento em resultado.<rede>, então se uma
 // falhar as outras seguem, e nada é publicado duas vezes.
 // =====================================================================
-import { checkSchedSecret, db, ENV, graph, json } from "../_shared/ig.ts";
+import { checkSchedSecret, db, ENV, graph, json, TOKEN_FACEBOOK } from "../_shared/ig.ts";
 import { tamanhoArquivo, tokenTikTok, tokenYouTube } from "../_shared/pub.ts";
 import { apagarR2 } from "../_shared/r2.ts";
 
@@ -89,6 +89,19 @@ async function salvar(id: string, res: Record<string, Estado>) {
 // =====================================================================
 // INSTAGRAM (Content Publishing API, mesmo token da DM)
 // =====================================================================
+// Reel de teste (opcoes.ig_teste): só quem NÃO segue vê.
+//   MANUAL          ela decide no app se vai pro perfil
+//   SS_PERFORMANCE  o Instagram leva pro perfil se for bem
+// Vai sempre pela v27.0 (a versão documentada): uma versão antiga poderia
+// ignorar o trial_params e o Reel sairia público.
+const BASE_TESTE = `https://${TOKEN_FACEBOOK ? "graph.facebook.com" : "graph.instagram.com"}/v27.0`;
+function testeReel(p: Post): string | null {
+  const v = p.opcoes?.ig_teste;
+  if (!v || p.formato !== "reel") return null;
+  if (v !== "MANUAL" && v !== "SS_PERFORMANCE") throw new Error("Opção de Reel de teste desconhecida: não publiquei pra não sair público.");
+  return v;
+}
+
 async function passoInstagram(p: Post, e: Estado): Promise<Estado> {
   if (!ENV.IG_TOKEN || !ENV.IG_ACCOUNT_ID) throw new Error("Instagram não conectado: faltam IG_ACCESS_TOKEN e IG_ACCOUNT_ID.");
   const conta = ENV.IG_ACCOUNT_ID;
@@ -97,8 +110,9 @@ async function passoInstagram(p: Post, e: Estado): Promise<Estado> {
 
   // Fase 1: criar os containers
   if (e.status === "pendente") {
+    const teste = testeReel(p);
     const criar = async (corpo: Record<string, unknown>) => {
-      const r = await graph(`/${conta}/media`, "POST", corpo);
+      const r = await graph(`${teste ? BASE_TESTE : ""}/${conta}/media`, "POST", corpo);
       if (!r.ok) throw new Error("Meta recusou: " + (r.error?.error_user_msg || r.error?.message || "erro"));
       return String(r.data.id);
     };
@@ -120,12 +134,14 @@ async function passoInstagram(p: Post, e: Estado): Promise<Estado> {
       corpo = { image_url: m.url, caption: p.legenda };
       if (collab.length) corpo.collaborators = collab;
     } else {
-      corpo = { media_type: "REELS", video_url: m.url, caption: p.legenda, share_to_feed: p.opcoes?.ig_feed !== false };
+      corpo = { media_type: "REELS", video_url: m.url, caption: p.legenda };
+      if (teste) corpo.trial_params = { graduation_strategy: teste };
+      else corpo.share_to_feed = p.opcoes?.ig_feed !== false;
       if (p.capa_url) corpo.cover_url = p.capa_url;                      // capa: imagem dela
       else if (capaMs(p) !== null) corpo.thumb_offset = capaMs(p);      // capa: um momento do vídeo
-      if (collab.length) corpo.collaborators = collab;
+      if (collab.length && !teste) corpo.collaborators = collab;
     }
-    return { status: "processando", fase: "container", container: await criar(corpo) };
+    return { status: "processando", fase: "container", container: await criar(corpo), ...(teste ? { teste } : {}) };
   }
 
   // Fase 2: esperar a Meta processar
@@ -148,11 +164,18 @@ async function passoInstagram(p: Post, e: Estado): Promise<Estado> {
 
   if (e.fase === "container") {
     if (!(await pronto(e.container))) return e;
-    const r = await graph(`/${conta}/media_publish`, "POST", { creation_id: e.container });
+    const r = await graph(`${e.teste ? BASE_TESTE : ""}/${conta}/media_publish`, "POST", { creation_id: e.container });
     if (!r.ok) throw new Error("Meta recusou publicar: " + (r.error?.error_user_msg || r.error?.message));
     const midiaId = String(r.data.id);
     const l = await graph(`/${midiaId}?fields=permalink`);
-    return { status: "ok", id: midiaId, link: l.ok ? l.data.permalink : null };
+    return {
+      status: "ok", id: midiaId, link: l.ok ? l.data.permalink : null,
+      ...(e.teste ? {
+        teste: e.teste,
+        aviso: e.teste === "MANUAL" ? "Saiu como Reel de teste. Se gostar do resultado, leve pro perfil pelo app do Instagram."
+          : "Saiu como Reel de teste. Se for bem, o Instagram leva pro perfil sozinho.",
+      } : {}),
+    };
   }
   return e;
 }
