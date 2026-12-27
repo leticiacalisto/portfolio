@@ -189,7 +189,7 @@
   const novoIdT = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
   // Pautas do radar (central_conteudo "pautas"). Some da lista o que já foi pro
-  // Brainstorm, o que foi descartado (a mesma lista da aba Insights) e o "pra depois".
+  // Brainstorm, o que foi descartado (a mesma lista da aba Radar de pautas) e o "pra depois".
   const CHAVE_DESCARTE = "insPautasDescartadas";
   const descartadas = () => { try { return JSON.parse(localStorage.getItem(CHAVE_DESCARTE) || "[]"); } catch (e) { return []; } };
   function todasPautas() {
@@ -499,7 +499,7 @@
     if (D.central) {
       const dia = isoDe(new Date(D.central.updated_at));
       set("faro", (dia === h ? "Rodei o radar hoje às " + hora(D.central.updated_at) + "." : "A última vez que rodei foi em " + diaCurto(dia) + ".") + (nov ? " Tem " + plural(nov, "pauta nova", "pautas novas") + " pra tu decidir." : " Nenhuma pauta esperando decisão."),
-        dia === h ? ["Li as criadoras da lista", "Atualizei a Central às " + hora(D.central.updated_at)] : [], dia !== h && agora.getHours() >= 9);
+        dia === h ? ["Li as criadoras da lista", "Atualizei as pautas às " + hora(D.central.updated_at)] : [], dia !== h && agora.getHours() >= 9);
     } else set("faro", "Ainda não encontrei a Central.", []);
     if (nov) add("insight", "faro", plural(nov, "pauta nova", "pautas novas") + " no radar. Clica no radar da parede pra decidir.");
 
@@ -1327,8 +1327,8 @@
   }
 
   // ---------- radar de pautas ----------
-  // Virar ideia = o mesmo Salvar da aba Insights (vai pro Brainstorm já etiquetada).
-  // Descartar = a mesma lista de descartadas da aba Insights.
+  // Virar ideia = o mesmo Salvar da aba Radar de pautas (vai pro Brainstorm já etiquetada).
+  // Descartar = a mesma lista de descartadas da aba Radar de pautas.
   function janelaRadar() {
     const todas = todasPautas(), novas = todas.filter((p) => !statusPauta(p)), decididas = todas.filter((p) => statusPauta(p)), faro = ag("faro");
     const ST = { ideia: ["No Brainstorm", "#2D7A4F"], depois: ["Pra depois", "#D9A441"], descartada: ["Descartada", "#9a948c"] };
@@ -1377,7 +1377,7 @@
     interpretar(); ganharXP(a, zerou ? 25 : 5);
     if (zerou) { confete(); toast("Lista zerada! +20 XP de bônus."); }
   }
-  const ROT_ABA = { "gp-quadro": "Produção", "fin-fluxo-caixa": "Fluxo de Caixa", "comercial-oportunidades": "Oportunidades", "comercial-disparos": "Prospecção", "cc-instagram": "Instagram", "cc-tiktok": "TikTok", "cc-youtube": "YouTube", "cc-publicacao": "Publicação", "cc-insights": "Metricool", "cc-brainstorm": "Brainstorm", "cc-linkbio": "Link da bio", "gp-tarefas": "Tarefas", "crm-contratos": "Campanhas", "comercial-empresas": "Marcas", "gp-dashboard": "Dashboard" };
+  const ROT_ABA = { "gp-quadro": "Produção", "fin-fluxo-caixa": "Fluxo de Caixa", "comercial-oportunidades": "Oportunidades", "comercial-disparos": "Prospecção", "cc-instagram": "Instagram", "cc-tiktok": "TikTok", "cc-youtube": "YouTube", "cc-publicacao": "Publicação", "cc-insights": "Radar de pautas", "cc-brainstorm": "Brainstorm", "cc-linkbio": "Link da bio", "gp-tarefas": "Tarefas", "crm-contratos": "Campanhas", "comercial-empresas": "Marcas", "gp-dashboard": "Dashboard" };
   const ABA_DO_ROTULO = { "Link da bio": "cc-linkbio", "Automações": "cc-instagram", "Oportunidades": "comercial-oportunidades", "Finanças": "fin-fluxo-caixa", "Fluxo de Caixa": "fin-fluxo-caixa", "Produção": "gp-quadro", "Publicação": "cc-publicacao", "Brainstorm": "cc-brainstorm", "Instagram": "cc-instagram", "Prospecção": "comercial-disparos", "Marcas": "comercial-empresas", "Campanhas": "crm-contratos", "Tarefas": "gp-tarefas" };
   // números de agora pros passos que têm "medir"
   const MEDIDAS = {

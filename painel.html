@@ -4325,120 +4325,45 @@
     .rot-video-fechar{ right:4px; top:4px; }
   }
 
-  /* ---- Insights (Central de Conteúdo): dados em central_conteudo (js/central-conteudo-setup.sql) ---- */
-  #painel-cc-insights .ins-atualizado{ margin:0 0 16px; font-size:.78rem; color:var(--texto-suave); }
-  #painel-cc-insights .ins-atualizado b{ color:var(--grafite); }
-  #painel-cc-insights .cartoes-fluxo{ margin-bottom:16px; }
-  #painel-cc-insights .valor-cartao-fluxo{ font-size:1.6rem; }
-  .ins-meta{ border:none; border-radius:20px; background: linear-gradient(135deg, #FFF8FB, #F8F5FE); padding:20px 22px; margin-bottom:28px; }
-  .ins-meta .preenchido-meta{ background: linear-gradient(90deg, #F8A9CB, #9B83E2); }
-  .ins-meta .rotulo{ color:#6B46C1; }
-  .ins-meta-num{ font-family:var(--fonte-impacto); font-weight:700; font-size:1.05rem; color:var(--grafite); }
-  .ins-meta-num small{ font-family:var(--fonte-sans); font-weight:500; font-size:.78rem; color:var(--texto-suave); }
-  .ins-serie{ margin-top:14px; }
-  .ins-serie svg{ display:block; width:100%; height:70px; }
-  .ins-serie .leg{ display:flex; justify-content:space-between; font-size:.7rem; color:var(--texto-suave); margin-top:4px; }
-  .ins-cartao-tabela{ padding:8px 10px; }
-  #painel-cc-insights .tabela-contratos td{ vertical-align:middle; }
-  .ins-titulo-post{ white-space:normal; min-width:220px; font-weight:600; }
-  .ins-titulo-post a{ display:block; margin-top:2px; font-size:.72rem; font-weight:600; color:var(--texto-suave); }
-  .ins-sub{ display:block; font-size:.74rem; font-weight:400; color:var(--texto-suave); white-space:normal; }
-  .ins-rede{ display:inline-block; padding:2px 8px; margin-right:4px; border-radius:99px; font-size:.68rem; font-weight:700; background:#F3EFFB; color:#6B46C1; }
-  .ins-rede.tk{ background:#E3F0FD; color:#1F6CB0; }
-  .ins-rede.yt{ background:#FFEADF; color:#C2491D; }
-  .ins-status{ display:inline-block; padding:3px 10px; border-radius:99px; font-size:.72rem; font-weight:700; }
-  .ins-status.ok{ background:#E4F7EC; color:#1B7A45; }
-  .ins-status.wait{ background:#FFF4D2; color:#9A6B00; }
-  .ins-status.draft{ background:#F3F1EF; color:var(--cinza-menu); }
-  .ins-vs{ display:inline-block; padding:3px 9px; border-radius:99px; font-size:.74rem; font-weight:700; }
-  .ins-vs.mais{ background:#E4F7EC; color:#1B7A45; }
-  .ins-vs.menos{ background:#FDEBEA; color:var(--vermelho-erro); }
-  .ins-destaque td{ background:#FFF8FB; }
-  .ins-barras{ display:flex; align-items:flex-end; gap:14px; height:190px; padding-top:22px; position:relative; }
-  .ins-barra{ flex:1; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:6px; }
-  .ins-barra i{ display:block; width:100%; max-width:64px; border-radius:10px 10px 4px 4px; background: linear-gradient(180deg, #C9B8F0, #9B83E2); transform-origin:bottom center; animation: crescerY .8s var(--ease-mov) backwards; }
-  .ins-barra.top i{ background: linear-gradient(180deg, #F8A9CB, #E07AA8); }
-  .ins-barra b{ font-size:.78rem; color:var(--grafite); }
-  .ins-barra span{ font-size:.68rem; color:var(--texto-suave); text-align:center; }
-  .ins-linha-media{ position:absolute; left:0; right:0; border-top:1.5px dashed #D9CFF2; pointer-events:none; }
-  .ins-linha-media em{ position:absolute; right:0; top:-18px; font-style:normal; font-size:.66rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#9A8CC4; }
+  /* ---- Radar de pautas (aba cc-insights): lê central_conteudo "pautas" e "meta" ---- */
+  .rad-topo{ display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; margin-bottom:14px; }
+  .rad-topo p{ margin:0; font-size:.84rem; color:var(--texto-suave); }
+  .rad-topo b{ color:var(--grafite); }
+  .rad-ciclo{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-bottom:10px; }
+  .rad-etapa{ display:flex; flex-direction:column; gap:4px; min-width:0; padding:12px; border:1.5px solid transparent; border-radius:14px; background:#F6F1FF; font:inherit; text-align:left; color:var(--grafite); cursor:pointer; transition:border-color .2s ease, background .2s ease; }
+  .rad-etapa:hover{ border-color:#C9B8F0; }
+  .rad-etapa:focus-visible{ outline:2px solid #6B46C1; outline-offset:2px; }
+  .rad-etapa b{ font-size:.84rem; font-weight:700; line-height:1.3; }
+  .rad-etapa span{ font-size:.76rem; line-height:1.3; }
+  .rad-etapa.vazia{ background:#F7F5F3; color:var(--texto-suave); }
+  .rad-etapa.ativa{ background:#6B46C1; border-color:#6B46C1; color:#fff; }
+  .rad-dica{ margin:0 0 6px; font-size:.8rem; color:var(--texto-suave); }
+  .rad-secao{ margin:26px 0 12px; font-family:var(--fonte-impacto); font-size:1.05rem; font-weight:600; color:var(--grafite); }
+  .rad-secao small{ display:block; margin-top:2px; font-family:var(--fonte-sans); font-size:.8rem; font-weight:400; color:var(--texto-suave); }
+  .rad-grade{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:start; }
+  .rad-pauta{ padding:18px 20px; border:1px solid var(--borda); border-radius:16px; background:var(--branco); }
+  .rad-pauta h4{ margin:10px 0 8px; font-family:var(--fonte-impacto); font-size:1.02rem; font-weight:600; line-height:1.3; color:var(--grafite); }
+  .rad-pauta p{ margin:0 0 10px; font-size:.86rem; line-height:1.55; color:var(--texto-suave); }
+  .rad-pauta p b{ color:var(--grafite); }
+  .rad-pauta summary{ width:fit-content; font-size:.8rem; font-weight:700; color:#6B46C1; cursor:pointer; }
+  .rad-pauta details[open] summary{ margin-bottom:10px; }
+  .rad-pauta .rad-fonte{ font-size:.76rem; }
+  .rad-tag-neutra{ --et-fundo:#F3F1EF; --et-texto:var(--texto-suave); }
+  .rad-acoes{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .rad-acoes .btn-novo-card{ padding:8px 14px; font-size:.78rem; }
+  .rad-acoes .btn-hoje-cal{ margin:0; }
+  .rad-vazio{ margin:0; font-size:.86rem; color:var(--texto-suave); }
+  .rad-refs{ display:flex; flex-wrap:wrap; gap:8px; }
+  .rad-refs a{ padding:8px 14px; border:1px solid var(--borda); border-radius:12px; background:var(--branco); font-size:.8rem; line-height:1.35; color:var(--texto-suave); text-decoration:none; }
+  .rad-refs a:hover{ border-color:#C9B8F0; }
+  .rad-refs b{ display:block; color:var(--grafite); }
+  .rad-restaurar{ margin:16px 0 0; }
+  /* usados pelo Brainstorm */
   .ins-dica{ margin:-4px 0 14px; font-size:.84rem; color:var(--texto-suave); }
-  .ins-radar{ display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
-  .ins-coluna-titulo{ margin:0 0 10px; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--grafite); }
-  .ins-coluna-titulo span{ display:block; margin-top:2px; font-size:.74rem; font-weight:400; letter-spacing:0; text-transform:none; color:var(--texto-suave); }
-  .ins-pautas{ display:flex; flex-direction:column; gap:14px; }
-  .ins-pauta h4{ margin:2px 0 8px; font-family:var(--fonte-impacto); font-size:1rem; font-weight:600; line-height:1.3; color:var(--grafite); }
-  .ins-pauta p{ margin:0 0 8px; font-size:.84rem; line-height:1.5; color:var(--texto-suave); }
-  .ins-pauta p b{ color:var(--grafite); }
-  .ins-pauta .ins-origem{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:8px; font-size:.72rem; color:var(--texto-suave); }
-  .ins-pauta .ins-perf{ padding:2px 8px; border-radius:99px; background:rgba(255,255,255,.75); font-weight:700; color:var(--a-forte); }
-  .ins-acoes{ display:flex; gap:8px; margin-top:12px; }
-  .ins-acoes .btn-novo-card{ padding:8px 14px; font-size:.78rem; }
-  .ins-acoes .btn-hoje-cal{ margin:0; background:rgba(255,255,255,.7); }
-  .ins-restaurar{ margin:16px 0 0; }
   .ins-vazio{ margin:0; font-size:.85rem; font-style:italic; color:var(--cinza-claro); }
-  @media (max-width: 900px){
-    .ins-radar{ grid-template-columns:1fr; }
-    #painel-cc-insights .cartoes-fluxo{ grid-template-columns:repeat(2, 1fr); }
-  }
-
-  /* ---- Insights por rede (cores: Instagram lilás, TikTok azul, Shorts coral) ---- */
-  #painel-cc-insights{ --cor-ig:#A78BEA; --cor-tk:#6FAEE8; --cor-yt:#F19A74; }
-  .ins-topo{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
-  .ins-topo .ins-atualizado{ margin:0; }
-  .ins-cartao-rede{ border-left-color:var(--cor-ig); }
-  .ins-cartao-rede.tk{ border-left-color:var(--cor-tk); }
-  .ins-cartao-rede.yt{ border-left-color:var(--cor-yt); }
-  .ins-cartao-rede.todas{ border-left-color:#C9B8F0; }
-  .ins-mini-redes{ display:flex; flex-wrap:wrap; gap:4px 10px; font-size:.72rem; color:var(--texto-suave); }
-  .ins-mini-redes i{ display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; vertical-align:1px; background:var(--cor-ig); }
-  .ins-mini-redes i.tk{ background:var(--cor-tk); }
-  .ins-mini-redes i.yt{ background:var(--cor-yt); }
-  .ins-meta .topo-meta-receita{ align-items:baseline; }
-  .ins-meta-fonte{ font-size:.74rem; color:var(--texto-suave); }
-  .ins-metas{ display:flex; flex-direction:column; gap:16px; margin-top:12px; }
-  .ins-meta-linha{ display:grid; grid-template-columns:110px 1fr 170px; gap:6px 18px; align-items:center; }
-  .ins-meta-rede{ font-family:var(--fonte-impacto); font-weight:600; font-size:.9rem; color:var(--grafite); display:flex; align-items:center; gap:7px; }
-  .ins-meta-rede i{ width:9px; height:9px; border-radius:50%; background:var(--cor-ig); flex:none; }
-  .ins-meta-rede i.tk{ background:var(--cor-tk); }
-  .ins-meta-rede i.yt{ background:var(--cor-yt); }
-  .ins-meta-corpo .trilho-meta{ position:relative; margin:0; }
-  .ins-meta-corpo .preenchido-meta.tk{ background:linear-gradient(90deg, #A9D0F5, #4B95DD); }
-  .ins-meta-corpo .preenchido-meta.yt{ background:linear-gradient(90deg, #F8C3AA, #E8784C); }
-  .ins-marco-pino{ position:absolute; top:-3px; bottom:-3px; width:2px; border-radius:2px; background:var(--grafite); opacity:.35; }
-  .ins-meta-sub{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin-top:6px; font-size:.74rem; color:var(--texto-suave); }
-  .ins-meta-sub b{ color:var(--grafite); }
-  .ins-ritmo{ padding:1px 8px; border-radius:99px; font-weight:700; font-size:.7rem; }
-  .ins-ritmo.ok{ background:#E4F7EC; color:#1B7A45; }
-  .ins-ritmo.atras{ background:#FFF4D2; color:#9A6B00; }
-  .ins-meta-num2{ text-align:right; font-family:var(--fonte-impacto); font-weight:700; font-size:1rem; color:var(--grafite); }
-  .ins-meta-num2 small{ display:block; font-family:var(--fonte-sans); font-weight:500; font-size:.72rem; color:var(--texto-suave); }
-  .ins-meta-vazia{ font-size:.8rem; color:var(--texto-suave); font-style:italic; }
-  .ins-cab-cartao{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-  .ins-cab-cartao h2{ margin-bottom:0; }
-  .ins-legenda{ display:flex; gap:14px; font-size:.76rem; font-weight:600; color:var(--texto-suave); }
-  .ins-legenda span{ display:inline-flex; align-items:center; gap:6px; }
-  .ins-legenda i{ width:10px; height:10px; border-radius:3px; background:var(--cor-ig); }
-  .ins-legenda i.tk{ background:var(--cor-tk); }
-  .ins-legenda i.yt{ background:var(--cor-yt); }
-  .ins-dica-grafico{ margin:6px 0 0; font-size:.78rem; color:var(--texto-suave); }
-  .ins-pilha{ width:100%; max-width:64px; display:flex; flex-direction:column-reverse; border-radius:10px 10px 4px 4px; overflow:hidden; transform-origin:bottom center; animation: crescerY .8s var(--ease-mov) backwards; }
-  .ins-pilha span{ display:block; width:100%; background:var(--cor-ig); }
-  .ins-pilha span.tk{ background:var(--cor-tk); }
-  .ins-pilha span.yt{ background:var(--cor-yt); }
-  .ins-pilha span + span{ border-bottom:2px solid #fff; }
-  .ins-barra.top b{ color:#C2367F; }
-  .ins-cab-tabela{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:10px 8px 6px; }
-  .ins-cab-titulo{ font-family:var(--fonte-impacto); font-weight:600; font-size:1rem; color:var(--grafite); }
-  .ins-num-rede{ white-space:nowrap; }
-  .ins-num-rede.zero{ color:var(--cinza-claro); }
-  .ins-links{ display:flex; gap:8px; }
-  .ins-links a{ display:inline !important; }
-  .ins-acoes .ins-salvar.salva{ background:#FDEBF4; border-color:#F6D0E2; color:#C2367F; }
-  @media (max-width: 700px){
-    .ins-meta-linha{ grid-template-columns:1fr auto; }
-    .ins-meta-corpo{ grid-column:1 / -1; order:3; }
-  }
+  .rad-pauta:has(details[open]) > p{ display:none; }
+  @media (max-width: 900px){ .rad-grade{ grid-template-columns:minmax(0, 1fr); } }
+  @media (max-width: 700px){ .rad-ciclo{ grid-template-columns:repeat(2, minmax(0, 1fr)); } .rad-pauta{ padding:16px; } }
 
   /* ---- Linha editorial: Calendário + Planejador (dados em painel_config "linha_editorial") ---- */
   .le-vistas{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
@@ -4669,7 +4594,7 @@
     .grade-marcadores > .bloco-marcador{ grid-column: 1 / -1; }
     .cartao-fluxo{ padding:12px 14px !important; border-radius:14px !important; gap:3px; min-width:0; }
     .rotulo-cartao-fluxo{ font-size:.66rem !important; line-height:1.25; overflow-wrap:anywhere; }
-    .valor-cartao-fluxo, .bloco-marcador .valor-cartao-fluxo, #painel-cc-insights .valor-cartao-fluxo, .prec-cartoes .valor-cartao-fluxo{
+    .valor-cartao-fluxo, .bloco-marcador .valor-cartao-fluxo, .prec-cartoes .valor-cartao-fluxo{
       font-size:1.12rem !important; line-height:1.2; overflow-wrap:anywhere;
     }
     .nota-cartao-fluxo{ font-size:.68rem !important; line-height:1.3; overflow-wrap:anywhere; }
@@ -4704,13 +4629,6 @@
     .numeros-captacao{ grid-template-columns: repeat(4, minmax(0, 1fr)); gap:6px; }
     .numeros-captacao b{ font-size:.86rem; }
     .etapa-funil{ flex:0 0 34px; }
-
-    /* Insights: gráfico de barras rola dentro do cartão, números sem encavalar */
-    .ins-barras{ gap:6px; overflow-x:auto; overflow-y:hidden; padding-bottom:4px; }
-    .ins-barra{ flex:0 0 40px; }
-    .ins-barra b{ font-size:.62rem; }
-    .ins-barra span{ font-size:.6rem; line-height:1.15; }
-    .ins-radar{ grid-template-columns: 1fr; }
 
     /* Tarefas: 3 dias, texto em linha (sem letra empilhada) */
     .semana-tarefas{ height:clamp(380px, 62vh, 560px); }
@@ -4839,9 +4757,9 @@
       <div class="titulo-secao">Criação de Conteúdo</div>
       <button class="item-nav item-pagina" data-tab="cc-insights">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/>
+          <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.4-6.4"/>
         </svg>
-        <span class="rotulo-item">Metricool</span>
+        <span class="rotulo-item">Radar de pautas</span>
       </button>
       <button class="item-nav item-pagina" data-tab="cc-instagram">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -6298,76 +6216,16 @@
 
     <!-- ===================== SEÇÃO: CRIAÇÃO DE CONTEÚDO ===================== -->
     <section id="painel-cc-insights" class="painel-aba" hidden>
-      <div class="ins-topo">
-        <p class="ins-atualizado" id="insAtualizado"></p>
-        <div class="alternador-visualizacao alternador-mini" id="insRedeCartoes">
-          <button type="button" class="btn-alternador ativo" data-ins-rede="todas">Visão geral</button>
-          <button type="button" class="btn-alternador" data-ins-rede="ig">Instagram</button>
-          <button type="button" class="btn-alternador" data-ins-rede="tk">TikTok</button>
-          <button type="button" class="btn-alternador" data-ins-rede="yt">Shorts</button>
-        </div>
+      <div class="rad-topo">
+        <p id="radResumo"></p>
+        <p id="radAtualizado"></p>
       </div>
-      <p class="rot-aviso alerta" id="insAviso" hidden></p>
-
-      <div class="cartoes-fluxo" id="insCartoes"></div>
-
-      <div class="cartao-meta-receita ins-meta" id="insMeta" hidden>
-        <div class="topo-meta-receita">
-          <span class="rotulo">Rumo às metas de seguidores</span>
-          <span class="ins-meta-fonte" id="insMetaFonte"></span>
-        </div>
-        <div class="ins-metas" id="insMetas"></div>
-      </div>
-
-      <h3 class="subtitulo-dash subtitulo-dash-secao">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><line x1="3.5" y1="10" x2="20.5" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>
-        Fila de publicação
-      </h3>
-      <div class="cartao ins-cartao-tabela">
-        <div class="tabela-scroll"><table class="tabela-contratos" id="insFila"></table></div>
-      </div>
-
-      <h3 class="subtitulo-dash subtitulo-dash-secao">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4,17 10,11 14,15 20,7"/><polyline points="14,7 20,7 20,13"/></svg>
-        Resultados
-      </h3>
-      <div class="cartao">
-        <div class="ins-cab-cartao">
-          <h2>Views por conteúdo</h2>
-          <div class="ins-legenda" id="insLegenda"></div>
-        </div>
-        <p class="ins-dica-grafico">Cada barra é um conteúdo, empilhado pelas redes em que ele saiu. Passe o mouse para ver os números.</p>
-        <div class="ins-barras" id="insGrafico"></div>
-      </div>
-      <div class="cartao ins-cartao-tabela">
-        <div class="ins-cab-tabela">
-          <span class="ins-cab-titulo">Últimos conteúdos</span>
-          <div class="alternador-visualizacao alternador-mini" id="insRedeTabela">
-            <button type="button" class="btn-alternador ativo" data-ins-rede-tabela="todas">Todas</button>
-            <button type="button" class="btn-alternador" data-ins-rede-tabela="ig">Instagram</button>
-            <button type="button" class="btn-alternador" data-ins-rede-tabela="tk">TikTok</button>
-            <button type="button" class="btn-alternador" data-ins-rede-tabela="yt">Shorts</button>
-          </div>
-        </div>
-        <div class="tabela-scroll"><table class="tabela-contratos" id="insResultados"></table></div>
-      </div>
-
-      <h3 class="subtitulo-dash subtitulo-dash-secao">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
-        Radar de pautas
-      </h3>
-      <p class="ins-dica">Cada pauta já vem com o ângulo. <b>Rodar o motor</b> copia o pedido pronto: é só colar no Claude. <b>Salvar</b> guarda a ideia no Brainstorm pra depois.</p>
-      <div class="ins-radar">
-        <div>
-          <div class="ins-coluna-titulo">Continuidade <span>o que já funcionou nos seus números</span></div>
-          <div class="ins-pautas" id="insContinuidade"></div>
-        </div>
-        <div>
-          <div class="ins-coluna-titulo">Radar externo <span>novidades do nicho e das criadoras que você acompanha</span></div>
-          <div class="ins-pautas" id="insRadarExterno"></div>
-        </div>
-      </div>
-      <button type="button" class="btn-hoje-cal ins-restaurar" id="insRestaurar" hidden>Mostrar pautas descartadas</button>
+      <p class="rot-aviso alerta" id="radAviso" hidden></p>
+      <div class="rad-ciclo" id="radCiclo" role="group" aria-label="Filtrar pautas por etapa do ciclo"></div>
+      <p class="rad-dica">Clica numa etapa pra ver só as pautas dela.</p>
+      <div id="radListas"></div>
+      <button type="button" class="btn-hoje-cal rad-restaurar" id="radRestaurar" hidden>Mostrar pautas descartadas</button>
+      <div id="radRefs"></div>
     </section>
     <!-- Publicação automática: fila que o robô publica no Instagram, YouTube e TikTok (js/publicacao-painel.js) -->
     <section id="painel-cc-publicacao" class="painel-aba" hidden>
@@ -8454,7 +8312,7 @@
     "comercial-precificacao": "Precificação",
     "comercial-disparos": "Prospecção",
     "crm-contratos": "Campanhas",
-    "cc-insights": "Metricool",
+    "cc-insights": "Radar de pautas",
     "cc-instagram": "Instagram",
     "cc-tiktok": "TikTok",
     "cc-youtube": "YouTube",
@@ -25343,7 +25201,7 @@ ${botao}
   // Atalhos de página (só fora de digitação). Letra sozinha ou Shift+letra ("E" = Shift+E).
   // H Início · D Dashboard · T Tarefas · P Produção · C Campanhas · R Resultados · F Fluxo de caixa ·
   // Shift+D DRE da empresa · O Oportunidades · M Marcas · Q Modelos · E Prospecção · S Portfólio ·
-  // I Insights · Shift+C Calendário · Shift+T Transcrições · B Brainstorm · A Afiliados
+  // I Radar de pautas · Shift+C Calendário · Shift+T Transcrições · B Brainstorm · A Afiliados
   const ATALHOS_PADRAO = {
     h: "principal", d: "gp-dashboard", t: "gp-tarefas", p: "gp-quadro", c: "crm-contratos",
     r: "fin-resultados", f: "fin-fluxo-caixa", D: "@empresa.html",
@@ -25580,8 +25438,8 @@ ${botao}
       "• Razão social:\n• CNPJ:\n• Endereço completo (com CEP):\n• Nome e e-mail de quem assina o contrato:\n• E-mail para envio da nota fiscal:\n\nObrigada!",
   };
   const salvosAtuais = () => ({ ...SALVOS_PADRAO, ...(cfgLer("salvos", {}) || {}) });
-  // Seguidores automáticos: o radar diário grava a série de cada rede (Metricool) em
-  // central_conteudo "seguidores" (aba Insights). O último número de cada rede vale mais
+  // Seguidores automáticos: vêm da coleta diária das APIs oficiais (ig_conta_diaria,
+  // tk_conta_diaria e yt_conta_diaria). O último número de cada rede vale mais
   // que o digitado em estrela > Customizar, então metas e conquistas andam sozinhas.
   let seguidoresAuto = {};
   let seguidoresAutoDatas = {};
@@ -25606,9 +25464,13 @@ ${botao}
   }
   (async () => {
     try {
-      const { data, error } = await Auth.sb.from("central_conteudo").select("dados").eq("chave", "seguidores").maybeSingle();
-      if (error) throw error;
-      if (data) aplicarSeguidoresAuto(data.dados);
+      const ultimoDia = async (tabela) => {
+        const { data, error } = await Auth.sb.from(tabela).select("dia, seguidores").gt("seguidores", 0).order("dia", { ascending: false }).limit(1);
+        if (error) { console.warn(tabela + " indisponível:", error); return []; }
+        return (data || []).map((l) => ({ data: l.dia, seguidores: l.seguidores }));
+      };
+      const [ig, tk, yt] = await Promise.all(["ig_conta_diaria", "tk_conta_diaria", "yt_conta_diaria"].map(ultimoDia));
+      aplicarSeguidoresAuto({ serie: ig, tk: { serie: tk }, yt: { serie: yt } });
     } catch (erro) {
       console.warn("seguidores automáticos indisponíveis:", erro);
     }
@@ -25645,7 +25507,7 @@ ${botao}
     document.getElementById("notaCfgSalvos").hidden = cfgRemotoOk;
     overlayModalSalvos.hidden = false;
   });
-  // Os números de seguidores vêm sozinhos (radar diário); os que já estavam
+  // Os números de seguidores vêm sozinhos (coleta diária das APIs); os que já estavam
   // gravados em "numeros" continuam valendo pras conquistas.
   document.getElementById("btnCancelarSalvos").addEventListener("click", () => (overlayModalSalvos.hidden = true));
   document.getElementById("btnFecharSalvos").addEventListener("click", () => (overlayModalSalvos.hidden = true));
@@ -25775,9 +25637,9 @@ ${botao}
     marcas: { rotulo: "Marcas trabalhadas", dica: "Marcas com contrato fechado no mês. Mais de um contrato com a mesma marca conta uma vez só." },
     videos: { rotulo: "Vídeos produzidos", dica: "Vídeos que chegaram em Postagem ou Concluído no mês." },
     campanhas: { rotulo: "Novas campanhas", dica: "Campanhas com assinatura no mês." },
-    seg_ig: { rotulo: "Seguidores no Instagram", dica: "Atualiza sozinho com o Metricool (aba Insights). É a mesma meta que aparece lá.", absoluta: true },
-    seg_tiktok: { rotulo: "Seguidores no TikTok", dica: "Atualiza sozinho com o Metricool (aba Insights). É a mesma meta que aparece lá.", absoluta: true },
-    seg_yt: { rotulo: "Inscritos no YouTube", dica: "Atualiza sozinho com o Metricool (aba Insights). É a mesma meta que aparece lá.", absoluta: true },
+    seg_ig: { rotulo: "Seguidores no Instagram", dica: "Atualiza sozinho todo dia, direto da rede.", absoluta: true },
+    seg_tiktok: { rotulo: "Seguidores no TikTok", dica: "Atualiza sozinho todo dia, direto da rede.", absoluta: true },
+    seg_yt: { rotulo: "Inscritos no YouTube", dica: "Atualiza sozinho todo dia, direto da rede.", absoluta: true },
     intl: { rotulo: "Campanhas internacionais", dica: "Campanhas do mês com pagamento em moeda diferente de BRL." },
     outra: { rotulo: "Outra (escrever e marcar na mão)", manual: true },
   };
@@ -26001,12 +25863,12 @@ ${botao}
     {
       id: "tiktok", titulo: "Seguidores no TikTok", manual: "seg_tiktok", marcos: [1000, 5000, 10000, 30000, 50000, 100000],
       nome: (n) => `${nf(n)} seguidores`, apelido: { 1000: "Nanoinfluenciadora", 10000: "Microinfluenciadora", 100000: "Influencer" },
-      dica: "Atualiza sozinho com o Metricool.",
+      dica: "Atualiza sozinho todo dia, direto da rede.",
     },
     {
       id: "youtube", titulo: "Inscritos no YouTube", manual: "seg_yt", marcos: [100, 1000, 5000, 10000, 50000, 100000],
       nome: (n) => `${nf(n)} inscritos`,
-      dica: "Atualiza sozinho com o Metricool.",
+      dica: "Atualiza sozinho todo dia, direto da rede.",
     },
     { id: "seuinfluencer", titulo: "Campanhas Seu Influêncer", fonte: "seuInfluencer", marcos: [20, 50, 100, 200], nome: (n) => `${n} campanhas Seu Influêncer` },
     { id: "metora", titulo: "Metora", manual: "alunas_metora", marcos: [1, 5, 10, 50, 100, 300, 500, 1000], nome: (n) => (n === 1 ? "1 aluna" : `${nf(n)} alunas`), dica: "Conta as receitas da categoria Alunas; ou atualize o número em estrela > Customizar." },
@@ -33070,9 +32932,9 @@ ${videos}`;
   recarregarLeadsCreators();
   recarregarLinkBio();
 
-  // Ponte para os scripts de Insights e Brainstorm (ficam fora deste bloco):
+  // Ponte para os scripts do Radar e do Brainstorm (ficam fora deste bloco):
   // criar o vídeo de uma ideia na Produção (aparece também no Calendário, por ser
-  // formato Post), abrir esse vídeo e repassar os seguidores automáticos.
+  // formato Post), e abrir esse vídeo.
   window.painelPonte = {
     // usado pelo livro de conquistas do Escritório
     conquistas: () => calcularConquistas(),
@@ -33105,7 +32967,6 @@ ${videos}`;
     renderizarCalendario() {
       renderizarCalendarioEditorial();
     },
-    aplicarSeguidoresAuto,
     aviso: mostrarAviso,
     // usados pelo Escritório (tarefas da assistente e progresso do jogo)
     cfgLer: (chave, padrao) => cfgLer(chave, padrao),
@@ -33139,41 +33000,34 @@ ${videos}`;
 </script>
 <script>
 // =====================================================================
-// INSIGHTS (Central de Conteúdo). Lê central_conteudo (uma linha por bloco:
-// meta, seguidores, resultados, fila, pautas). Quem grava é o radar diário,
-// no computador, pela função central_gravar (js/central-conteudo-setup.sql).
-// Por rede: resultados trazem rede ("ig" | "tk" | "yt") e conteudo (apelido que
-// junta o mesmo vídeo em várias redes); seguidores trazem a série do Instagram no
-// topo e tk / yt dentro. As metas de seguidores do Início (painel_config "metas")
-// valem primeiro; sem elas, vale o plano de 90 dias do radar.
+// RADAR DE PAUTAS (aba cc-insights). Lê central_conteudo, blocos "pautas" e
+// "meta". Quem grava é o radar diário, no computador, pela função
+// central_gravar (js/central-conteudo-setup.sql). Os números das redes ficam
+// nas abas Instagram, TikTok e YouTube.
+// Cada pauta traz etapas: 1 a 6 do ciclo do studio, "rotina" ou "ap" (AP da Lê).
 // =====================================================================
 (function () {
   const botao = document.querySelector('.item-nav[data-tab="cc-insights"]');
   const aba = document.getElementById("painel-cc-insights");
   if (!botao || !aba) return;
 
-  const CHAVE_DESCARTE = "insPautasDescartadas";
-  const REDES = ["ig", "tk", "yt"];
-  const NOME_REDE = { ig: "Instagram", tk: "TikTok", yt: "Shorts", li: "LinkedIn", fb: "Facebook", th: "Threads" };
-  const NOME_SEG = { ig: "Instagram", tk: "TikTok", yt: "YouTube" };
-  const TIPO_META = { ig: "seg_ig", tk: "seg_tiktok", yt: "seg_yt" };
-  const nBR = (n) => Number(n || 0).toLocaleString("pt-BR");
-  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const CHAVE_DESCARTE = "insPautasDescartadas"; // a mesma lista que o Escritório usa
+  const ETAPAS = [
+    ["1", "Prospecção e follow-up"], ["2", "Fechamento e contrato"], ["3", "Briefing e produto"],
+    ["4", "Produção e prazo"], ["5", "Entrega e pagamento"], ["6", "Reativação e renovação"],
+    ["rotina", "Rotina e finanças"], ["ap", "AP da Lê"],
+  ];
+  const NOME_ETAPA = Object.fromEntries(ETAPAS);
   const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-  const MESES_LONGOS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
-  const dataCurta = (iso) => { const d = new Date(String(iso).slice(0, 10) + "T12:00:00"); return isNaN(d) ? esc(iso) : d.getDate() + " " + MESES[d.getMonth()]; };
-  const STATUS = { ok: "Agendado", wait: "Aguardando ok", draft: "Rascunho" };
-  const hojeIso = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  const diasEntre = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
-  const fmt1 = (n) => (Math.abs(n) >= 10 ? Math.round(n) : Math.round(n * 10) / 10).toLocaleString("pt-BR");
-  const curto = (s, n) => (String(s).length > n ? String(s).slice(0, n - 1) + "…" : String(s));
+  const el = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const etapasDe = (p) => (Array.isArray(p.etapas) ? p.etapas.map(String).filter((e) => NOME_ETAPA[e]) : []);
+  const ehReforco = (p) => /^Reforço de \d/.test(p.titulo || "");
 
   let dados = null;
-  let metasPainel = [];
   let carregando = false;
-  let redeCartoes = "todas";
-  let redeTabela = "todas";
+  let filtro = null;
 
   function descartadas() { try { return JSON.parse(localStorage.getItem(CHAVE_DESCARTE) || "[]"); } catch (e) { return []; } }
   function salvarDescartadas(lista) { try { localStorage.setItem(CHAVE_DESCARTE, JSON.stringify(lista)); } catch (e) {} }
@@ -33181,331 +33035,135 @@ ${videos}`;
   async function carregar() {
     if (carregando) return;
     carregando = true;
-    const aviso = document.getElementById("insAviso");
+    const aviso = el("radAviso");
     try {
-      const [central, metas] = await Promise.all([
-        sb.from("central_conteudo").select("chave, dados, updated_at"),
-        sb.from("painel_config").select("valor").eq("chave", "metas").maybeSingle(),
-      ]);
-      if (central.error) throw central.error;
-      metasPainel = !metas.error && metas.data && Array.isArray(metas.data.valor) ? metas.data.valor : [];
+      const { data, error } = await sb.from("central_conteudo").select("chave, dados").in("chave", ["pautas", "meta"]);
+      if (error) throw error;
       dados = {};
-      (central.data || []).forEach((l) => { dados[l.chave] = l.dados; });
+      (data || []).forEach((l) => { dados[l.chave] = l.dados; });
       aviso.hidden = true;
-      if (!central.data || !central.data.length) {
-        aviso.textContent = "A Central ainda não recebeu dados. Peça ao Claude: atualiza meu dashboard.";
-        aviso.hidden = false;
-      }
-      if (window.painelPonte && dados.seguidores) window.painelPonte.aplicarSeguidoresAuto(dados.seguidores);
       desenhar();
-      if (window.brainstorm) window.brainstorm.carregar().then(() => desenharPautas(dados.pautas || {})).catch(() => {});
+      if (window.brainstorm) window.brainstorm.carregar().then(desenhar).catch(() => {});
     } catch (erro) {
-      console.warn("central_conteudo indisponível:", erro);
-      aviso.textContent = "Não consegui ler a Central de Conteúdo. Se é a primeira vez, rode o js/central-conteudo-setup.sql no Supabase.";
+      console.warn("radar indisponível:", erro);
+      aviso.textContent = "Não consegui carregar as pautas. Confere a internet e abre a aba de novo.";
       aviso.hidden = false;
     } finally {
       carregando = false;
     }
   }
 
-  // ---------- dados derivados ----------
-  function posts() {
-    return (dados.resultados || [])
-      .map((p) => ({ ...p, rede: REDES.includes(p.rede) ? p.rede : "ig" }))
-      .sort((a, b) => String(a.data).localeCompare(String(b.data)));
-  }
-  function grupos(lista) {
-    const mapa = new Map();
-    lista.forEach((p) => {
-      const chave = p.conteudo || p.data + "|" + p.titulo;
-      if (!mapa.has(chave)) mapa.set(chave, { chave, data: p.data, titulo: p.titulo, redes: {} });
-      const g = mapa.get(chave);
-      if (String(p.data) < String(g.data)) g.data = p.data;
-      g.redes[p.rede] = p;
-    });
-    return [...mapa.values()]
-      .map((g) => ({ ...g, total: REDES.reduce((s, r) => s + (g.redes[r] ? +g.redes[r].views || 0 : 0), 0) }))
-      .sort((a, b) => String(a.data).localeCompare(String(b.data)));
-  }
-  function seg() { return dados.seguidores || {}; }
-  function serieDe(rede) {
-    const s = seg();
-    const bruta = rede === "ig" ? s.serie : (s[rede] || {}).serie;
-    return (bruta || []).filter((p) => p && +p.seguidores > 0).slice().sort((a, b) => String(a.data).localeCompare(String(b.data)));
-  }
-  function atualDe(rede) { const s = serieDe(rede); return s.length ? +s[s.length - 1].seguidores : null; }
-  function planoDe(rede) {
-    const s = seg();
-    const p = rede === "ig" ? { meta: s.meta, ate: s.metaAte, marco: s.marco } : { meta: (s[rede] || {}).meta, ate: (s[rede] || {}).metaAte, marco: (s[rede] || {}).marco };
-    return p.meta ? p : null;
-  }
-  function metaDe(rede) {
-    const mes = hojeIso().slice(0, 7);
-    const doMes = metasPainel.find((m) => m.tipo === TIPO_META[rede] && m.mes === mes && +m.alvo > 0);
-    const plano = planoDe(rede);
-    if (doMes) {
-      const [a, mm] = mes.split("-").map(Number);
-      const fim = new Date(a, mm, 0);
-      const ate = a + "-" + String(mm).padStart(2, "0") + "-" + String(fim.getDate()).padStart(2, "0");
-      const marco = plano && plano.marco && +plano.marco.valor < +doMes.alvo ? plano.marco : null;
-      return { alvo: +doMes.alvo, ate, marco, fonte: "meta de " + MESES_LONGOS[mm - 1] + " no Início" };
-    }
-    if (plano) return { alvo: +plano.meta, ate: plano.ate, marco: plano.marco, fonte: "plano de 90 dias" };
-    return null;
-  }
-  // ganho médio por dia nos últimos 7 dias da série (ou no que tiver)
-  function ritmo(serie) {
-    if (serie.length < 2) return null;
-    const ultimo = serie[serie.length - 1];
-    const corte = new Date(ultimo.data + "T12:00:00");
-    corte.setDate(corte.getDate() - 7);
-    const corteIso = corte.toISOString().slice(0, 10);
-    const base = serie.find((p) => p.data >= corteIso) || serie[0];
-    const dias = diasEntre(base.data, ultimo.data);
-    return dias > 0 ? (+ultimo.seguidores - +base.seguidores) / dias : null;
+  function todas() {
+    const p = (dados && dados.pautas) || {};
+    return [].concat((p.radarExterno || []).map((x) => ({ ...x, tipo: "radar" })), (p.continuidade || []).map((x) => ({ ...x, tipo: "continuidade" })));
   }
 
-  // ---------- desenho ----------
+  // a primeira parte do ângulo, cortada no fim de uma frase quando dá
+  function resumo(texto) {
+    const t = String(texto || "");
+    if (t.length <= 220) return t;
+    const corte = t.slice(0, 220);
+    const ponto = Math.max(corte.lastIndexOf(". "), corte.lastIndexOf("? "), corte.lastIndexOf("! "));
+    return ponto > 80 ? corte.slice(0, ponto + 1) : corte.slice(0, corte.lastIndexOf(" ")) + "…";
+  }
+
+  function card(p) {
+    const o = p.origem || {};
+    const cor = p.etiqueta && window.linhaEditorial ? window.linhaEditorial.corDe(p.etiqueta) || "" : "";
+    const curto = resumo(p.angulo);
+    const fonte = [o.fonte, o.referencia, o.performance].filter(Boolean).join(" · ");
+    return '<article class="rad-pauta"><div class="bs-tags">' +
+      etapasDe(p).map((e) => '<span class="bs-tag">' + (/^\d$/.test(e) ? e + ". " : "") + NOME_ETAPA[e] + "</span>").join("") +
+      (p.etiqueta && p.etiqueta !== "AP da Lê" ? '<span class="bs-tag" style="' + esc(cor) + '">#' + esc(p.etiqueta) + "</span>" : "") +
+      (p.dia ? '<span class="bs-tag rad-tag-neutra">' + esc(p.dia) + "</span>" : "") + "</div>" +
+      "<h4>" + esc(p.titulo) + "</h4><p>" + esc(curto) + "</p>" +
+      "<details><summary>Ver a pauta inteira</summary>" +
+      "<p>" + esc(p.angulo) + "</p>" +
+      (p.porqueAgora ? "<p><b>Por que agora:</b> " + esc(p.porqueAgora) + "</p>" : "") +
+      (fonte ? '<p class="rad-fonte"><b>De onde veio:</b> ' + esc(fonte) + "</p>" : "") + "</details>" +
+      '<div class="rad-acoes"><button type="button" class="btn-novo-card" data-rad-copiar="' + esc(p.id) + '" title="Copia o pedido pronto pra colar no Claude">Copiar pedido</button>' +
+      '<button type="button" class="btn-hoje-cal" data-rad-salvar="' + esc(p.id) + '">Salvar no Brainstorm</button>' +
+      '<button type="button" class="btn-hoje-cal" data-rad-descartar="' + esc(p.id) + '">Descartar</button></div></article>';
+  }
+
   function desenhar() {
+    if (!dados) return;
+    const fora = descartadas(), bs = window.brainstorm;
+    // pauta que já foi pro Brainstorm sai do radar
+    const lista = todas().filter((p) => !(bs && bs.jaFoiSalva(p.id)));
+    const vivas = lista.filter((p) => !fora.includes(p.id));
     const meta = dados.meta || {};
     const quando = meta.atualizadoEm ? new Date(meta.atualizadoEm) : null;
-    document.getElementById("insAtualizado").innerHTML = quando && !isNaN(quando)
-      ? "Atualizado " + DIAS[quando.getDay()] + ", " + quando.getDate() + " " + MESES[quando.getMonth()] + " às " + String(quando.getHours()).padStart(2, "0") + "h" + String(quando.getMinutes()).padStart(2, "0") + (meta.geradoPor ? " · <b>" + esc(meta.geradoPor) + "</b>" : "") + " · últimos " + (meta.periodoDias || 30) + " dias"
-      : "";
-    desenharCartoes();
-    desenharMetas();
-    desenharFila();
-    desenharGrafico();
-    desenharTabela();
-    desenharPautas(dados.pautas || {});
-  }
-
-  function balao(classe, rotulo, valor, nota, i) {
-    return '<div class="cartao-fluxo ins-cartao-rede ' + classe + '" style="--i:' + i + '"><span class="rotulo-cartao-fluxo">' + rotulo + '</span><span class="valor-cartao-fluxo">' + valor + '</span><span class="nota-cartao-fluxo">' + nota + "</span></div>";
-  }
-  function miniRedes(valores, nomes) {
-    return '<span class="ins-mini-redes">' + REDES.filter((r) => valores[r] != null).map((r) => '<span><i class="' + r + '"></i>' + (nomes || NOME_REDE)[r] + " " + nBR(valores[r]) + "</span>").join("") + "</span>";
-  }
-
-  function desenharCartoes() {
-    document.querySelectorAll("[data-ins-rede]").forEach((b) => b.classList.toggle("ativo", b.dataset.insRede === redeCartoes));
-    const todos = posts();
-    const fila = dados.fila || [];
-    const naFila = balao("todas", "Na fila", nBR(fila.length), fila.length ? "próximo: " + esc(fila[0].quandoData) + " às " + esc(fila[0].quandoHora) : "nada agendado", 3);
-    let html;
-    if (redeCartoes === "todas") {
-      const segs = {};
-      REDES.forEach((r) => { const a = atualDe(r); if (a != null) segs[r] = a; });
-      const totalSeg = Object.values(segs).reduce((s, v) => s + v, 0);
-      const views = {};
-      REDES.forEach((r) => { const l = todos.filter((p) => p.rede === r); if (l.length) views[r] = l.reduce((s, p) => s + (+p.views || 0), 0); });
-      const totalViews = Object.values(views).reduce((s, v) => s + v, 0);
-      const g = grupos(todos);
-      html =
-        balao("todas", "Seguidores somados", Object.keys(segs).length ? nBR(totalSeg) : "–", miniRedes(segs, NOME_SEG), 0) +
-        balao("todas", "Conteúdos no período", nBR(g.length), nBR(todos.length) + " posts somando as redes", 1) +
-        balao("todas", "Views somadas", nBR(totalViews), miniRedes(views), 2) +
-        naFila;
-    } else {
-      const r = redeCartoes;
-      const serie = serieDe(r);
-      const atual = serie.length ? +serie[serie.length - 1].seguidores : null;
-      const saldo = serie.length > 1 ? atual - +serie[0].seguidores : null;
-      const lista = todos.filter((p) => p.rede === r);
-      const views = lista.reduce((s, p) => s + (+p.views || 0), 0);
-      const media = lista.length ? views / lista.length : 0;
-      const soma = (campo) => lista.reduce((s, p) => s + (+p[campo] || 0), 0);
-      const melhor = lista.reduce((m, p) => (!m || (+p.views || 0) > (+m.views || 0) ? p : m), null);
-      const interacoes = (r === "ig" ? nBR(soma("salvos")) + " salvos · " : nBR(soma("curtidas")) + " curtidas · ") + nBR(soma("comentarios")) + " coment. · " + nBR(soma("compartilhamentos")) + " compart.";
-      html =
-        balao(r, (r === "yt" ? "Inscritos no YouTube" : "Seguidores no " + NOME_SEG[r]), atual != null ? nBR(atual) : "–", saldo != null ? (saldo > 0 ? "+" : "") + nBR(saldo) + " desde " + dataCurta(serie[0].data) : "sem série ainda", 0) +
-        balao(r, "Posts no período", nBR(lista.length), lista.length ? "média de " + nBR(Math.round(media)) + " views" : "nenhum post no " + NOME_REDE[r], 1) +
-        balao(r, "Views somadas", nBR(views), lista.length ? interacoes : "–", 2) +
-        balao(r, "Melhor post", melhor ? nBR(melhor.views) : "–", melhor ? esc(curto(melhor.titulo, 46)) : "–", 3);
-    }
-    document.getElementById("insCartoes").innerHTML = html;
-  }
-
-  function desenharMetas() {
-    const cartao = document.getElementById("insMeta");
-    const linhas = REDES.map((r) => {
-      const serie = serieDe(r);
-      if (!serie.length) return "";
-      const atual = +serie[serie.length - 1].seguidores;
-      const m = metaDe(r);
-      const nome = '<div class="ins-meta-rede"><i class="' + r + '"></i>' + NOME_SEG[r] + "</div>";
-      if (!m) {
-        return '<div class="ins-meta-linha">' + nome + '<div class="ins-meta-corpo"><span class="ins-meta-vazia">Sem meta ainda. Crie em Início › Minha jornada › + Nova meta › ' + (r === "yt" ? "Inscritos no YouTube" : "Seguidores no " + NOME_SEG[r]) + ".</span></div>" +
-          '<div class="ins-meta-num2">' + nBR(atual) + "<small>" + (r === "yt" ? "inscritos" : "seguidores") + "</small></div></div>";
-      }
-      const pct = Math.min(100, (atual / m.alvo) * 100);
-      const marco = m.marco && +m.marco.valor > atual && +m.marco.valor < m.alvo ? m.marco : null;
-      const parada = marco ? { valor: +marco.valor, ate: marco.ate } : { valor: m.alvo, ate: m.ate };
-      const faltam = Math.max(0, parada.valor - atual);
-      const diasRest = parada.ate ? diasEntre(hojeIso(), parada.ate) : null;
-      const precisa = diasRest && diasRest > 0 ? faltam / diasRest : null;
-      const rit = ritmo(serie);
-      let chip = "";
-      if (rit != null && precisa != null && faltam > 0) {
-        chip = '<span class="ins-ritmo ' + (rit >= precisa ? "ok" : "atras") + '">' + (rit >= 0 ? "+" : "") + fmt1(rit) + "/dia agora · precisa de +" + fmt1(precisa) + "/dia</span>";
-      } else if (faltam === 0) {
-        chip = '<span class="ins-ritmo ok">Parada batida 🎉</span>';
-      }
-      const texto = (marco ? "Próxima parada <b>" + nBR(parada.valor) + "</b>" : "Meta <b>" + nBR(parada.valor) + "</b>") + (parada.ate ? " até " + dataCurta(parada.ate) : "") + (faltam ? " · faltam " + nBR(faltam) : "");
-      const pino = marco ? '<span class="ins-marco-pino" style="left:' + Math.min(100, (+marco.valor / m.alvo) * 100).toFixed(1) + '%" title="Parada: ' + nBR(marco.valor) + '"></span>' : "";
-      return '<div class="ins-meta-linha">' + nome +
-        '<div class="ins-meta-corpo"><div class="trilho-meta"><div class="preenchido-meta ' + r + '" style="width:' + pct.toFixed(1) + '%"></div>' + pino + "</div>" +
-        '<div class="ins-meta-sub"><span>' + texto + "</span>" + chip + "</div></div>" +
-        '<div class="ins-meta-num2">' + nBR(atual) + " <small>de " + nBR(m.alvo) + " · " + pct.toFixed(0) + "% · " + esc(m.fonte) + "</small></div></div>";
+    el("radAtualizado").textContent = quando && !isNaN(quando)
+      ? "Atualizado " + DIAS[quando.getDay()] + ", " + quando.getDate() + " " + MESES[quando.getMonth()] + " às " + String(quando.getHours()).padStart(2, "0") + "h" + String(quando.getMinutes()).padStart(2, "0") : "";
+    el("radResumo").innerHTML = vivas.length ? "<b>" + vivas.length + (vivas.length === 1 ? " pauta" : " pautas") + "</b> pra decidir" : "Tudo decidido por hoje.";
+    el("radCiclo").innerHTML = ETAPAS.map(([id, nome]) => {
+      const n = vivas.filter((p) => etapasDe(p).includes(id)).length;
+      return '<button type="button" class="rad-etapa' + (n ? "" : " vazia") + (filtro === id ? " ativa" : "") + '" data-rad-etapa="' + id + '" aria-pressed="' + (filtro === id) + '"><b>' + (/^\d$/.test(id) ? id + ". " : "") + nome + "</b><span>" + (n ? n + (n === 1 ? " pauta" : " pautas") : "sem pauta") + "</span></button>";
     }).join("");
-    cartao.hidden = !linhas;
-    document.getElementById("insMetas").innerHTML = linhas;
-    document.getElementById("insMetaFonte").textContent = "a meta do Início vale primeiro; sem ela, o plano de 90 dias";
-  }
-
-  function desenharFila() {
-    const fila = dados.fila || [];
-    document.getElementById("insFila").innerHTML = fila.length
-      ? "<thead><tr><th>Quando</th><th>Rede</th><th>Formato</th><th>Título</th><th>Status</th></tr></thead><tbody>" +
-        fila.map((f) => "<tr><td><b>" + esc(f.quandoData) + '</b><span class="ins-sub">' + esc(f.quandoHora) + "</span></td><td>" +
-          (f.redes || []).map((r) => '<span class="ins-rede ' + esc(r) + '">' + esc(NOME_REDE[r] || r) + "</span>").join("") + "</td><td>" + esc(f.formato) +
-          '</td><td class="ins-titulo-post">' + esc(f.titulo) + (f.subtitulo ? '<span class="ins-sub">' + esc(f.subtitulo) + "</span>" : "") +
-          '</td><td><span class="ins-status ' + esc(f.status) + '">' + esc(STATUS[f.status] || f.status) + "</span></td></tr>").join("") + "</tbody>"
-      : '<tbody><tr><td><p class="ins-vazio">Nada na fila do Metricool agora.</p></td></tr></tbody>';
-  }
-
-  function desenharGrafico() {
-    const g = grupos(posts());
-    const grafico = document.getElementById("insGrafico");
-    const presentes = REDES.filter((r) => g.some((x) => x.redes[r]));
-    document.getElementById("insLegenda").innerHTML = presentes.map((r) => '<span><i class="' + r + '"></i>' + NOME_REDE[r] + "</span>").join("");
-    if (!g.length) { grafico.innerHTML = '<p class="ins-vazio">Sem publicações no período.</p>'; return; }
-    const max = Math.max.apply(null, g.map((x) => x.total)) || 1;
-    const media = g.reduce((s, x) => s + x.total, 0) / g.length;
-    const topo = g.reduce((m, x) => (x.total > m.total ? x : m), g[0]);
-    grafico.innerHTML = g.map((x) => {
-      const h = Math.max(2, (x.total / max) * 82);
-      const dica = x.titulo + "\n" + REDES.filter((r) => x.redes[r]).map((r) => NOME_REDE[r] + ": " + nBR(x.redes[r].views)).join("\n");
-      const segs = REDES.filter((r) => x.redes[r] && +x.redes[r].views > 0).map((r) => '<span class="' + r + '" style="height:' + ((+x.redes[r].views / (x.total || 1)) * 100).toFixed(1) + '%"></span>').join("");
-      return '<div class="ins-barra' + (x === topo ? " top" : "") + '" title="' + esc(dica) + '"><b>' + nBR(x.total) + '</b><div class="ins-pilha" style="height:' + h.toFixed(1) + '%">' + segs + "</div><span>" + dataCurta(x.data) + "</span></div>";
-    }).join("") + '<div class="ins-linha-media" style="bottom:calc(' + ((media / max) * 82).toFixed(1) + '% + 24px)"><em>média ' + nBR(Math.round(media)) + "</em></div>";
-  }
-
-  function vsMedia(valor, media) {
-    const vs = media ? Math.round((valor / media - 1) * 100) : 0;
-    return '<span class="ins-vs ' + (vs >= 0 ? "mais" : "menos") + '">' + (vs > 0 ? "+" : "") + vs + "%</span>";
-  }
-  function desenharTabela() {
-    document.querySelectorAll("[data-ins-rede-tabela]").forEach((b) => b.classList.toggle("ativo", b.dataset.insRedeTabela === redeTabela));
-    const t = document.getElementById("insResultados");
-    const todos = posts();
-    if (redeTabela === "todas") {
-      const g = grupos(todos);
-      if (!g.length) { t.innerHTML = '<tbody><tr><td><p class="ins-vazio">Sem publicações no período.</p></td></tr></tbody>'; return; }
-      const media = g.reduce((s, x) => s + x.total, 0) / g.length;
-      const topo = Math.max.apply(null, g.map((x) => x.total));
-      t.innerHTML = "<thead><tr><th>Data</th><th>Conteúdo</th><th>Instagram</th><th>TikTok</th><th>Shorts</th><th>Total</th><th>vs. média</th></tr></thead><tbody>" +
-        g.slice().reverse().map((x) => {
-          const links = REDES.filter((r) => x.redes[r] && x.redes[r].url).map((r) => '<a href="' + esc(x.redes[r].url) + '" target="_blank" rel="noopener">' + NOME_REDE[r] + " ↗</a>").join("");
-          const cel = (r) => x.redes[r] ? '<td class="ins-num-rede">' + nBR(x.redes[r].views) + "</td>" : '<td class="ins-num-rede zero">–</td>';
-          return "<tr" + (x.total === topo ? ' class="ins-destaque"' : "") + "><td>" + dataCurta(x.data) + '</td><td class="ins-titulo-post">' + esc(x.titulo) + (links ? '<span class="ins-links">' + links + "</span>" : "") + "</td>" +
-            cel("ig") + cel("tk") + cel("yt") + "<td><b>" + nBR(x.total) + "</b></td><td>" + vsMedia(x.total, media) + "</td></tr>";
-        }).join("") + "</tbody>";
-      return;
-    }
-    const r = redeTabela;
-    const lista = todos.filter((p) => p.rede === r);
-    if (!lista.length) { t.innerHTML = '<tbody><tr><td><p class="ins-vazio">Nenhum post no ' + NOME_REDE[r] + " nos últimos 30 dias.</p></td></tr></tbody>"; return; }
-    const media = lista.reduce((s, p) => s + (+p.views || 0), 0) / lista.length;
-    const topo = Math.max.apply(null, lista.map((p) => +p.views || 0));
-    const col2 = r === "ig" ? ["Salvos", "salvos"] : ["Curtidas", "curtidas"];
-    t.innerHTML = "<thead><tr><th>Data</th><th>Conteúdo</th><th>Views</th><th>" + col2[0] + "</th><th>Coment.</th><th>Compart.</th><th>vs. média</th></tr></thead><tbody>" +
-      lista.slice().reverse().map((p) => "<tr" + ((+p.views || 0) === topo ? ' class="ins-destaque"' : "") + "><td>" + dataCurta(p.data) + '</td><td class="ins-titulo-post">' + esc(p.titulo) +
-        (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">Abrir no ' + NOME_REDE[r] + "</a>" : "") + "</td><td><b>" + nBR(p.views) + "</b></td><td>" + nBR(p[col2[1]]) +
-        "</td><td>" + nBR(p.comentarios) + "</td><td>" + nBR(p.compartilhamentos) + "</td><td>" + vsMedia(+p.views || 0, media) + "</td></tr>").join("") + "</tbody>";
-  }
-
-  function desenharPautas(pautas) {
-    const fora = descartadas();
-    let escondidas = 0;
-    const bs = window.brainstorm;
-    const card = (p, tipo, i) => {
-      if (fora.indexOf(p.id) !== -1) { escondidas++; return ""; }
-      // pauta que já foi pro Brainstorm sai do radar (mesmo se depois for pra lixeira de lá)
-      if (bs && bs.jaFoiSalva(p.id)) return "";
-      const o = p.origem || {};
-      const salva = false;
-      return '<div class="cartao-alerta ins-pauta ' + (tipo === "continuidade" ? "alerta-rosa" : "alerta-lilas") + '" style="--i:' + i + '">' +
-        "<h3>" + (tipo === "continuidade" ? "Continuidade" : "Radar externo") + "</h3>" +
-        '<div class="ins-origem"><span>' + esc(o.fonte) + (o.referencia ? " · " + esc(o.referencia) : "") + "</span>" + (o.performance ? '<span class="ins-perf">' + esc(o.performance) + "</span>" : "") + "</div>" +
-        (p.etiqueta || p.dia ? '<div class="bs-tags">' + (p.etiqueta ? '<span class="bs-tag" style="' + ((window.linhaEditorial && window.linhaEditorial.corDe(p.etiqueta)) || "") + '">#' + esc(p.etiqueta) + "</span>" : "") + (p.dia ? '<span class="bs-tag" style="--et-fundo:rgba(255,255,255,.8);--et-forte:var(--texto-suave);--et-texto:var(--texto-suave)">' + esc(p.dia) + "</span>" : "") + "</div>" : "") +
-        "<h4>" + esc(p.titulo) + "</h4>" +
-        "<p>" + esc(p.angulo) + "</p>" +
-        (p.porqueAgora ? "<p><b>Por que agora:</b> " + esc(p.porqueAgora) + "</p>" : "") +
-        '<div class="ins-acoes"><button type="button" class="btn-novo-card" data-ins-copiar="' + esc(p.id) + '">Rodar o motor</button>' +
-        '<button type="button" class="btn-hoje-cal ins-salvar' + (salva ? " salva" : "") + '" data-ins-salvar="' + esc(p.id) + '" data-tipo="' + tipo + '" title="' + (salva ? "Já está no Brainstorm: clique para abrir" : "Guardar no Brainstorm para depois") + '">' + (salva ? "★ No Brainstorm" : "☆ Salvar") + "</button>" +
-        '<button type="button" class="btn-hoje-cal" data-ins-descartar="' + esc(p.id) + '">Descartar</button></div></div>';
-    };
-    const cont = (pautas.continuidade || []).map((p, i) => card(p, "continuidade", i)).join("");
-    const rad = (pautas.radarExterno || []).map((p, i) => card(p, "radar", i)).join("");
-    document.getElementById("insContinuidade").innerHTML = cont || '<p class="ins-vazio">Nenhuma pauta de continuidade agora.</p>';
-    document.getElementById("insRadarExterno").innerHTML = rad || '<p class="ins-vazio">Nenhuma pauta do radar agora.</p>';
-    document.getElementById("insRestaurar").hidden = !escondidas;
-  }
-
-  function acharPauta(id) {
-    const p = (dados && dados.pautas) || {};
-    return [].concat(p.continuidade || [], p.radarExterno || []).find((x) => x.id === id);
+    const vistas = filtro ? vivas.filter((p) => etapasDe(p).includes(filtro)) : vivas;
+    const secao = (titulo, sub, l) => (l.length ? '<h3 class="rad-secao">' + titulo + "<small>" + sub + '</small></h3><div class="rad-grade">' + l.map(card).join("") + "</div>" : "");
+    el("radListas").innerHTML = vistas.length
+      ? secao("Pautas novas", "Assuntos de gestão que ainda não estão no calendário.", vistas.filter((p) => !ehReforco(p))) +
+        secao("Reforços", "Ideias pra melhorar posts que já estão marcados.", vistas.filter(ehReforco))
+      : '<p class="rad-vazio" style="margin-top:18px">' + (filtro ? "Nenhuma pauta de " + NOME_ETAPA[filtro] + " agora." : "Nenhuma pauta esperando. O radar roda de novo amanhã cedo.") + "</p>";
+    el("radRestaurar").hidden = !lista.some((p) => fora.includes(p.id));
+    const refs = (meta.referencias || []).filter((r) => r && /^[\w.]+$/.test(r.arroba || ""));
+    el("radRefs").innerHTML = refs.length
+      ? '<h3 class="rad-secao">Criadoras de referência<small>O radar aproveita o formato e a dor que elas tocaram, sem copiar a pauta.</small></h3><div class="rad-refs">' +
+        refs.map((r) => '<a href="https://www.instagram.com/' + r.arroba + '/" target="_blank" rel="noopener"><b>' + esc(r.nome) + "</b>@" + r.arroba + "</a>").join("") + "</div>"
+      : "";
   }
 
   aba.addEventListener("click", async (ev) => {
-    const rc = ev.target.closest("[data-ins-rede]");
-    if (rc && dados) { redeCartoes = rc.dataset.insRede; desenharCartoes(); return; }
-    const rt = ev.target.closest("[data-ins-rede-tabela]");
-    if (rt && dados) { redeTabela = rt.dataset.insRedeTabela; desenharTabela(); return; }
-    const copiar = ev.target.closest("[data-ins-copiar]");
+    const achar = (id) => todas().find((x) => x.id === id);
+    const etapa = ev.target.closest("[data-rad-etapa]");
+    if (etapa) {
+      const id = etapa.dataset.radEtapa;
+      filtro = filtro === id ? null : id;
+      desenhar();
+      const b = aba.querySelector('[data-rad-etapa="' + id + '"]');
+      if (b) b.focus();
+      return;
+    }
+    const copiar = ev.target.closest("[data-rad-copiar]");
     if (copiar) {
-      const p = acharPauta(copiar.dataset.insCopiar);
+      const p = achar(copiar.dataset.radCopiar);
       if (!p) return;
       try {
         await navigator.clipboard.writeText(p.inputPronto || p.titulo);
         copiar.textContent = "Copiado! Cola no Claude";
+        setTimeout(() => { copiar.textContent = "Copiar pedido"; }, 2200);
       } catch (e) {
         window.prompt("Copie o pedido:", p.inputPronto || p.titulo);
       }
-      setTimeout(() => { copiar.textContent = "Rodar o motor"; }, 2200);
       return;
     }
-    const salvar = ev.target.closest("[data-ins-salvar]");
+    const salvar = ev.target.closest("[data-rad-salvar]");
     if (salvar) {
-      const p = acharPauta(salvar.dataset.insSalvar);
+      const p = achar(salvar.dataset.radSalvar);
       if (!p || !window.brainstorm) return;
-      if (window.brainstorm.temPauta(p.id)) {
-        const nav = document.querySelector('.item-nav[data-tab="cc-brainstorm"]');
-        if (nav) nav.click();
-        return;
-      }
       salvar.disabled = true;
       salvar.textContent = "Salvando...";
       try {
-        await window.brainstorm.salvarPauta(p, salvar.dataset.tipo);
+        await window.brainstorm.salvarPauta(p, p.tipo);
+        if (window.painelPonte) window.painelPonte.aviso("Pauta salva no Brainstorm");
       } catch (e) {
         alert("Não consegui salvar no Brainstorm. Tente de novo.");
       }
-      desenharPautas(dados.pautas || {});
+      desenhar();
       return;
     }
-    const descartar = ev.target.closest("[data-ins-descartar]");
+    const descartar = ev.target.closest("[data-rad-descartar]");
     if (descartar) {
-      const lista = descartadas();
-      lista.push(descartar.dataset.insDescartar);
-      salvarDescartadas(lista);
-      desenharPautas(dados.pautas || {});
+      salvarDescartadas(descartadas().concat(descartar.dataset.radDescartar));
+      desenhar();
       return;
     }
-    if (ev.target.id === "insRestaurar") {
-      salvarDescartadas([]);
-      desenharPautas(dados.pautas || {});
+    if (ev.target.id === "radRestaurar") {
+      const daqui = todas().map((p) => p.id);
+      salvarDescartadas(descartadas().filter((id) => !daqui.includes(id)));
+      desenhar();
     }
   });
 
@@ -34238,7 +33896,7 @@ ${videos}`;
     const b = (classe, rotulo, valor, nota) => '<div class="cartao-fluxo ' + classe + '"><span class="rotulo-cartao-fluxo">' + rotulo + '</span><span class="valor-cartao-fluxo">' + valor + '</span><span class="nota-cartao-fluxo">' + nota + "</span></div>";
     document.getElementById("bsCartoes").innerHTML =
       b("alerta-amarelo", "Ideias no banco", n.ideia, n.ideia ? "esperando a vez delas" : "o banco está vazio") +
-      b("alerta-lilas", "Salvas do radar", n.radar, "vieram da aba Insights") +
+      b("alerta-lilas", "Salvas do radar", n.radar, "vieram do Radar de pautas") +
       b("alerta-verde", "Viraram vídeo", n.video, "estão na Produção") +
       b("alerta-coral", "Na lixeira", n.lixo, "somem em " + DIAS_LIXEIRA + " dias");
 
@@ -34444,7 +34102,7 @@ ${videos}`;
   botao.addEventListener("click", abrir);
   try { if (localStorage.getItem("painelAbaAtiva") === "cc-brainstorm") abrir(); } catch (e) {}
 
-  // usado pela aba Insights (botão Salvar das pautas do radar) e pela Linha editorial
+  // usado pela aba Radar de pautas (botão Salvar) e pela Linha editorial
   window.brainstorm = {
     carregar: () => carregar(),
     ideiasAtivas: () => ativas().filter((i) => i.status !== "video"),
@@ -34515,6 +34173,6 @@ ${videos}`;
 <script src="js/publicacao-painel.js?v=2026122701"></script>
 <script src="js/tiktok-estrategia.js?v=2026121102"></script>
 <script src="js/youtube-estrategia.js?v=2026121202"></script>
-<script src="js/escritorio.js?v=2026122301"></script>
+<script src="js/escritorio.js?v=2026122702"></script>
 </body>
 </html>
