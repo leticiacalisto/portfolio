@@ -33001,7 +33001,7 @@ ${videos}`;
 <script>
 // =====================================================================
 // RADAR DE PAUTAS (aba cc-insights). Lê central_conteudo, blocos "pautas" e
-// "meta". Quem grava é o radar diário, no computador, pela função
+// "meta". Quem grava é o radar semanal (segunda cedo), no computador, pela função
 // central_gravar (js/central-conteudo-setup.sql). Os números das redes ficam
 // nas abas Instagram, TikTok e YouTube.
 // Cada pauta traz etapas: 1 a 6 do ciclo do studio, "rotina" ou "ap" (AP da Lê).
@@ -33106,7 +33106,7 @@ ${videos}`;
     el("radListas").innerHTML = vistas.length
       ? secao("Pautas novas", "Assuntos de gestão que ainda não estão no calendário.", vistas.filter((p) => !ehReforco(p))) +
         secao("Reforços", "Ideias pra melhorar posts que já estão marcados.", vistas.filter(ehReforco))
-      : '<p class="rad-vazio" style="margin-top:18px">' + (filtro ? "Nenhuma pauta de " + NOME_ETAPA[filtro] + " agora." : "Nenhuma pauta esperando. O radar roda de novo amanhã cedo.") + "</p>";
+      : '<p class="rad-vazio" style="margin-top:18px">' + (filtro ? "Nenhuma pauta de " + NOME_ETAPA[filtro] + " agora." : "Nenhuma pauta esperando. O radar traz mais na segunda cedo.") + "</p>";
     el("radRestaurar").hidden = !lista.some((p) => fora.includes(p.id));
     const refs = (meta.referencias || []).filter((r) => r && /^[\w.]+$/.test(r.arroba || ""));
     el("radRefs").innerHTML = refs.length
@@ -34173,6 +34173,6 @@ ${videos}`;
 <script src="js/publicacao-painel.js?v=2026122701"></script>
 <script src="js/tiktok-estrategia.js?v=2026121102"></script>
 <script src="js/youtube-estrategia.js?v=2026121202"></script>
-<script src="js/escritorio.js?v=2026122702"></script>
+<script src="js/escritorio.js?v=2026122703"></script>
 </body>
 </html>

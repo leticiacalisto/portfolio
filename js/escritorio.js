@@ -52,7 +52,7 @@
   const ACESS = { antena: "Antena", laco: "Laço", orelhas: "Orelhas", coque: "Coque", broto: "Broto", alta: "Topetinho", bone: "Boné", nenhum: "Nenhum" };
   // 5 áreas + a guia da jornada + a assistente das tarefas.
   const PADRAO = [
-    { id: "faro", nome: "Faro", papel: "Conteúdo e estratégia", cor: "#A9CBEB", tipo: "antena", aba: "cc-brainstorm", rotAba: "Brainstorm", quando: "todo dia, 7h30" },
+    { id: "faro", nome: "Faro", papel: "Conteúdo e estratégia", cor: "#A9CBEB", tipo: "antena", aba: "cc-brainstorm", rotAba: "Brainstorm", quando: "toda segunda, 7h30" },
     { id: "rosa", nome: "Rosa", papel: "Social media", cor: "#E4A2A8", tipo: "laco", aba: "cc-instagram", rotAba: "Instagram", quando: "todo dia de manhã" },
     { id: "mel",  nome: "Mel",  papel: "Comercial", cor: "#EFE6DA", tipo: "alta", aba: "comercial-oportunidades", rotAba: "Oportunidades", quando: "o dia todo" },
     { id: "bia",  nome: "Bia",  papel: "Produção", cor: "#B9B3E6", tipo: "coque", aba: "gp-quadro", rotAba: "Produção", quando: "o dia todo" },
@@ -226,7 +226,7 @@
     // Faro: radar
     if (pautasNovas().length) P_.faro.push({ id: "radar", t: "Pautas novas no radar", det: "Decidir o que vira ideia.", xp: 0, radar: true });
     if (D.central) { const dia = isoDe(new Date(D.central.updated_at));
-      if (dia !== h && new Date().getHours() >= 9) P_.faro.push({ id: "radar-parado:" + h, t: "O radar não rodou hoje", det: "O último foi em " + diaCurto(dia) + ". O computador precisa estar ligado às 7h30.", xp: 0, aba: "cc-insights" }); }
+      if (radarAtrasado(dia)) P_.faro.push({ id: "radar-parado:" + h, t: "O radar não rodou esta semana", det: "O último foi em " + diaCurto(dia) + ". Ele roda na segunda às 7h30, com o computador ligado.", xp: 0, aba: "cc-insights" }); }
     // teto: no máximo 20 XP por dia por agente
     Object.values(P_).forEach((L) => { let soma = 0; L.forEach((p) => { if (!p.pena) return; const sobra = Math.max(0, 20 - soma); p.pena = Math.min(p.pena, sobra); soma += p.pena; }); });
     PEND = P_;
@@ -400,6 +400,8 @@
   const cargoDe = (est) => { let c = 0; CARGOS.forEach(([, v], i) => { if (est >= v) c = i; }); return c; };
   const ga = (id) => G.ag[id] || (G.ag[id] = { xp: 0, mes: 0, vezes: 0, visual: {} });
   const cargoAg = (id) => cargoDe(ga(id).xp);
+  // o radar roda 1 vez por semana (segunda cedo): só está atrasado depois de 7 dias
+  const radarAtrasado = (dia) => new Date(hoje() + "T12:00:00") - new Date(dia + "T12:00:00") > 7.5 * 864e5;
   const pautasNovas = () => todasPautas().filter((p) => !statusPauta(p));
   const pendsDe = (id) => (id === "tati" || !JOGO.aberta(id) ? [] : (PEND[id] || []).filter((p) => !(p.radar && !pautasNovas().length)));
   const atrasadas = () => TAREFAS.filter((t) => !t.feita && t.data && t.data < hoje());
@@ -499,7 +501,7 @@
     if (D.central) {
       const dia = isoDe(new Date(D.central.updated_at));
       set("faro", (dia === h ? "Rodei o radar hoje às " + hora(D.central.updated_at) + "." : "A última vez que rodei foi em " + diaCurto(dia) + ".") + (nov ? " Tem " + plural(nov, "pauta nova", "pautas novas") + " pra tu decidir." : " Nenhuma pauta esperando decisão."),
-        dia === h ? ["Li as criadoras da lista", "Atualizei as pautas às " + hora(D.central.updated_at)] : [], dia !== h && agora.getHours() >= 9);
+        dia === h ? ["Li as criadoras da lista", "Atualizei as pautas às " + hora(D.central.updated_at)] : [], radarAtrasado(dia));
     } else set("faro", "Ainda não encontrei a Central.", []);
     if (nov) add("insight", "faro", plural(nov, "pauta nova", "pautas novas") + " no radar. Clica no radar da parede pra decidir.");
 
@@ -1338,7 +1340,7 @@
         return '<div class="jg-pauta"><div class="jg-pauta-tags"><em>' + esc(p.etiqueta || (p.tipo === "continuidade" ? "Continuidade" : "Radar externo")) + "</em><small>" + esc([o.fonte, o.referencia].filter(Boolean).join(" · ")) + (o.performance ? " · " + esc(o.performance) : "") + "</small></div><b>" + esc(p.titulo) + "</b>" +
           (p.angulo ? '<span class="jg-pauta-ang">' + esc(p.angulo) + "</span>" : "") +
           '<div class="jg-pend-btns"><button class="esc-btn esc-escuro" data-pauta="' + esc(p.id) + '" data-st="ideia">Virar ideia · +10 XP</button><button class="esc-btn" data-pauta="' + esc(p.id) + '" data-st="depois">Pra depois</button><button class="esc-btn jg-btn-leve" data-pauta="' + esc(p.id) + '" data-st="descartada">Descartar</button></div></div>'; }).join("")
-        : '<div class="jg-pend jg-pend-ok"><div><b>' + (todas.length ? "Radar zerado!" : "Nenhuma pauta no radar.") + "</b><span>" + (todas.length ? "Tudo decidido. " : "") + "Amanhã às 7h30 o " + esc(faro.nome) + " traz mais.</span></div></div>") +
+        : '<div class="jg-pend jg-pend-ok"><div><b>' + (todas.length ? "Radar zerado!" : "Nenhuma pauta no radar.") + "</b><span>" + (todas.length ? "Tudo decidido. " : "") + "Segunda às 7h30 o " + esc(faro.nome) + " traz mais.</span></div></div>") +
       (decididas.length ? '<div class="esc-rot">Já decididas</div><ul class="jg-dash-lista">' + decididas.map((p) => { const s = statusPauta(p); return "<li><span>" + esc(p.titulo) + '</span><em style="color:' + ST[s][1] + '">' + ST[s][0] + "</em>" + (s === "depois" ? '<button class="jg-link" data-voltar="' + esc(p.id) + '">voltar</button>' : "") + "</li>"; }).join("") + "</ul>" : "") +
       '<div class="jg-nota jg-nota-leve">“Virar ideia” manda a pauta pro Brainstorm, já com a etiqueta da linha editorial, pronta pra virar vídeo.</div>';
     abrirJanela("Radar de pautas", html, (c) => {
