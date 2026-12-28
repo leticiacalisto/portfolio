@@ -1,6 +1,6 @@
 /* Conta, sincronização e fotos. O app (app.js) conversa com isto como se fosse um banco local. */
 (()=>{
-const URL_='https://yqshjfzcoyiqikjnukyb.supabase.co',KEY='sb_publishable_lZtSSXAH9bS24H1vpz8iMw_8Wli22uR',CH='myboard-sessao',$=s=>document.querySelector(s),J=JSON.stringify;
+const URL_='https://yqshjfzcoyiqikjnukyb.supabase.co',KEY='sb_publishable_lZtSSXAH9bS24H1vpz8iMw_8Wli22uR',CH='myboard-sessao',$=s=>document.querySelector(s),J=JSON.stringify,qs=new URLSearchParams(location.search);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const ls={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,J(v))}catch(e){}}};
 let ses=ls.g(CH),base=null,ouv={},ant={},prontoOk,visto=new Set;const entrou=new Promise(r=>prontoOk=r);
@@ -78,11 +78,20 @@ const lerData=b=>new Promise((s,n)=>{const r=new FileReader;r.onload=()=>s(r.res
 /* o que o app usa */
 const DB={collection:c=>({onSnapshot(f){ouv[c]=f;delete ant[c];Promise.resolve().then(()=>base&&avisa())}}),doc:k=>{const[c,i]=k.split('/');return{set:async p=>muda({c,i,p}),update:async p=>muda({c,i,p}),delete:async()=>muda(deFora(i)&&c!='regs'?{c,i,p:{fora:true}}:{c,i,x:true})}}};
 window.claude={use:async n=>{await entrou;if(n=='db')return DB;if(n=='assets')return{upload:async b=>({id:await rpc('foto_por',{d:await lerData(b)})})};if(n=='downloads')return{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.ics')?'text/calendar':'application/json'}),F=new File([b],filename,{type:b.type});if(navigator.canShare?.({files:[F]})&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({files:[F]})}catch(e){if(e.name=='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}};return null}};
-window.Nuvem={deFora,foto,img,eu:()=>base.eu,mail:()=>ses.mail,fotos:()=>rpc('fotos_minhas'),sobeFoto:d=>rpc('foto_por',{d}),
+/* notificações deste aparelho */
+const VAP='BGJE-VgDH2UI5AnwvCGYPq2Yn5fGzXZZpMjiXRufo9gAZOZvNwNP7ySHB-JcU6oYeJvtLO3ZLnEPl9-1basqKA0',b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const inst=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
+const chA=()=>'myboard-av-'+eu(),regS=()=>navigator.serviceWorker.ready,pega=async()=>{const r=await regS();return await r.pushManager.getSubscription()||r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAP)})};
+const Av={est:'',async ve(){if(!('serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window))return Av.est=iOS&&!inst()?'instalar':'nao';return Av.est=Notification.permission=='denied'?'negado':Notification.permission=='granted'&&ls.g(chA())?'sim':'pedir'},
+ async liga(){const p=await Notification.requestPermission();if(p!='granted'){await Av.ve();return false}await Av.manda(await pega());Av.est='sim';return true},
+ async manda(s){const j=s.toJSON();await rpc('aviso_liga',{e:j.endpoint,p:j.keys.p256dh,a:j.keys.auth});ls.s(chA(),j.endpoint)},
+ async desliga(){const e=ls.g(chA());ls.s(chA(),null);Av.est='pedir';if(!e)return;try{await rpc('aviso_desliga',{e})}finally{(await(await regS()).pushManager.getSubscription())?.unsubscribe()}},
+ async confere(){if(await Av.ve()!='sim')return;const s=await pega();if(s.endpoint!=ls.g(chA()))await Av.manda(s)}};
+window.Nuvem={aviso:Av,avisoTeste:()=>rpc('aviso_teste'),ir:/^[a-z]{1,12}$/.test(qs.get('ir')||'')?qs.get('ir'):'',cutuca(h,q){const f=deFora(h),d=f?base.grupos.find(g=>pref(g.dono)+g.id==h)?.dono:eu();if(d)rpc('cutuca',{q,d,h:f?h.slice(34):h}).catch(()=>{})},deFora,foto,img,eu:()=>base.eu,mail:()=>ses.mail,fotos:()=>rpc('fotos_minhas'),sobeFoto:d=>rpc('foto_por',{d}),
  conecta:async c=>{const n=await rpc('conecta',{cod:c});await sinc();return n},desconecta:async q=>{await rpc('desconecta',{q});await sinc()},trocaCodigo:async()=>{base.eu.codigo=await rpc('troca_codigo')},
  link:()=>location.origin+location.pathname+'?convite='+base.eu.codigo,pessoas:()=>rpc('pessoas'),codigoSenha:q=>rpc('codigo_senha',{q}),semana:d=>rpc('semana_por',{d}),semanaTira:()=>rpc('semana_tira'),urlSemana:k=>URL_+'/functions/v1/habitos-semana/'+k,
  async senha(at,nova){if(!await rpc('confere_senha',{s:at}))throw new Falha('atual',400);await pede('/auth/v1/user',{password:nova},ses.t,'PUT')},
- pendente:()=>fila().length,sobe,async sai(){if(fila().length)await sobe();try{await pede('/auth/v1/logout?scope=local',{},ses.t)}catch(e){}limpaLocal();location.replace(location.pathname)},async apaga(){await rpc('apaga_conta');limpaLocal();location.replace(location.pathname)}};
+ pendente:()=>fila().length,sobe,async sai(){if(fila().length)await sobe();try{await Av.desliga()}catch(e){}try{await pede('/auth/v1/logout?scope=local',{},ses.t)}catch(e){}limpaLocal();location.replace(location.pathname)},async apaga(){await rpc('apaga_conta');limpaLocal();location.replace(location.pathname)}};
 function limpaLocal(){const u=eu();ls.s('myboard-fila-'+u,null);ls.s('myboard-base-'+u,null);ls.s('hab-wid',null);ls.s(CH,null);try{caches.delete('myboard-fotos-'+u)}catch(e){}}
 
 /* entrar e criar conta */
@@ -92,7 +101,7 @@ const capNovo=()=>{cap.t='';try{if(window.turnstile&&cap.id!=null)turnstile.rese
 const capCarrega=()=>{if(window.turnstile)return capPoe();if($('#ecs'))return;const s=document.createElement('script');s.id='ecs';s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>{const f=n=>window.turnstile?capPoe():n&&setTimeout(f,150,n-1);f(20)};document.head.append(s)};
 const capEspera=async()=>{for(let i=0;i<40&&window.turnstile&&!cap.t;i++)await new Promise(r=>setTimeout(r,200));return cap.t};
 const login=async(email,password)=>{const c=await capEspera();try{guarda(await pede('/auth/v1/token?grant_type=password',{email,password,...(c?{gotrue_meta_security:{captcha_token:c}}:{})}))}finally{capNovo()}};
-const qs=new URLSearchParams(location.search),conv=(qs.get('convite')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,12);
+const conv=(qs.get('convite')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,12);
 let modo=conv?'criar':'entrar',gen='a';
 const cp=(id,t,tipo,ex='')=>`<label class="ecp"><span>${t}</span><input id="${id}" name="${id}" type="${tipo}" required ${ex}></label>`;
 const GN=()=>`<div class="ecp"><span>Como prefere ser tratado?</span><div class="egn"><button type="button" data-g="a" aria-pressed="${gen=='a'}">No feminino</button><button type="button" data-g="o" aria-pressed="${gen=='o'}">No masculino</button></div></div>`;
@@ -113,7 +122,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!='ef')return;e.preve
 async function abre(nova){try{await sinc()}catch(e){if(e.message=='sem_conta')throw e;base??=ls.g('myboard-base-'+eu());if(!base)throw e}
  if(nova)muda({c:'config',i:'app',p:{nome:nova.nome,gen:nova.gen}});
  if(conv&&!nova&&conv.toUpperCase()!=base.eu.codigo){try{const n=await window.Nuvem.conecta(conv);if(n)setTimeout(()=>recado('Você e '+n+' agora estão conectados'),900)}catch(e){}}
- if(location.search)history.replaceState(null,'',location.pathname);$('#entra')?.remove();navigator.storage?.persist?.().catch?.(()=>{});prontoOk()}
-if(ses){const g=ls.g('myboard-base-'+eu());if(g&&!conv){base=g;prontoOk();sinc().then(()=>fila().length&&sobe()).catch(e=>{if(e.message=='sem_conta'){limpaLocal();location.reload()}})}else abre().catch(e=>{if(e.message=='sem_conta'){modo='juntar';return tela()}if(!ses)return tela();const a=$('#aviso');if(a)a.textContent='Não consegui abrir agora. Confira a internet e abra de novo.'})}else tela();
+ if(location.search)history.replaceState(null,'',location.pathname);$('#entra')?.remove();navigator.storage?.persist?.().catch?.(()=>{});prontoOk();Av.confere().catch(()=>{})}
+if(ses){const g=ls.g('myboard-base-'+eu());if(g&&!conv){base=g;prontoOk();if(location.search)history.replaceState(null,'',location.pathname);setTimeout(()=>Av.confere().catch(()=>{}),1500);sinc().then(()=>fila().length&&sobe()).catch(e=>{if(e.message=='sem_conta'){limpaLocal();location.reload()}})}else abre().catch(e=>{if(e.message=='sem_conta'){modo='juntar';return tela()}if(!ses)return tela();const a=$('#aviso');if(a)a.textContent='Não consegui abrir agora. Confira a internet e abra de novo.'})}else tela();
 if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

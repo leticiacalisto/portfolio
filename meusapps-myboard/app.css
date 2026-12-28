@@ -123,3 +123,4 @@ body{font-family:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,system-ui,"Se
 #er{color:#b3202c;font-size:15px;min-height:22px;margin:2px 4px 10px;text-align:left}.ebt{width:100%;min-height:54px;border-radius:99px;background:#1b2a3b;color:#fff;font-weight:600;font-size:17px;text-align:center}.ebt:disabled{opacity:.55}.elk{display:block;width:100%;min-height:46px;margin-top:8px;text-align:center;color:#33679f;font-weight:500}
 .cod{font:700 32px/1.2 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:.12em;margin:6px 0 8px;user-select:all;-webkit-user-select:all}
 #ecap{display:grid;justify-content:center;margin:4px 0 6px}
+.avi{width:72px;height:72px;border-radius:50%;display:inline-grid;place-items:center;background:var(--ac);color:var(--act)}.avi .i{font-size:34px}
