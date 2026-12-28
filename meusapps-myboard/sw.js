@@ -1,5 +1,5 @@
 /* abre sem internet: tenta a rede primeiro e guarda a última versão */
-const N='myboard-6',L=['./','app.css','nuvem.js','app.js','rosa-192.png','manifest.webmanifest'];
+const N='myboard-7',L=['./','app.css','nuvem.js','app.js','rosa-192.png','manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(N).then(c=>c.addAll(L)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^myboard-\d/.test(x)&&x!=N).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url),letra=/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(e.request.url);if(e.request.method!='GET')return;
