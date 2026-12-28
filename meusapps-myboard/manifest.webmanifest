@@ -1,6 +1,6 @@
 {
- "name": "Meus hábitos",
- "short_name": "Hábitos",
+ "name": "My Board",
+ "short_name": "My Board",
  "id": "/meusapps-myboard/",
  "start_url": "./",
  "scope": "./",
