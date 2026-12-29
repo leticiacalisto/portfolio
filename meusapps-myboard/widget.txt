@@ -1,7 +1,7 @@
 // My Board: widget dos seus hábitos no Scriptable
 // Cole este texto inteiro num script novo. Ele já vem ligado à sua conta: não passe para ninguém.
 const DADOS = "__DADOS__"
-const APP = "webapp://www.leticiacalisto.com/meusapps-myboard/"
+const APP = "https://www.leticiacalisto.com/meusapps-myboard/"
 
 const FUNDO = ["#9cb2d5", "#b5c3d6"], BRANCO = "#ffffff", TINTA = "#43335a"
 const SF = {};
