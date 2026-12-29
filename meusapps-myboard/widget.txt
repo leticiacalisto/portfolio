@@ -1,0 +1,107 @@
+// My Board: widget dos seus hábitos no Scriptable
+// Cole este texto inteiro num script novo. Ele já vem ligado à sua conta: não passe para ninguém.
+const DADOS = "__DADOS__"
+const APP = "webapp://www.leticiacalisto.com/meusapps-myboard/"
+
+const FUNDO = ["#6d9fd6", "#4f80bb"], BRANCO = "#ffffff"
+const SF = {};
+`water_drop drop|directions_run figure.run|directions_walk figure.walk|directions_bike figure.outdoor.cycle|pool figure.pool.swim|hiking figure.hiking|self_improvement figure.mind.and.body|exercise dumbbell|fitness_center dumbbell|sports_gymnastics figure.gymnastics|sports_martial_arts figure.martial.arts|sports_mma figure.boxing|sports_soccer soccerball|sports_basketball basketball|sports_volleyball volleyball|sports_tennis tennisball|sports_football football|sports_baseball baseball|sports_golf figure.golf|surfing figure.surfing|rowing figure.rower|skateboarding skateboard|sailing sailboat|sports_esports gamecontroller|monitor_heart waveform.path.ecg|timer timer|salad leaf|nutrition carrot|restaurant fork.knife|lunch_dining fork.knife|dinner_dining fork.knife|breakfast_dining fork.knife|cake birthday.cake|local_cafe cup.and.saucer|local_bar wineglass|wine_bar wineglass|liquor wineglass|no_food nosign|menu_book book|auto_stories book|church building.columns|volunteer_activism hands.sparkles|favorite heart|bed bed.double|bedtime moon|nightlight moon|alarm alarm|shower shower|bathtub bathtub|spa leaf|face face.smiling|medication pills|pill pills|vaccines syringe|monitor_weight scalemass|content_cut scissors|checkroom tshirt|local_laundry_service washer|cleaning_services sparkles|home house|chair chair|potted_plant leaf|yard tree|pets pawprint|child_care figure.and.child.holdinghands|family_restroom figure.2.and.child.holdinghands|savings banknote|payments banknote|account_balance_wallet creditcard|shopping_cart cart|smoke_free nosign|laptop_mac laptopcomputer|work briefcase|school graduationcap|language globe|translate character.bubble|match_case textformat|edit pencil|brush paintbrush|palette paintpalette|photo_camera camera|videocam video|smart_display play.rectangle|movie film|music_note music.note|piano pianokeys|mic mic|headphones headphones|code chevron.left.forwardslash.chevron.right|call phone|mail envelope|chat bubble.left|groups person.3|star star|celebration party.popper|flag flag|lightbulb lightbulb|flight airplane|directions_car car|map map|sunny sun.max|bolt bolt|eco leaf|recycling arrow.3.trianglepath|new_releases seal|key key|trending_up chart.line.uptrend.xyaxis|schedule clock`.split("|").forEach(x => { const [a, b] = x.split(" "); SF[a] = b })
+
+const cor = (h, a) => new Color(h, a == null ? 1 : a)
+const seg = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7), 12); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}` }
+
+async function busca() {
+  const fm = FileManager.local(), arq = fm.joinPath(fm.documentsDirectory(), "my-board-semana.json")
+  try {
+    const r = new Request(DADOS); r.timeoutInterval = 12
+    const j = await r.loadJSON()
+    if (!j || !Array.isArray(j.h)) throw new Error("vazio")
+    fm.writeString(arq, JSON.stringify(j)); return j
+  } catch (e) {
+    try { return JSON.parse(fm.readString(arq)) } catch (x) { return null }
+  }
+}
+
+const simbolo = i => { const n = SF[i] || "circle"; return SFSymbol.named(n + ".fill") || SFSymbol.named(n) || SFSymbol.named("circle.fill") }
+const tela = (w, h) => { const c = new DrawContext(); c.size = new Size(w, h); c.opaque = false; c.respectScreenScale = true; return c }
+const pilula = (c, x, y, w, h, col) => { const p = new Path(); p.addRoundedRect(new Rect(x, y, w, h), h / 2, h / 2); c.addPath(p); c.setFillColor(col); c.fillPath() }
+const bola = (c, x, y, d, col) => { c.setFillColor(col); c.fillEllipse(new Rect(x - d / 2, y - d / 2, d, d)) }
+
+function poeIcone(s, h, t) {
+  if (h.e) { const x = s.addText(h.e); x.font = Font.systemFont(t * .85); return }
+  if (h.i == "cruz") {
+    const c = tela(t, t); pilula(c, t * .41, t * .03, t * .18, t * .94, cor(BRANCO)); pilula(c, t * .18, t * .25, t * .64, t * .18, cor(BRANCO))
+    s.addImage(c.getImage()).imageSize = new Size(t, t); return
+  }
+  const k = simbolo(h.i); k.applyFont(Font.semiboldSystemFont(t))
+  const m = s.addImage(k.image), r = Math.min(t / k.image.size.width, t / k.image.size.height)
+  m.imageSize = new Size(k.image.size.width * r, k.image.size.height * r); m.tintColor = cor(BRANCO)
+}
+
+// as 7 bolinhas, ou a barra dos hábitos da semana
+function marcas(h, w, a, hoje, nova) {
+  const c = tela(w, a), col = w / 7, d = Math.min(13, a * .66), m = a / 2
+  if (h.m == "p") {
+    const v = nova ? 0 : +h.f || 0, x = col / 2 - d / 2, l = col * 6 + d, b = Math.min(14, a * .72)
+    pilula(c, x, m - b / 2, l, b, cor(BRANCO, .27))
+    if (v > 0) pilula(c, x, m - b / 2, Math.max(b, l * Math.min(1, v)), b, cor(h.c))
+    c.setTextColor(v >= .5 ? cor("#1b2a3b") : cor(BRANCO)); c.setFont(Font.semiboldSystemFont(b * .75)); c.setTextAlignedCenter()
+    c.drawTextInRect(nova ? "0/" + String(h.t).split("/")[1] : String(h.t), new Rect(x, m - b * .46, l, b))
+  } else for (let i = 0; i < 7; i++) {
+    const v = nova ? 0 : +h.d[i] || 0, x = col * (i + .5)
+    bola(c, x, m, d, cor(BRANCO, i > hoje ? .17 : .32))
+    if (v >= 1) bola(c, x, m, d, cor(h.c)); else if (v > 0) bola(c, x, m, d * .55, cor(h.c))
+  }
+  return c.getImage()
+}
+function letras(w, a, hoje) {
+  const c = tela(w, a), col = w / 7
+  ;["S", "T", "Q", "Q", "S", "S", "D"].forEach((l, i) => {
+    if (i == hoje) bola(c, col * (i + .5), a / 2, a, cor(BRANCO))
+    c.setTextColor(i == hoje ? cor("#3b6ea8") : cor(BRANCO, .92)); c.setFont(Font.semiboldSystemFont(11)); c.setTextAlignedCenter()
+    c.drawTextInRect(l, new Rect(col * i, a / 2 - 6.8, col, 14))
+  })
+  return c.getImage()
+}
+const linha = (s, w, a) => { const x = s.addStack(); x.layoutHorizontally(); x.centerAlignContent(); x.size = new Size(w, a); return x }
+
+function monta(j, fam) {
+  const w = new ListWidget(), g = new LinearGradient()
+  g.colors = FUNDO.map(x => cor(x)); g.locations = [0, 1]; w.backgroundGradient = g
+  w.url = APP
+  w.refreshAfterDate = new Date(Date.now() + 15 * 60000)
+  const ag = new Date(), hoje = (ag.getDay() + 6) % 7
+  const diz = (s, t, f, a) => { const x = s.addText(t); x.font = f; x.textColor = cor(BRANCO, a); x.lineLimit = 1; x.minimumScaleFactor = .75; return x }
+  if (!j || !j.h.length) { diz(w, "My Board", Font.boldSystemFont(16)); w.addSpacer(4); const x = diz(w, "Abra o app uma vez para trazer seus hábitos.", Font.systemFont(13), .9); x.lineLimit = 3; return w }
+  const nova = j.w != seg(ag), larga = Device.screenSize().width >= 400
+  if (fam == "small") {
+    const dia = j.h.filter(h => h.m == "d" && !h.q), falta = dia.filter(h => nova || !((h.d[hoje] || 0) >= 1))
+    w.setPadding(15, 16, 14, 12)
+    diz(w, "Hoje", Font.semiboldSystemFont(14), .88)
+    diz(w, `${dia.length - falta.length} de ${dia.length}`, Font.boldSystemFont(32)); w.addSpacer()
+    if (falta.length) {
+      diz(w, "Falta", Font.systemFont(12), .85); w.addSpacer(3)
+      falta.slice(0, 2).forEach(h => { const l = w.addStack(); l.centerAlignContent(); l.size = new Size(128, 20); poeIcone(l, h, 13); l.addSpacer(6); diz(l, h.n, Font.semiboldSystemFont(13.5)); l.addSpacer() })
+    } else diz(w, dia.length ? "Tudo feito!" : "Sem hábitos diários", Font.semiboldSystemFont(15))
+    return w
+  }
+  const M = fam == "medium", W = (larga ? 364 : 338) - 30, A = M ? (larga ? 170 : 158) : (larga ? 382 : 354), H = j.h.slice(0, M ? 6 : 12)
+  const nome = Math.round(W * .43), topo = M ? 18 : 24, pad = M ? 10 : 16, alt = Math.floor(Math.min(M ? 24 : 34, (A - pad * 2 - topo) / H.length))
+  w.setPadding(pad, 15, pad, 15)
+  const c = linha(w, W, topo), t = c.addStack(); t.size = new Size(nome, topo); t.centerAlignContent()
+  if (!M) { diz(t, "My Board", Font.boldSystemFont(15)); t.addSpacer() }
+  c.addImage(letras(W - nome, 17, hoje)).imageSize = new Size(W - nome, 17)
+  H.forEach(h => {
+    const l = linha(w, W, alt), n = l.addStack(); n.size = new Size(nome, alt); n.centerAlignContent()
+    const k = n.addStack(); k.size = new Size(16, alt); k.centerAlignContent(); poeIcone(k, h, 14)
+    n.addSpacer(6); diz(n, h.n, Font.semiboldSystemFont(Math.min(14, alt * .64))); n.addSpacer(4)
+    l.addImage(marcas(h, W - nome, alt, hoje, nova)).imageSize = new Size(W - nome, alt)
+  })
+  if (H.length < 6 || !M) w.addSpacer()
+  return w
+}
+
+const semana = await busca()
+if (config.runsInWidget) Script.setWidget(monta(semana, config.widgetFamily))
+else await monta(semana, "medium").presentMedium()
+Script.complete()
