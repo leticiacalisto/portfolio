@@ -3,7 +3,7 @@
 const DADOS = "__DADOS__"
 const APP = "webapp://www.leticiacalisto.com/meusapps-myboard/"
 
-const FUNDO = ["#6d9fd6", "#4f80bb"], BRANCO = "#ffffff"
+const FUNDO = ["#9cb2d5", "#b5c3d6"], BRANCO = "#ffffff", TINTA = "#43335a"
 const SF = {};
 `water_drop drop|directions_run figure.run|directions_walk figure.walk|directions_bike figure.outdoor.cycle|pool figure.pool.swim|hiking figure.hiking|self_improvement figure.mind.and.body|exercise dumbbell|fitness_center dumbbell|sports_gymnastics figure.gymnastics|sports_martial_arts figure.martial.arts|sports_mma figure.boxing|sports_soccer soccerball|sports_basketball basketball|sports_volleyball volleyball|sports_tennis tennisball|sports_football football|sports_baseball baseball|sports_golf figure.golf|surfing figure.surfing|rowing figure.rower|skateboarding skateboard|sailing sailboat|sports_esports gamecontroller|monitor_heart waveform.path.ecg|timer timer|salad leaf|nutrition carrot|restaurant fork.knife|lunch_dining fork.knife|dinner_dining fork.knife|breakfast_dining fork.knife|cake birthday.cake|local_cafe cup.and.saucer|local_bar wineglass|wine_bar wineglass|liquor wineglass|no_food nosign|menu_book book|auto_stories book|church building.columns|volunteer_activism hands.sparkles|favorite heart|bed bed.double|bedtime moon|nightlight moon|alarm alarm|shower shower|bathtub bathtub|spa leaf|face face.smiling|medication pills|pill pills|vaccines syringe|monitor_weight scalemass|content_cut scissors|checkroom tshirt|local_laundry_service washer|cleaning_services sparkles|home house|chair chair|potted_plant leaf|yard tree|pets pawprint|child_care figure.and.child.holdinghands|family_restroom figure.2.and.child.holdinghands|savings banknote|payments banknote|account_balance_wallet creditcard|shopping_cart cart|smoke_free nosign|laptop_mac laptopcomputer|work briefcase|school graduationcap|language globe|translate character.bubble|match_case textformat|edit pencil|brush paintbrush|palette paintpalette|photo_camera camera|videocam video|smart_display play.rectangle|movie film|music_note music.note|piano pianokeys|mic mic|headphones headphones|code chevron.left.forwardslash.chevron.right|call phone|mail envelope|chat bubble.left|groups person.3|star star|celebration party.popper|flag flag|lightbulb lightbulb|flight airplane|directions_car car|map map|sunny sun.max|bolt bolt|eco leaf|recycling arrow.3.trianglepath|new_releases seal|key key|trending_up chart.line.uptrend.xyaxis|schedule clock`.split("|").forEach(x => { const [a, b] = x.split(" "); SF[a] = b })
 
@@ -30,36 +30,40 @@ const bola = (c, x, y, d, col) => { c.setFillColor(col); c.fillEllipse(new Rect(
 function poeIcone(s, h, t) {
   if (h.e) { const x = s.addText(h.e); x.font = Font.systemFont(t * .85); return }
   if (h.i == "cruz") {
-    const c = tela(t, t); pilula(c, t * .41, t * .03, t * .18, t * .94, cor(BRANCO)); pilula(c, t * .18, t * .25, t * .64, t * .18, cor(BRANCO))
+    const c = tela(t, t); pilula(c, t * .41, t * .03, t * .18, t * .94, cor(forte(h.c))); pilula(c, t * .18, t * .25, t * .64, t * .18, cor(forte(h.c)))
     s.addImage(c.getImage()).imageSize = new Size(t, t); return
   }
   const k = simbolo(h.i); k.applyFont(Font.semiboldSystemFont(t))
   const m = s.addImage(k.image), r = Math.min(t / k.image.size.width, t / k.image.size.height)
-  m.imageSize = new Size(k.image.size.width * r, k.image.size.height * r); m.tintColor = cor(BRANCO)
+  m.imageSize = new Size(k.image.size.width * r, k.image.size.height * r); m.tintColor = cor(forte(h.c))
 }
 
+// medidas tiradas do widget de referência: bolinha de 11,7 pontos, uma a cada 24,9
+const DIAM = 11.7, PASSO = 24.9
+const forte = h => { const n = parseInt(h.slice(1), 16), v = [n >> 16, n >> 8 & 255, n & 255], m = (v[0] + v[1] + v[2]) / 3, q = Math.max(...v) - Math.min(...v) < 32 ? .75 : .86; return "#" + v.map(x => Math.max(0, Math.min(255, Math.round((m + (x - m) * 2.1) * q))).toString(16).padStart(2, "0")).join("") }
+
 // as 7 bolinhas, ou a barra dos hábitos da semana
-function marcas(h, w, a, hoje, nova) {
-  const c = tela(w, a), col = w / 7, d = Math.min(13, a * .66), m = a / 2
+function marcas(h, k, a, hoje, nova) {
+  const col = PASSO * k, w = col * 7, c = tela(w, a), d = DIAM * k, m = a / 2, feito = cor(forte(h.c))
   if (h.m == "p") {
-    const v = nova ? 0 : +h.f || 0, x = col / 2 - d / 2, l = col * 6 + d, b = Math.min(14, a * .72)
-    pilula(c, x, m - b / 2, l, b, cor(BRANCO, .27))
-    if (v > 0) pilula(c, x, m - b / 2, Math.max(b, l * Math.min(1, v)), b, cor(h.c))
-    c.setTextColor(v >= .5 ? cor("#1b2a3b") : cor(BRANCO)); c.setFont(Font.semiboldSystemFont(b * .75)); c.setTextAlignedCenter()
-    c.drawTextInRect(nova ? "0/" + String(h.t).split("/")[1] : String(h.t), new Rect(x, m - b * .46, l, b))
+    const v = nova ? 0 : +h.f || 0, x = col / 2 - 3.3 * k, l = col * 6 + 6.6 * k
+    pilula(c, x, m - d / 2, l, d, cor(BRANCO, .55))
+    if (v > 0) pilula(c, x, m - d / 2, Math.max(d, l * Math.min(1, v)), d, feito)
+    c.setTextColor(cor(TINTA)); c.setFont(Font.mediumSystemFont(9.2 * k)); c.setTextAlignedCenter()
+    c.drawTextInRect(nova ? "0/" + String(h.t).split("/")[1] : String(h.t), new Rect(x, m - 5.6 * k, l, 12 * k))
   } else for (let i = 0; i < 7; i++) {
     const v = nova ? 0 : +h.d[i] || 0, x = col * (i + .5)
-    bola(c, x, m, d, cor(BRANCO, i > hoje ? .17 : .32))
-    if (v >= 1) bola(c, x, m, d, cor(h.c)); else if (v > 0) bola(c, x, m, d * .55, cor(h.c))
+    bola(c, x, m, d, v >= 1 ? feito : cor("#f4f4f4"))
+    if (v > 0 && v < 1) bola(c, x, m, d * .6, feito)
   }
   return c.getImage()
 }
-function letras(w, a, hoje) {
-  const c = tela(w, a), col = w / 7
+function letras(k, a, hoje) {
+  const col = PASSO * k, c = tela(col * 7, a)
   ;["S", "T", "Q", "Q", "S", "S", "D"].forEach((l, i) => {
-    if (i == hoje) bola(c, col * (i + .5), a / 2, a, cor(BRANCO))
-    c.setTextColor(i == hoje ? cor("#3b6ea8") : cor(BRANCO, .92)); c.setFont(Font.semiboldSystemFont(11)); c.setTextAlignedCenter()
-    c.drawTextInRect(l, new Rect(col * i, a / 2 - 6.8, col, 14))
+    bola(c, col * (i + .5), a / 2, a, i == hoje ? cor("#f9db61") : cor("#d3dbda", .85))
+    c.setTextColor(cor(TINTA)); c.setFont(Font.systemFont(10.5 * k)); c.setTextAlignedCenter()
+    c.drawTextInRect(l, new Rect(col * i, a / 2 - 6.4 * k, col, 13 * k))
   })
   return c.getImage()
 }
@@ -71,7 +75,7 @@ function monta(j, fam) {
   w.url = APP
   w.refreshAfterDate = new Date(Date.now() + 15 * 60000)
   const ag = new Date(), hoje = (ag.getDay() + 6) % 7
-  const diz = (s, t, f, a) => { const x = s.addText(t); x.font = f; x.textColor = cor(BRANCO, a); x.lineLimit = 1; x.minimumScaleFactor = .75; return x }
+  const diz = (s, t, f, a) => { const x = s.addText(t); x.font = f; x.textColor = cor(TINTA, a); x.lineLimit = 1; x.minimumScaleFactor = .75; return x }
   if (!j || !j.h.length) { diz(w, "My Board", Font.boldSystemFont(16)); w.addSpacer(4); const x = diz(w, "Abra o app uma vez para trazer seus hábitos.", Font.systemFont(13), .9); x.lineLimit = 3; return w }
   const nova = j.w != seg(ag), larga = Device.screenSize().width >= 400
   if (fam == "small") {
@@ -85,23 +89,22 @@ function monta(j, fam) {
     } else diz(w, dia.length ? "Tudo feito!" : "Sem hábitos diários", Font.semiboldSystemFont(15))
     return w
   }
-  const M = fam == "medium", W = (larga ? 364 : 338) - 30, A = M ? (larga ? 170 : 158) : (larga ? 382 : 354), H = j.h.slice(0, M ? 6 : 12)
-  const nome = Math.round(W * .43), topo = M ? 18 : 24, pad = M ? 10 : 16, alt = Math.floor(Math.min(M ? 24 : 34, (A - pad * 2 - topo) / H.length))
-  w.setPadding(pad, 15, pad, 15)
-  const c = linha(w, W, topo), t = c.addStack(); t.size = new Size(nome, topo); t.centerAlignContent()
-  if (!M) { diz(t, "My Board", Font.boldSystemFont(15)); t.addSpacer() }
-  c.addImage(letras(W - nome, 17, hoje)).imageSize = new Size(W - nome, 17)
+  const M = fam == "medium", k = larga ? 1.06 : 1, A = M ? (larga ? 170 : 158) : (larga ? 382 : 354), H = j.h.slice(0, M ? 6 : 14)
+  const nome = 121 * k, dir = PASSO * 7 * k, W = nome + dir, topo = 19.5 * k, alt = Math.min(22 * k, (A - 7 - topo) / H.length)
+  w.setPadding(7, 10, 0, 4)
+  const c = linha(w, W, topo), t = c.addStack(); t.size = new Size(nome, topo); t.addSpacer()
+  c.addImage(letras(k, 17 * k, hoje)).imageSize = new Size(dir, 17 * k)
   H.forEach(h => {
     const l = linha(w, W, alt), n = l.addStack(); n.size = new Size(nome, alt); n.centerAlignContent()
-    const k = n.addStack(); k.size = new Size(16, alt); k.centerAlignContent(); poeIcone(k, h, 14)
-    n.addSpacer(6); diz(n, h.n, Font.semiboldSystemFont(Math.min(14, alt * .64))); n.addSpacer(4)
-    l.addImage(marcas(h, W - nome, alt, hoje, nova)).imageSize = new Size(W - nome, alt)
+    const q = n.addStack(); q.size = new Size(15 * k, alt); q.centerAlignContent(); poeIcone(q, h, 14 * k)
+    n.addSpacer(7 * k); diz(n, h.n, Font.systemFont(13 * k)); n.addSpacer()
+    l.addImage(marcas(h, k, alt, hoje, nova)).imageSize = new Size(dir, alt)
   })
-  if (H.length < 6 || !M) w.addSpacer()
+  w.addSpacer()
   return w
 }
 
 const semana = await busca()
 if (config.runsInWidget) Script.setWidget(monta(semana, config.widgetFamily))
-else await monta(semana, "medium").presentMedium()
+else await monta(semana, "large").presentLarge()
 Script.complete()
