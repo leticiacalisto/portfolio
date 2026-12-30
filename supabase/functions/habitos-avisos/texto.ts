@@ -61,6 +61,7 @@ export function texto(x: any, r: any) {
   if (x.tipo === "mes") {
     const ini = +dia.slice(8) === 3, m = ini ? mais(dia.slice(0, 7) + "-01", -1).slice(0, 7) : dia.slice(0, 7), z = S.vida[m]?.fech; if (z?.d || z?.x) return null;
     const n = MES[+m.slice(5) - 1], p = MES[+m.slice(5) % 12];
+    if (m.slice(5) === "12") return f(ini ? `${m.slice(0, 4)} ainda está aberto` : `Hora da retrospectiva de ${m.slice(0, 4)}`, `Reveja a teia do ano, as metas e escolha o foco de ${p}.`, "fecha");
     return f(ini ? `${n[0].toUpperCase() + n.slice(1)} ainda está aberto` : `Hora de fechar ${n}`, `Dê as notas da sua teia, reveja as metas e escolha o foco de ${p}.`, "fecha");
   }
   if (x.tipo === "prazo") {
