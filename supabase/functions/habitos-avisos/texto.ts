@@ -59,9 +59,11 @@ export function texto(x: any, r: any) {
     return f(h.nome, "Está na hora. Toque para marcar.");
   }
   if (x.tipo === "mes") {
-    const ini = +dia.slice(8) === 3, m = ini ? mais(dia.slice(0, 7) + "-01", -1).slice(0, 7) : dia.slice(0, 7), z = S.vida[m]?.fech; if (z?.d || z?.x) return null;
+    const ini = +dia.slice(8) === 3, m = ini ? mais(dia.slice(0, 7) + "-01", -1).slice(0, 7) : dia.slice(0, 7), y = m.slice(0, 4), dez = m.slice(5) === "12", ok = (i: string) => { const z = S.vida[i]?.fech; return !!(z?.d || z?.x); };
     const n = MES[+m.slice(5) - 1], p = MES[+m.slice(5) % 12];
-    if (m.slice(5) === "12") return f(ini ? `${m.slice(0, 4)} ainda está aberto` : `Hora da retrospectiva de ${m.slice(0, 4)}`, `Reveja a teia do ano, as metas e escolha o foco de ${p}.`, "fecha");
+    // dezembro de 2026 é a retrospectiva; de 2027 em diante ela vem depois do fechamento de dezembro
+    if (dez && (m === "2026-12" || ok(m))) return ok(m === "2026-12" ? m : y + "-13") ? null : f(ini ? `${y} ainda está aberto` : `Hora da retrospectiva de ${y}`, `Reveja a teia do ano, as metas e escolha o foco de ${p}.`, "fecha");
+    if (ok(m)) return null;
     return f(ini ? `${n[0].toUpperCase() + n.slice(1)} ainda está aberto` : `Hora de fechar ${n}`, `Dê as notas da sua teia, reveja as metas e escolha o foco de ${p}.`, "fecha");
   }
   if (x.tipo === "prazo") {
